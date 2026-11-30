@@ -59,6 +59,11 @@ button{font:inherit;color:inherit}
 .qr-box{margin-top:16px;padding:14px;background:#F4F9FF;border:2px dashed var(--c);border-radius:18px;text-align:center}
 .qr-box svg{width:150px;height:150px;display:block;margin:8px auto;background:#fff;padding:8px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .qr-url{font-size:.75rem;color:#5A769E;word-break:break-all;margin:4px 0 10px}
+.bonus{max-width:560px;margin:28px auto 0;background:linear-gradient(135deg,#FFF5F5,#FFFDF0);border:4px solid #FFC928;border-radius:26px;padding:18px 20px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15);position:relative;z-index:2}
+.bonus-tag{display:inline-block;background:#E63946;color:#fff;font-weight:800;font-size:.78rem;padding:2px 14px;border-radius:99px;margin-bottom:6px;letter-spacing:.3px}
+.bonus h3{margin:0 0 4px;font-size:1.35rem;color:#B02A34}
+.bonus p{margin:0 0 14px;font-size:.95rem;color:#4B3640}
+.bonus .go{background:linear-gradient(100deg,#FF5A5F,#E63946);box-shadow:0 4px 0 #A81E29}
 .trophy{text-align:center;color:#fff;margin-top:28px}
 .trophy div{font-size:4.5rem;line-height:1}
 .trophy h3{margin:0;font-size:1.8rem;color:var(--y)}
@@ -151,7 +156,6 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
   <div class="pills"><b><em>Every Action</em> Matters</b><b><em>Every Decision</em> Matters</b><b><em>Every Life</em> Matters</b></div>
   <div class="mw"><button class="mascot" id="bear" aria-label="แตะหมีเพื่อรับเคล็ดลับความปลอดภัย">🐻<i>⛑️</i></button><span class="bub" id="bub" role="status"></span></div><br>
   <a class="cta" href="#journey">ดูกติกาทั้ง 6 ฐาน</a>
-  <a class="cta" href="boss.html" style="margin-left:8px;background:#FF5A5F;color:#fff;box-shadow:0 5px 0 #C42B30">🥊 มินิเกม Beat The Boss</a>
 </section>
 
 <main class="wrap">
@@ -181,6 +185,12 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
     <p class="pc">แตะ “ดูกติกา” ที่แต่ละฐานเพื่ออ่านรายละเอียด</p>
     <div class="prog"><span>อ่านแล้ว</span><div class="bar"><i id="pg"></i></div><b id="pn" aria-live="polite">0/6</b></div>
     <div class="stations" id="stations"></div>
+    <article class="bonus">
+      <span class="bonus-tag">🎁 BONUS MINI-GAME</span>
+      <h3>🥊 Beat The Boss</h3>
+      <p>คลายเครียดช่วงพัก! ใส่รูปบอส เลือกอาวุธคู่ใจ แล้วรัวแตะทำเวลาให้ไวที่สุด</p>
+      <a class="go" href="boss.html">เข้าเล่นมินิเกม →</a>
+    </article>
     <div class="trophy"><div>🏆</div><h3>Mission Complete!</h3></div>
   </section>
   <p class="note">📢 ผลการพิจารณาของคณะกรรมการถือเป็นที่สิ้นสุด</p>
