@@ -178,9 +178,9 @@ const BEARSVG=`<svg class="bear" viewBox="0 0 100 140" aria-hidden="true">
 
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const qp=new URLSearchParams(location.search);
-let S=ls.get("sc2",{done:[false,false,false],best:0,name:"",emp:"",complete:false});
+let S=ls.get("sc3",{done:[false,false,false],best:0,name:"",emp:"",complete:false});
 if(qp.get("emp")){S.emp=qp.get("emp");S.name=qp.get("name")||S.name}
-const save=()=>ls.set("sc2",S);
+const save=()=>ls.set("sc3",S);
 let V={p:"home",i:0},Z={n:0,score:0,pick:-1,qs:[]},timer=null;
 const all=()=>S.done.every(Boolean),say=t=>$("#say").textContent=t;
 function report(){if(!API_URL)return;fetch(API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"score",station:STATION,emp:S.emp,name:S.name,score:S.best,total:Q.length,passed:S.complete,clips:S.done.filter(Boolean).length,t:Date.now()})}).catch(()=>{})}
@@ -212,9 +212,10 @@ function home(){
 }
 /* ===== ดูคลิป ===== */
 function clipView(i){
+  if(i>0&&!S.done[i-1]){toast(`กรุณาดูคลิปที่ ${i} ให้จบก่อนนะ 🔒`);return home()}
   const c=CLIPS[i],yt=(c.src.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/)||[])[1];let el;V={p:"clip",i};
   if(c.src&&yt)el=`<iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="${c.t}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-  else if(c.src)el=`<video id="vd" controls playsinline preload="metadata" src="${c.src}"></video>`;
+  else if(c.src)el=`<video id="vd" controls controlsList="nodownload noplaybackrate" disablePictureInPicture playsinline preload="metadata" src="${c.src}"></video>`;
   else el=`<div class="demo"><div class="big">🎬</div><p>คลิปตัวอย่าง: ${c.t}</p><button class="cta" data-a="play">▶ เล่นคลิป</button></div>`;
   say(`คลิปที่ ${i+1}: ${c.t} ดูให้จบนะ 👀`);
   draw(`<section class="card" style="--c:${c.c}"><h2><b>${c.e}</b><span>คลิป ${i+1}: ${c.t}</span></h2>
@@ -244,6 +245,12 @@ function clipView(i){
         toast("กรุณาดูวิดีโอให้จบก่อนข้ามนะ 👀");
       }
     };
+    vd.onratechange=()=>{
+      if(!S.done[i]&&vd.playbackRate>1.05){
+        vd.playbackRate=1;
+        toast("กรุณาดูด้วยความเร็วปกติ (1x) นะ 👀");
+      }
+    };
     vd.onended=()=>{
       maxW=vd.duration||maxW;
       $("#pg").style.width="100%";
@@ -256,6 +263,7 @@ function clipView(i){
 function startTimer(sec){const t0=Date.now();clearInterval(timer);timer=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/1000/sec),b=$("#pg");if(!b){clearInterval(timer);return}b.style.width=p*100+"%";if(p>=1){clearInterval(timer);$("#dn").hidden=false}},300)}
 /* ===== ควิซ ===== */
 function quiz(fresh){
+  if(!all()){toast("กรุณาดูคลิปให้ครบทั้ง 3 คลิปก่อนทำควิซนะ 🔒");return home()}
   if(fresh)Z={n:0,score:0,pick:-1,qs:mkQs()};
   V={p:"quiz",i:0};const q=Z.qs[Z.n],L="ABCD",pk=Z.pick>=0;
   say(pk?(Z.pick===q.a?"เก่งมาก! 🎉":"ไม่เป็นไร จำไว้นะ 💪"):`ข้อ ${Z.n+1} จาก ${Q.length} ตั้งใจคิดนะ 🤔`);
