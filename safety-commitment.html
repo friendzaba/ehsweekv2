@@ -138,9 +138,9 @@ footer{background:var(--dg);color:#fff;text-align:center;padding:18px 5vw;font-s
 const STATION=1;      /* ฐานที่เท่าไร */
 const API_URL="https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";     /* ใส่ลิงก์ Apps Script เพื่อส่งคะแนนเข้าชีตกลาง (เว้นว่าง = เก็บในเครื่อง) */
 const CLIPS=[ /* src: ไฟล์ .mp4 หรือลิงก์ YouTube (เว้นว่าง = คลิปตัวอย่าง) */
- {t:"ความปลอดภัยในการทำงานกับรถ E-Cart",e:"🛺",c:"#FF8A2A",min:"2:00",src:"https://www.youtube.com/watch?v=WEpLouecTI0",sec:8,tips:["เห็นรถ E-Cart เคลื่อนที่ ให้เพิ่มความระมัดระวังและสังเกตเส้นทางของรถ","ไม่เดินตัดหน้ารถ ไม่วิ่งแซง และไม่เล่นโทรศัพท์ระหว่างเดิน"]},
- {t:"ความปลอดภัยในพื้นที่ที่มีเสียงดัง",e:"🎧",c:"#F25CA8",min:"2:00",src:"https://www.youtube.com/watch?v=izUR0_SNd_E",sec:8,tips:["สวม Earplug ทุกครั้งในพื้นที่เสียงดัง เพื่อป้องกันการสูญเสียการได้ยิน","Earplug แบบโฟม ให้บีบให้เล็กลงก่อนใส่","ใส่ให้ถูกวิธี และใช้ทั้งสองข้าง"]},
- {t:"ความปลอดภัยในการทำงานกับเครื่องจักร",e:"⚙️",c:"#1E8FFF",min:"2:28",src:"https://www.youtube.com/watch?v=e5W4t71q8SM",sec:150,tips:["ตรวจสอบให้แน่ใจว่าปล่อยลมหมดแล้ว และยืนยันความพร้อมก่อนเริ่มขั้นตอนถัดไป","อย่าเริ่มดึง Air Bar ทั้งที่เพื่อนร่วมงานยังปฏิบัติงานไม่เสร็จ","ห้ามข้ามขั้นตอน เพราะอาจเกิดความผิดพลาดหรืออุบัติเหตุ"]}
+ {t:"ความปลอดภัยในการทำงานกับรถ E-Cart",e:"🛺",c:"#FF8A2A",min:"2:00",src:"video/EHS Week 1.mp4",sec:8,tips:["เห็นรถ E-Cart เคลื่อนที่ ให้เพิ่มความระมัดระวังและสังเกตเส้นทางของรถ","ไม่เดินตัดหน้ารถ ไม่วิ่งแซง และไม่เล่นโทรศัพท์ระหว่างเดิน"]},
+ {t:"ความปลอดภัยในพื้นที่ที่มีเสียงดัง",e:"🎧",c:"#F25CA8",min:"2:00",src:"video/EHS Week 2.mp4",sec:8,tips:["สวม Earplug ทุกครั้งในพื้นที่เสียงดัง เพื่อป้องกันการสูญเสียการได้ยิน","Earplug แบบโฟม ให้บีบให้เล็กลงก่อนใส่","ใส่ให้ถูกวิธี และใช้ทั้งสองข้าง"]},
+ {t:"ความปลอดภัยในการทำงานกับเครื่องจักร",e:"⚙️",c:"#1E8FFF",min:"2:28",src:"video/EHS Week 3.mp4",sec:150,tips:["ตรวจสอบให้แน่ใจว่าปล่อยลมหมดแล้ว และยืนยันความพร้อมก่อนเริ่มขั้นตอนถัดไป","อย่าเริ่มดึง Air Bar ทั้งที่เพื่อนร่วมงานยังปฏิบัติงานไม่เสร็จ","ห้ามข้ามขั้นตอน เพราะอาจเกิดความผิดพลาดหรืออุบัติเหตุ"]}
 ];
 const Q=[
  {q:"เมื่อพบรถ E-Cart กำลังเคลื่อนที่ในพื้นที่ทำงาน ควรทำอย่างไร?",o:["เดินตัดหน้ารถทันที","เพิ่มความระมัดระวังและสังเกตเส้นทางของรถ","เล่นโทรศัพท์ระหว่างเดิน","วิ่งแซงรถ"],a:1,why:"สังเกตเส้นทางของรถและระวังตัวเสมอ อย่าเดินตัดหน้าหรือวิ่งแซง"},
@@ -225,7 +225,32 @@ function clipView(i){
   ${yt&&c.src?`<p class="yl"><a href="https://youtu.be/${yt}" target="_blank" rel="noopener">ดูคลิปไม่ได้? เปิดดูบน YouTube</a></p>`:""}
   <div class="bar"><i id="pg"></i></div><button class="cta" id="dn" data-a="done" data-i="${i}" hidden>ดูจบแล้ว ✅</button>
   <div class="tips"><b>💡 จำไว้ง่าย ๆ</b>${c.tips.map(t=>`<p>• ${t}</p>`).join("")}</div></section>`);
-  const vd=$("#vd"),tv=$("#tv");if(vd){vd.onplay=()=>tv.classList.add("on");vd.onended=()=>{$("#pg").style.width="100%";$("#dn").hidden=false}}
+  const vd=$("#vd"),tv=$("#tv");
+  if(vd){
+    let maxW=0;
+    vd.onloadedmetadata=()=>{
+      const dur=Math.round(vd.duration||0),m=Math.floor(dur/60),s=String(dur%60).padStart(2,"0");
+      const sm=tv?.querySelector(".tvh small");if(sm&&dur)sm.textContent=`⏱ ${m}:${s} น.`;
+    };
+    vd.onplay=()=>tv.classList.add("on");
+    vd.ontimeupdate=()=>{
+      if(!vd.duration)return;
+      if(!vd.seeking&&vd.currentTime-maxW<=2)maxW=Math.max(maxW,vd.currentTime);
+      const pg=$("#pg");if(pg)pg.style.width=(Math.min(1,vd.currentTime/vd.duration)*100)+"%";
+    };
+    vd.onseeking=()=>{
+      if(!S.done[i]&&vd.currentTime>maxW+1.5){
+        vd.currentTime=maxW;
+        toast("กรุณาดูวิดีโอให้จบก่อนข้ามนะ 👀");
+      }
+    };
+    vd.onended=()=>{
+      maxW=vd.duration||maxW;
+      $("#pg").style.width="100%";
+      $("#dn").hidden=false;
+      toast("ดูจบแล้ว! กดปุ่ม 'ดูจบแล้ว ✅' ด้านล่างเพื่อไปต่อ");
+    };
+  }
   if(c.src&&yt){setTimeout(()=>tv?.classList.add("on"),500);startTimer(c.sec)}
 }
 function startTimer(sec){const t0=Date.now();clearInterval(timer);timer=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/1000/sec),b=$("#pg");if(!b){clearInterval(timer);return}b.style.width=p*100+"%";if(p>=1){clearInterval(timer);$("#dn").hidden=false}},300)}
