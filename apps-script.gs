@@ -255,7 +255,26 @@ function doPost(e) {
       return jsonOut_({ ok: true });
     }
 
-    // 6) Safety Mind: ส่งความรู้สึกและคำขอบคุณ
+    // 6) Safety Commitment: บันทึกคะแนนฐานที่ 1
+    if (data.action === "score") {
+      const sheet = getOrCreateSheet_("SafetyCommitment", [
+        "time", "station", "emp", "name", "score", "total", "passed", "clips", "createdAt"
+      ]);
+      sheet.appendRow([
+        formatThaiTime_(data.t),
+        Number(data.station) || 1,
+        String(data.emp || ""),
+        String(data.name || ""),
+        Number(data.score) || 0,
+        Number(data.total) || 0,
+        !!data.passed,
+        Number(data.clips) || 0,
+        new Date()
+      ]);
+      return jsonOut_({ ok: true });
+    }
+
+    // 7) Safety Mind: ส่งความรู้สึกและคำขอบคุณ
     if (data.mood !== undefined) {
       const sheet = getOrCreateSheet_("SafetyMind", [
         "time", "employeeId", "mood", "thanksMessage", "createdAt"

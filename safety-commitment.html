@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Safety Commitment | EHS Week 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0B4EA2;--ink:#12305f;--bg:#EEF6FF;--g:#2F8BE6;--dg:#0B4EA2;--y:#FFC928;--o:#FF8A2A;--red:#E63946;--pk:#F25CA8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;font-size:17px;color:var(--ink);background:var(--bg);line-height:1.6;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:#fff;position:sticky;top:0;z-index:6;box-shadow:0 2px 12px rgba(11,78,162,.12)}
+.logo{font-weight:800;font-size:1.5rem;color:var(--blue);letter-spacing:-.5px;border-bottom:4px solid var(--blue);line-height:1;cursor:pointer}
+.top small{color:var(--blue);font-weight:500}
+.back-home{margin-left:auto;margin-right:12px;font-size:.88rem;font-weight:600;color:var(--blue);text-decoration:none;background:#EAF4FF;padding:4px 12px;border-radius:99px}
+.back-home:hover{background:#D5E9FF}
+/* hero */
+.hero{text-align:center;padding:28px 5vw 96px;background:radial-gradient(circle at 15% 12%,#fff 0,transparent 38%),linear-gradient(#D6EDFF,#8FCBFF);position:relative;overflow:hidden;min-height:calc(100vh - 57px);min-height:calc(100svh - 57px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-40px;height:100px;background:linear-gradient(100deg,var(--dg) 20%,var(--g) 55%,#5BC0F8 85%,var(--y) 100%);border-radius:50% 50% 0 0/100% 100% 0 0}
+.leaf{position:absolute;font-size:2rem;opacity:.7;animation:fl 6s ease-in-out infinite}
+.leaf:nth-of-type(1){left:6%;top:14%}.leaf:nth-of-type(2){right:8%;top:26%;animation-delay:1.5s;font-size:2.6rem}.leaf:nth-of-type(3){left:12%;bottom:26%;animation-delay:3s}
+@keyframes fl{50%{transform:translateY(-14px) rotate(14deg)}}
+.badge{display:inline-block;background:#fff;color:var(--blue);font-weight:800;border-radius:99px;padding:3px 18px;box-shadow:0 3px 0 rgba(11,78,162,.25);margin-bottom:8px;position:relative}
+.title{font-weight:800;line-height:1.05;margin:0;position:relative}
+.title div{display:flex;justify-content:center;white-space:nowrap}
+.t1{font-size:clamp(2.8rem,13vw,5.4rem)}.t2{font-size:clamp(2rem,9.4vw,4.2rem)}
+.title span{display:inline-block;-webkit-text-stroke:7px #fff;paint-order:stroke fill;text-shadow:0 5px 0 rgba(11,78,162,.3);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+.title span:nth-child(odd){rotate:-4deg}.title span:nth-child(even){rotate:3deg}
+@keyframes pop{from{opacity:0;transform:translateY(-40px) scale(.5)}}
+.tag{font-size:clamp(1.15rem,4vw,1.6rem);font-weight:800;color:var(--dg);margin:12px 0 2px;position:relative}
+.sub{margin:0 auto 6px;max-width:520px;font-weight:500;position:relative}
+.heroBear{position:relative;display:inline-block;font-size:clamp(4rem,18vw,6.2rem);line-height:1;margin:10px auto 14px;z-index:1;animation:walk .9s ease-in-out infinite}
+.heroBear i{position:absolute;top:-.22em;left:50%;translate:-50% 0;font-style:normal;font-size:.55em}
+@keyframes walk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.cta{display:block;width:100%;border:0;border-radius:99px;padding:13px 30px;font-size:1.2rem;font-weight:800;color:#fff;background:linear-gradient(100deg,var(--dg),var(--g));box-shadow:0 7px 0 #08387A;cursor:pointer;position:relative;z-index:1;margin-top:14px}
+.hero .cta{display:inline-block;width:auto}
+.cta:active{translate:0 6px;box-shadow:0 1px 0 #08387A}.cta:disabled{opacity:.55}
+.ytl{display:inline-block;text-decoration:none}
+.ghost{border:2px solid var(--dg);background:#fff;color:var(--dg);border-radius:99px;padding:5px 18px;font-weight:700;cursor:pointer}
+/* tabs */
+.tabs{position:sticky;top:57px;z-index:5;display:flex;gap:8px;padding:8px 5vw;background:rgba(238,246,255,.93);backdrop-filter:blur(6px);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;color:var(--dg);font-weight:700;font-size:.92rem;background:#fff;border:2px solid #BFE0FF;border-radius:99px;padding:3px 14px;white-space:nowrap;cursor:pointer}
+.tab.on{background:var(--dg);border-color:var(--dg);color:#fff}.tab.ok{border-color:var(--g)}.tab:disabled{opacity:.5;cursor:not-allowed}
+/* guide bear */
+.guide{max-width:780px;margin:8px auto 0;padding:0 5vw;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.mbear{width:clamp(88px,26vw,112px);cursor:pointer}
+.say{position:relative;background:#fff;border:4px solid var(--g);border-radius:22px;padding:8px 14px;font-weight:600;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.say::before{content:"";position:absolute;left:-12px;top:26px;width:16px;height:16px;background:#fff;border-left:4px solid var(--g);border-bottom:4px solid var(--g);rotate:45deg}
+.bear{display:block;width:100%;height:auto;overflow:visible}
+.bear .lgL,.bear .lgR,.bear .armL,.bear .armR{transform-box:fill-box;transform-origin:50% 6%}
+.mbear .bear .body{animation:breathe 3s ease-in-out infinite}
+.mbear .bear .armR{animation:wave 1.1s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+@keyframes wave{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-122deg)}}
+@keyframes waveL{0%,100%{transform:rotate(150deg)}50%{transform:rotate(124deg)}}
+@keyframes jump{50%{transform:translateY(-18px)}}
+@keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
+.mbear.cheer{animation:jump .45s ease-out 3}.mbear.cheer .bear .armL{animation:waveL .4s ease-in-out infinite}.mbear.cheer .bear .armR{animation:wave .4s ease-in-out infinite}
+.mbear.oops{animation:shake .5s}
+.can,.drops,.eyeC{display:none}
+/* cards */
+.wrap{max-width:780px;margin:12px auto 0;padding:0 5vw 48px;display:grid;gap:22px}
+.card{background:#fff;border:4px solid var(--c,var(--g));border-radius:26px;padding:20px 20px 24px;box-shadow:0 8px 0 rgba(0,0,0,.08);animation:rise .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.card h2{margin:0 0 10px;font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:12px;line-height:1.3}
+.card h2 b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c,var(--g));font-size:1.25rem;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.card h2 span{color:var(--dg)}
+.center{text-align:center}.hint{font-size:.9rem;color:#4A6A93;margin:4px 0 0}
+.bar{height:14px;border-radius:99px;background:#DCEEFF;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--y),var(--g));border-radius:99px;transition:width .5s}
+.clips{display:grid;gap:12px;margin-top:8px}
+.clip{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 11%,#fff);border-radius:22px;padding:10px 14px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.08);transition:transform .2s}
+.clip:not(:disabled):hover{transform:translateY(-3px)}.clip:active{translate:0 3px}.clip:disabled{opacity:.55;cursor:not-allowed}
+.clip.ok{border-style:dashed}
+.pin{display:grid;place-items:center;width:38px;height:38px;border-radius:50% 50% 50% 8%;rotate:-45deg;background:var(--c);color:#fff;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.2)}.pin b{rotate:45deg}
+.ce{font-size:1.7rem}.ct b{display:block;line-height:1.3}.ct small{opacity:.75}.st{font-size:1.4rem}
+.player{position:relative;aspect-ratio:16/9;min-height:210px;border-radius:18px;overflow:hidden;background:linear-gradient(#1b4f9a,#0f2f63);display:grid;place-items:center;color:#fff;text-align:center;margin-top:10px}
+.player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.demo{padding:12px 10px}.demo .big{font-size:2.8rem;line-height:1.2;animation:walk 2s infinite}.demo p{margin:0 0 4px;font-weight:600}.demo .cta{width:auto;display:inline-block;margin-top:6px;padding:8px 26px;font-size:1.05rem}
+.tips{background:#E4F2FF;border-radius:18px;padding:8px 14px;margin-top:12px}.tips b{color:var(--dg)}.tips p{margin:2px 0;font-size:.95rem}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:10px;border:3px solid #BFE0FF;background:#fff;border-radius:18px;padding:9px 12px;font-weight:600;cursor:pointer;transition:transform .15s}
+.opt:not(:disabled):hover{border-color:var(--o);transform:translateX(4px)}
+.opt em{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--y);color:#3A2A05;font-style:normal;font-weight:800}
+.opt.right{border-color:#4FAE2A;background:#E4F7D6}.opt.wrong{border-color:var(--red);background:#FDE6E8;animation:shake .4s}
+.fb{margin-top:12px;border-radius:18px;padding:10px 14px;background:#FFF7D6;animation:rise .4s}
+.trophy{font-size:4rem;animation:walk 2s infinite}
+.pledge{background:#FFF7D6;border:3px dashed var(--y);border-radius:18px;padding:10px 14px;font-weight:600;margin:10px 0;text-align:left}
+input[type=text]{width:100%;border:2px solid #BFE0FF;border-radius:14px;padding:10px 14px;background:#fff;margin-top:8px}
+input[type=text]:focus{border-color:var(--g);outline:none}
+.ck{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600;text-align:left}.ck input{width:22px;height:22px;accent-color:var(--g)}
+.stamp{border:5px solid var(--g);color:var(--g);border-radius:20px;padding:6px 14px;font-weight:800;font-size:1.3rem;display:inline-block;rotate:-5deg;margin:8px 0;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.mini{font-size:.85rem;opacity:.8}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));translate:-50% 0;background:var(--dg);color:#fff;font-weight:700;border-radius:99px;padding:10px 22px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:30;max-width:92vw;text-align:center;animation:pop .5s both}
+.cf{position:fixed;z-index:20;pointer-events:none;font-size:22px}
+footer{background:var(--dg);color:#fff;text-align:center;padding:18px 5vw;font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="furH" cx=".4" cy=".3" r=".7"><stop offset="0" stop-color="#FFF3D6" stop-opacity=".65"/><stop offset="1" stop-color="#FFF3D6" stop-opacity="0"/></radialGradient>
+<radialGradient id="clH" cx=".35" cy=".25" r=".75"><stop offset="0" stop-color="#6F9BFF" stop-opacity=".55"/><stop offset="1" stop-color="#6F9BFF" stop-opacity="0"/></radialGradient>
+<clipPath id="bcp"><ellipse cx="50" cy="85" rx="25" ry="24"/></clipPath></defs></svg>
+
+<header class="top"><div class="logo" id="home" role="button" tabindex="0" title="กลับหน้าแรก">Autoliv</div><a href="index.html" class="back-home">← หน้าหลัก</a><small>#AUTOLIVEHSWEEK2026</small></header>
+
+<div id="landing"><section class="hero">
+  <span class="leaf" aria-hidden="true">☁️</span><span class="leaf" aria-hidden="true">🛡️</span><span class="leaf" aria-hidden="true">⭐</span>
+  <span class="badge">EHS WEEK 2026</span>
+  <h1 class="title" id="ttl" aria-label="SAFETY COMMITMENT"><div class="t1" data-w="SAFETY"></div><div class="t2" data-w="COMMITMENT"></div></h1>
+  <p class="tag">🛡️ ภารกิจ Safety Commitment</p>
+  <p class="sub">ดูคลิปความปลอดภัย 3 คลิป ตอบควิซ 5 ข้อ แล้วรับบัตรผ่านภารกิจ</p>
+  <div class="heroBear" aria-hidden="true">🐻<i>⛑️</i></div>
+  <button class="cta" id="start" type="button">🛡️ เริ่มภารกิจ</button>
+</section></div>
+
+<div id="app" hidden>
+  <nav class="tabs" id="tabs" aria-label="ขั้นตอนภารกิจ"></nav>
+  <div class="guide"><div class="mbear" id="bear" role="img" aria-label="น้องหมีใส่หมวกเซฟตี้" title="แตะเพื่อทักหมี"></div><div class="say" id="say"></div></div>
+  <main class="wrap" id="view" aria-live="polite"></main>
+  <footer>#AUTOLIVEHSWEEK2026 · #SafetyIsEveryonesResponsibility<br>Autoliv — Saving More Lives</footer>
+</div>
+
+<script>
+/* ===== ตั้งค่า ===== */
+const STATION=1;      /* ฐานที่เท่าไร */
+const API_URL="https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";     /* ใส่ลิงก์ Apps Script เพื่อส่งคะแนนเข้าชีตกลาง (เว้นว่าง = เก็บในเครื่อง) */
+const CLIPS=[ /* src: ไฟล์ .mp4 หรือลิงก์ YouTube (เว้นว่าง = คลิปตัวอย่าง) */
+ {t:"ความปลอดภัยในการทำงานกับรถ E-Cart",e:"🛺",c:"#FF8A2A",min:"2:00",src:"https://www.youtube.com/watch?v=WEpLouecTI0",sec:8,tips:["เห็นรถ E-Cart เคลื่อนที่ ให้เพิ่มความระมัดระวังและสังเกตเส้นทางของรถ","ไม่เดินตัดหน้ารถ ไม่วิ่งแซง และไม่เล่นโทรศัพท์ระหว่างเดิน"]},
+ {t:"ความปลอดภัยในพื้นที่ที่มีเสียงดัง",e:"🎧",c:"#F25CA8",min:"2:00",src:"https://www.youtube.com/watch?v=izUR0_SNd_E",sec:8,tips:["สวม Earplug ทุกครั้งในพื้นที่เสียงดัง เพื่อป้องกันการสูญเสียการได้ยิน","Earplug แบบโฟม ให้บีบให้เล็กลงก่อนใส่","ใส่ให้ถูกวิธี และใช้ทั้งสองข้าง"]},
+ {t:"ความปลอดภัยในการทำงานกับเครื่องจักร",e:"⚙️",c:"#1E8FFF",min:"2:28",src:"https://www.youtube.com/watch?v=e5W4t71q8SM",sec:150,tips:["ตรวจสอบให้แน่ใจว่าปล่อยลมหมดแล้ว และยืนยันความพร้อมก่อนเริ่มขั้นตอนถัดไป","อย่าเริ่มดึง Air Bar ทั้งที่เพื่อนร่วมงานยังปฏิบัติงานไม่เสร็จ","ห้ามข้ามขั้นตอน เพราะอาจเกิดความผิดพลาดหรืออุบัติเหตุ"]}
+];
+const Q=[
+ {q:"เมื่อพบรถ E-Cart กำลังเคลื่อนที่ในพื้นที่ทำงาน ควรทำอย่างไร?",o:["เดินตัดหน้ารถทันที","เพิ่มความระมัดระวังและสังเกตเส้นทางของรถ","เล่นโทรศัพท์ระหว่างเดิน","วิ่งแซงรถ"],a:1,why:"สังเกตเส้นทางของรถและระวังตัวเสมอ อย่าเดินตัดหน้าหรือวิ่งแซง"},
+ {q:"เหตุผลสำคัญที่ต้องสวม Earplug ในพื้นที่เสียงดังคืออะไร?",o:["ป้องกันฝุ่น","ป้องกันการสูญเสียการได้ยิน","ป้องกันกลิ่น","ป้องกันความร้อน"],a:1,why:"เสียงดังต่อเนื่องทำลายการได้ยินได้ Earplug ช่วยลดเสียงที่เข้าหู"},
+ {q:"ก่อนสวม Earplug แบบโฟม ควรทำอย่างไร?",o:["แช่น้ำก่อนใช้","บีบให้มีขนาดเล็กลงก่อนใส่","ดึงออกให้ยาวที่สุด","ใช้เพียงข้างเดียว"],a:1,why:"บีบให้เล็กลงก่อน แล้วโฟมจะขยายพอดีในรูหู"},
+ {q:"หากต้องการให้งานเสร็จเร็วขึ้น สามารถข้ามขั้นตอนบางอย่างได้หรือไม่?",o:["ได้ ถ้าเคยทำมาก่อน","ได้ ถ้าหัวหน้างานไม่เห็น","ไม่ได้ เพราะอาจก่อให้เกิดความผิดพลาดหรืออุบัติเหตุ","ได้ ถ้าใช้ PPE ครบ"],a:2,why:"ทุกขั้นตอนมีไว้เพื่อความปลอดภัย การข้ามขั้นตอนเสี่ยงต่ออุบัติเหตุ"},
+ {q:"สิ่งที่ทั้ง 3 วิดีโอต้องการสื่อเหมือนกันคือข้อใด?",o:["ทำงานให้เร็วที่สุด","ความปลอดภัยเป็นหน้าที่ของหัวหน้างานเท่านั้น","การปฏิบัติตามกฎและมาตรการความปลอดภัยช่วยป้องกันอุบัติเหตุ","ประสบการณ์สำคัญกว่ากฎระเบียบ"],a:2,why:"ทำตามกฎและมาตรการความปลอดภัยช่วยป้องกันอุบัติเหตุได้ ความปลอดภัยเป็นหน้าที่ของทุกคน"}
+];
+const PASS=4,$=s=>document.querySelector(s);
+const fz=(cx,cy,rx,ry,fill)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="rgba(60,30,5,.2)" stroke-width="1.1"/>`;
+const FUR="#D9A46A";
+const NAVY="#1B44A0";
+const legP=x=>`${fz(x,114,9.6,13,NAVY,14,2.4)}<ellipse cx="${x}" cy="119" rx="9.4" ry="2.2" fill="#D8EA3C"/><ellipse cx="${x}" cy="128" rx="11.5" ry="8" fill="#2E2E38"/><ellipse cx="${x-3}" cy="124.5" rx="4.5" ry="2.2" fill="#fff" opacity=".16"/>`;
+const armP=x=>`${fz(x,76,7.6,13,NAVY,12,2.2)}<ellipse cx="${x}" cy="78" rx="6.8" ry="1.9" fill="#D8EA3C"/>${fz(x,91.5,7.8,7.2,FUR,12,2.5)}`;
+const BEARSVG=`<svg class="bear" viewBox="0 0 100 140" aria-hidden="true">
+<ellipse class="sh" cx="50" cy="136" rx="30" ry="4" fill="rgba(0,0,0,.18)"/>
+<g class="body">
+ ${fz(50,85,25,24,NAVY,26,3.3)}<ellipse cx="42" cy="74" rx="13" ry="10" fill="url(#clH)"/>
+ <g clip-path="url(#bcp)"><path d="M20,90Q50,100 80,90L80,95.5Q50,105.5 20,95.5Z" fill="#D8EA3C"/><path d="M20,92.8Q50,102.8 80,92.8" stroke="#fff" stroke-opacity=".7" fill="none"/></g>
+ <ellipse cx="50" cy="63.5" rx="9" ry="4" fill="#F3F3F3"/><text x="50" y="79" font-size="5.2" font-weight="800" fill="#fff" text-anchor="middle">Autoliv</text>
+ <g class="lgL">${legP(39)}</g><g class="lgR">${legP(61)}</g>
+ <g class="armL">${armP(18)}</g><g class="armR">${armP(82)}</g>
+ <g class="can"><rect x="104" y="60" width="17" height="14" rx="5" fill="#4DA3FF"/><path d="M104,63Q96,67 104,72" stroke="#2D7ACC" stroke-width="2.2" fill="none"/><path d="M121,64L133,57L134,60.5L122,69Z" fill="#4DA3FF"/><rect x="132" y="53" width="4" height="9" rx="2" transform="rotate(30 134 57)" fill="#2D7ACC"/></g>
+ <g class="drops" fill="#7CC8FF"><circle cx="136" cy="66" r="1.9"/><circle cx="133" cy="64" r="1.7"/><circle cx="138" cy="63" r="1.6"/></g>
+ ${fz(24,18,10.5,10,FUR,14,2.6)}<circle cx="24" cy="18" r="5.5" fill="#F2C9A0"/>${fz(76,18,10.5,10,FUR,14,2.6)}<circle cx="76" cy="18" r="5.5" fill="#F2C9A0"/>
+ ${fz(50,38,28,25,FUR,30,3.4)}<ellipse cx="42" cy="27" rx="19" ry="12" fill="url(#furH)"/>
+ ${fz(50,49,12.5,9.5,"#F6DDB8",16,2.2)}
+ <g class="eyeO"><circle cx="39" cy="38" r="3.3" fill="#2A1A10"/><circle cx="61" cy="38" r="3.3" fill="#2A1A10"/><circle cx="40.2" cy="36.8" r="1.2" fill="#fff"/><circle cx="62.2" cy="36.8" r="1.2" fill="#fff"/></g>
+ <g class="eyeC"><path d="M35,38q4,3.4 8,0M57,38q4,3.4 8,0" stroke="#2A1A10" stroke-width="1.9" fill="none" stroke-linecap="round"/></g>
+ <circle cx="31.5" cy="47" r="3.8" fill="#F59BA8" opacity=".55"/><circle cx="68.5" cy="47" r="3.8" fill="#F59BA8" opacity=".55"/>
+ <ellipse cx="50" cy="44.5" rx="4.6" ry="3.3" fill="#3A2214"/><ellipse cx="48.8" cy="43.4" rx="1.3" ry=".8" fill="#fff" opacity=".6"/><path d="M50,47.5V51M44.5,51Q50,57 55.5,51" stroke="#3A2214" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+ <path d="M21,33C21,5 79,5 79,33Z" fill="#fff" stroke="#D5D5D5" stroke-width="1"/><ellipse cx="50" cy="33.5" rx="35" ry="5.2" fill="#F2F2F2" stroke="#D5D5D5" stroke-width=".8"/>
+ <text x="50" y="24" font-size="8" font-weight="800" fill="#0B4EA2" text-anchor="middle">Autoliv</text><rect x="36" y="26" width="28" height="1.8" rx=".9" fill="#0B4EA2"/>
+</g></svg>`;
+
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const qp=new URLSearchParams(location.search);
+let S=ls.get("sc2",{done:[false,false,false],best:0,name:"",emp:"",complete:false});
+if(qp.get("emp")){S.emp=qp.get("emp");S.name=qp.get("name")||S.name}
+const save=()=>ls.set("sc2",S);
+let V={p:"home",i:0},Z={n:0,score:0,pick:-1,qs:[]},timer=null;
+const all=()=>S.done.every(Boolean),say=t=>$("#say").textContent=t;
+function report(){if(!API_URL)return;fetch(API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"score",station:STATION,emp:S.emp,name:S.name,score:S.best,total:Q.length,passed:S.complete,clips:S.done.filter(Boolean).length,t:Date.now()})}).catch(()=>{})}
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
+function confetti(){for(let i=0;i<22;i++){const s=document.createElement("span");s.className="cf";s.textContent=["⭐","🎉","💙","✨","🛡️"][i%5];s.style.left=(20+Math.random()*60)+"vw";s.style.top="40vh";document.body.append(s);const a=Math.random()*6.283,r=90+Math.random()*130;s.animate([{transform:"translate(0,0) scale(.5)",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+70}px) rotate(${Math.random()*360}deg) scale(1.2)`,opacity:0}],{duration:1400,easing:"ease-out"}).onfinish=()=>s.remove()}}
+function react(ok){const b=$("#bear");b.classList.remove("cheer","oops");void b.offsetWidth;b.classList.add(ok?"cheer":"oops");setTimeout(()=>b.classList.remove("cheer","oops"),1600)}
+function mkQs(){return Q.map(q=>{const ix=[0,1,2,3].sort(()=>Math.random()-.5);return{q:q.q,o:ix.map(i=>q.o[i]),a:ix.indexOf(q.a),why:q.why}})}
+/* หัวเรื่องสีรุ้ง */
+{const C=["#F5B800","#E63946","#1E63D6","#F25CA8","#5DB82E","#FF8A2A"];let j=0;
+ document.querySelectorAll("[data-w]").forEach(el=>{el.innerHTML=[...el.dataset.w].map((ch,i)=>`<span style="color:${C[(j++)%6]};animation-delay:${i*.06}s">${ch}</span>`).join("")})}
+$("#bear").innerHTML=BEARSVG;
+$("#bear").onclick=()=>{say(["สู้ ๆ นะ! ความปลอดภัยเริ่มที่ตัวเรา 💪","ดูคลิปให้ครบ 3 คลิป แล้วไปทำควิซกัน 🎯","Every Action Matters! ✨"][Math.floor(Math.random()*3)]);react(true)};
+
+/* ===== แท็บขั้นตอน ===== */
+function tabs(){
+  const inQ=["quiz","result","pledge","cert"].includes(V.p);
+  $("#tabs").innerHTML=`<button class="tab${V.p==="home"?" on":""}" data-go="home">📍 ภารกิจ</button>`+CLIPS.map((c,i)=>`<button class="tab${V.p==="clip"&&V.i===i?" on":""}${S.done[i]?" ok":""}" data-go="clip" data-i="${i}"${i>0&&!S.done[i-1]?" disabled":""}>${c.e} คลิป ${i+1}${S.done[i]?" ✅":""}</button>`).join("")+`<button class="tab${inQ?" on":""}${S.complete?" ok":""}" data-go="quiz"${all()?"":" disabled"}>❓ ควิซ${S.complete?" ✅":""}</button>`;
+}
+function draw(html){clearInterval(timer);$("#view").innerHTML=html;tabs();scrollTo({top:0,behavior:"smooth"})}
+/* ===== หน้าภารกิจ ===== */
+function home(){
+  const n=S.done.filter(Boolean).length;V={p:"home",i:0};
+  say(S.complete?"ผ่านฐานนี้แล้ว เก่งมาก! 🏆":all()?"ดูครบแล้ว! ไปทำควิซกันเลย 🎯":`ดูคลิปให้ครบ 3 คลิปนะ (${n}/3)`);
+  draw(`<section class="card"><h2><b>📍</b><span>ฐานที่ ${STATION} · Safety Commitment</span></h2><p class="hint">ดูคลิป 3 คลิป แล้วตอบควิซ 5 ข้อ ผ่านเมื่อได้ ${PASS} ข้อขึ้นไป</p>
+  <div class="bar"><i style="width:${(n+(S.complete?1:0))/4*100}%"></i></div>
+  <div class="clips">${CLIPS.map((c,i)=>{const d=S.done[i],lk=i>0&&!S.done[i-1];return`<button class="clip${d?" ok":""}" style="--c:${c.c}" data-a="clip" data-i="${i}"${lk?" disabled":""}><span class="pin"><b>${i+1}</b></span><span class="ce">${c.e}</span><span class="ct"><b>${c.t}</b><small>⏱ ${c.min} น.</small></span><span class="st">${d?"✅":lk?"🔒":"▶️"}</span></button>`}).join("")}
+  <button class="clip${S.complete?" ok":""}" style="--c:#F5B800" data-a="quiz"${all()?"":" disabled"}><span class="pin"><b>4</b></span><span class="ce">❓</span><span class="ct"><b>Safety Quiz</b><small>5 ข้อ · ผ่านเมื่อได้ ${PASS} ข้อขึ้นไป</small></span><span class="st">${S.complete?"✅":all()?"▶️":"🔒"}</span></button></div>
+  ${S.complete?'<button class="cta" data-a="cert">🏆 ดูบัตรผ่านภารกิจ</button>':""}</section>`);
+}
+/* ===== ดูคลิป ===== */
+function clipView(i){
+  const c=CLIPS[i],yt=(c.src.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/)||[])[1];let el;V={p:"clip",i};
+  if(c.src&&yt)el=`<iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="${c.t}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+  else if(c.src)el=`<video id="vd" controls playsinline preload="metadata" src="${c.src}"></video>`;
+  else el=`<div class="demo"><div class="big">🎬</div><p>คลิปตัวอย่าง: ${c.t}</p><button class="cta" data-a="play">▶ เล่นคลิป</button></div>`;
+  say(`คลิปที่ ${i+1}: ${c.t} ดูให้จบนะ 👀`);
+  draw(`<section class="card" style="--c:${c.c}"><h2><b>${c.e}</b><span>คลิป ${i+1}: ${c.t}</span></h2><div class="player" id="pl">${el}</div>${yt&&c.src?`<p class="center" style="margin:12px 0 0"><a class="ghost ytl" href="https://youtu.be/${yt}" target="_blank" rel="noopener">▶ ถ้าวิดีโอไม่ขึ้น กดดูบน YouTube</a></p>`:""}
+  <div class="bar"><i id="pg"></i></div><button class="cta" id="dn" data-a="done" data-i="${i}" hidden>ดูจบแล้ว ✅</button>
+  <div class="tips"><b>💡 จำไว้ง่าย ๆ</b>${c.tips.map(t=>`<p>• ${t}</p>`).join("")}</div></section>`);
+  const vd=$("#vd");if(vd)vd.onended=()=>{$("#pg").style.width="100%";$("#dn").hidden=false};
+  if(c.src&&yt)startTimer(c.sec);
+}
+function startTimer(sec){const t0=Date.now();clearInterval(timer);timer=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/1000/sec),b=$("#pg");if(!b){clearInterval(timer);return}b.style.width=p*100+"%";if(p>=1){clearInterval(timer);$("#dn").hidden=false}},300)}
+/* ===== ควิซ ===== */
+function quiz(fresh){
+  if(fresh)Z={n:0,score:0,pick:-1,qs:mkQs()};
+  V={p:"quiz",i:0};const q=Z.qs[Z.n],L="ABCD",pk=Z.pick>=0;
+  say(pk?(Z.pick===q.a?"เก่งมาก! 🎉":"ไม่เป็นไร จำไว้นะ 💪"):`ข้อ ${Z.n+1} จาก ${Q.length} ตั้งใจคิดนะ 🤔`);
+  const html=`<section class="card" style="--c:#F5B800"><div class="bar"><i style="width:${(Z.n+(pk?1:0))/Q.length*100}%"></i></div><small class="mini">ข้อ ${Z.n+1}/${Q.length}</small><h2><span>${q.q}</span></h2>
+  ${q.o.map((t,k)=>`<button class="opt${pk?(k===q.a?" right":k===Z.pick?" wrong":""):""}" data-a="pick" data-k="${k}"${pk?" disabled":""}><em>${L[k]}</em>${t}</button>`).join("")}
+  ${pk?`<div class="fb"><b>${Z.pick===q.a?"🎉 ถูกต้อง!":"💪 ยังไม่ถูก คำตอบคือข้อ "+L[q.a]}</b><br>${q.why}</div><button class="cta" data-a="next">${Z.n+1<Q.length?"ข้อต่อไป ➜":"ดูผลคะแนน 🏁"}</button>`:""}</section>`;
+  if(pk){$("#view").innerHTML=html;tabs()}else draw(html);
+}
+function result(){
+  const ok=Z.score>=PASS;S.best=Math.max(S.best,Z.score);save();V={p:"result",i:0};say(ok?"ผ่านแล้ว! เก่งมาก 🏆":"เกือบแล้ว! ลองอีกครั้งนะ 💪");
+  if(ok){S.complete=true;save();report();confetti();react(true);cert();return}
+  else{react(false);draw(`<section class="card center"><div class="trophy">💪</div><h2 style="justify-content:center"><span>ได้ ${Z.score}/${Q.length} คะแนน</span></h2><p>ต้องได้อย่างน้อย ${PASS} ข้อถึงจะผ่าน ลองทบทวนคลิปแล้วทำใหม่นะ</p><button class="cta" data-a="retry">🔁 ทำควิซอีกครั้ง</button><button class="ghost" style="margin-top:12px" data-a="home">← กลับหน้าภารกิจ</button></section>`)}
+}
+function cert(){
+  V={p:"cert",i:0};say("ภารกิจสำเร็จ! แวะไปฐานต่อไปได้เลย 🚀");
+  draw(`<section class="card center"><div class="trophy">🏆</div><div class="stamp">MISSION ${STATION} COMPLETE ✓</div>${S.name?`<h2 style="justify-content:center"><span>${S.name}</span></h2>`:""}<p>ผ่านฐาน <b>Safety Commitment</b><br>ดูคลิปครบ 3 คลิป · ควิซ ${S.best}/${Q.length}</p><p class="mini">Every Action Matters · Every Decision Matters · Every Life Matters</p>
+  <button class="cta" data-a="home">กลับหน้าภารกิจ</button><button class="ghost" style="margin-top:12px" data-a="reset">เริ่มใหม่</button></section>`);
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-go]");if(t&&!t.disabled){const g=t.dataset.go;if(g==="home")home();else if(g==="clip")clipView(+t.dataset.i);else if(g==="quiz")quiz(true);return}
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+  if(a==="home")home();
+  else if(a==="clip")clipView(i);
+  else if(a==="play"){$("#pl").innerHTML='<div class="demo"><div class="big">🐻⛑️</div><p>กำลังเล่นคลิปตัวอย่าง…</p></div>';startTimer(CLIPS[V.i].sec)}
+  else if(a==="done"){S.done[i]=true;save();confetti();react(true);toast(i<2?"ดูจบแล้ว! ปลดล็อกคลิปถัดไป 🔓":"ครบ 3 คลิปแล้ว! ปลดล็อกควิซ 🎯");report();home()}
+  else if(a==="quiz"||a==="retry")quiz(true);
+  else if(a==="pick"){Z.pick=+b.dataset.k;const ok=Z.pick===Z.qs[Z.n].a;if(ok)Z.score++;react(ok);quiz()}
+  else if(a==="next"){if(Z.n+1<Q.length){Z.n++;Z.pick=-1;quiz()}else result()}
+  else if(a==="cert")cert();
+  else if(a==="reset"){S={done:[false,false,false],best:0,name:S.name,emp:S.emp,complete:false};save();home()}
+});
+/* หน้าแรก -> เข้าภารกิจ */
+function goApp(){$("#landing").hidden=true;$("#app").hidden=false;home()}
+$("#start").onclick=goApp;
+$("#home").onclick=()=>{clearInterval(timer);$("#app").hidden=true;$("#landing").hidden=false;scrollTo(0,0)};
+if(qp.has("go"))goApp();
+</script>
+</body>
+</html>
