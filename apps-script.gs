@@ -234,7 +234,28 @@ function doPost(e) {
       return jsonOut_({ ok: true });
     }
 
-    // 5) Safety Mind: ส่งความรู้สึกและคำขอบคุณ
+    // 5) Beat The Boss: บันทึกสถิติ
+    if (data.action === "submit" && data.type === "boss") {
+      const sheet = getOrCreateSheet_("BossRecords", [
+        "time", "empId", "fullName", "department", "score", "timeSec", "taps", "tps", "weapon", "createdAt"
+      ]);
+      const form = data.form || {};
+      sheet.appendRow([
+        formatThaiTime_(new Date().toISOString()),
+        String(data.emp_id || ""),
+        String(data.full_name || ""),
+        String(data.department || ""),
+        Number(data.score) || 0,
+        String(form.time_sec || ""),
+        Number(form.taps) || 0,
+        Number(form.tps) || 0,
+        String(form.weapon || ""),
+        new Date()
+      ]);
+      return jsonOut_({ ok: true });
+    }
+
+    // 6) Safety Mind: ส่งความรู้สึกและคำขอบคุณ
     if (data.mood !== undefined) {
       const sheet = getOrCreateSheet_("SafetyMind", [
         "time", "employeeId", "mood", "thanksMessage", "createdAt"
