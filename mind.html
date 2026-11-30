@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safety Mind | EHS Week 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0B4EA2;--ink:#2A1F5C;--p:#9B5DE5;--pk:#F25CA8;--y:#FFC928;--orb:#E6D4FF}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;font-size:17px;color:var(--ink);line-height:1.6;min-height:100vh;display:flex;flex-direction:column;
+  background:radial-gradient(circle at 15% 10%,#fff 0,transparent 35%),radial-gradient(circle at 90% 80%,#FFD6EC 0,transparent 40%),linear-gradient(160deg,#EBDDFF,#D5C0FF 60%,#FFC7E4)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(11,78,162,.12)}
+.logo{font-weight:800;font-size:1.5rem;color:var(--blue);letter-spacing:-.5px;border-bottom:4px solid var(--blue);line-height:1}
+.top small{color:var(--blue);font-weight:500}
+.back-home{margin-left:auto;margin-right:12px;font-size:.88rem;font-weight:600;color:var(--blue);text-decoration:none;background:#EAF4FF;padding:4px 12px;border-radius:99px}
+.back-home:hover{background:#D5E9FF}
+
+/* ไอคอนลอยพื้นหลัง */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg i{position:absolute;bottom:-12vh;font-style:normal;opacity:.55;animation:rise var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes rise{to{transform:translateY(-125vh) rotate(50deg)}}
+
+.stage{position:relative;z-index:1;flex:1;width:100%;max-width:560px;margin:0 auto;padding:18px 5vw 36px;display:flex;flex-direction:column;justify-content:center}
+.step{background:rgba(255,255,255,.92);border:4px solid #fff;border-radius:34px;padding:22px 20px 24px;text-align:center;box-shadow:0 10px 0 rgba(120,70,200,.18),0 18px 40px rgba(120,70,200,.18);backdrop-filter:blur(4px)}
+.in-r{animation:inr .5s cubic-bezier(.3,1.3,.5,1)}
+.in-l{animation:inl .5s cubic-bezier(.3,1.3,.5,1)}
+@keyframes inr{from{opacity:0;transform:translateX(70px) scale(.95)}}
+@keyframes inl{from{opacity:0;transform:translateX(-70px) scale(.95)}}
+@keyframes pop{from{opacity:0;transform:translateY(-40px) scale(.5)}}
+
+/* มาสคอต */
+.orb{position:relative;display:inline-grid;place-items:center;width:clamp(86px,24vw,112px);aspect-ratio:1;border-radius:50%;background:var(--orb);box-shadow:inset 0 -8px 0 rgba(0,0,0,.08),0 6px 0 rgba(120,70,200,.2);transition:background .4s;animation:bob 2.6s ease-in-out infinite}
+.orb.big{width:clamp(130px,38vw,170px)}
+.orb .bear{font-size:clamp(3rem,10vw,4rem);line-height:1}
+.orb.big .bear{font-size:clamp(4.4rem,14vw,6rem)}
+.orb .hat{position:absolute;top:-4px;left:50%;translate:-50% 0;font-style:normal;font-size:1.6rem;rotate:-6deg}
+.orb .bdg{position:absolute;right:-6px;top:4px;font-size:1.7rem;animation:beat 1.4s ease-in-out infinite;text-decoration:none}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes beat{50%{scale:1.25}}
+
+/* หน้าแรก */
+.badge{display:inline-block;background:#fff;color:var(--blue);font-weight:800;border-radius:99px;padding:2px 16px;box-shadow:0 3px 0 rgba(11,78,162,.2);margin-bottom:6px}
+.title{font-weight:800;line-height:1.05;margin:4px 0 0;font-size:clamp(2.8rem,15vw,4.8rem);display:flex;flex-direction:column;align-items:center}
+.title div{display:flex;justify-content:center;white-space:nowrap}
+.title span{display:inline-block;-webkit-text-stroke:7px #fff;paint-order:stroke fill;text-shadow:0 5px 0 rgba(155,93,229,.35);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+.title span:nth-child(odd){rotate:-4deg}.title span:nth-child(even){rotate:3deg}
+.tag{font-size:clamp(1.15rem,4.4vw,1.5rem);font-weight:800;color:var(--p);margin:6px 0 2px}
+.sub{margin:0 0 10px;font-size:.95rem;color:#6B5E9E}
+.ask{font-size:clamp(1.3rem,5.2vw,1.7rem);font-weight:800;margin:10px 0 6px;line-height:1.3;text-wrap:balance}
+.ask small{display:block;margin-top:4px;font-size:.85rem;font-weight:500;color:#7C6FB0;line-height:1.5}
+
+input[type=text]{width:100%;border:3px solid #DCC8FA;border-radius:18px;padding:13px 18px;background:#fff;font-size:1.15rem;text-align:center;font-weight:600}
+input[type=text]:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 5px rgba(155,93,229,.2)}
+.hint{font-size:.88rem;color:#7C6FB0;margin:8px 0 0}
+
+/* หน้าอิโมจิ */
+.faces{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;margin:10px 0 0}
+.face{width:min(76px,calc(100% - 6px));border:0;background:none;padding:0;cursor:pointer;border-radius:50%;position:relative;animation:wave 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*.18s)}
+@keyframes wave{50%{transform:translateY(-9px)}}
+.face svg{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 5px 0 rgba(0,0,0,.14);transition:.2s}
+.face:hover svg{scale:1.1}
+.face.on{animation:jump .6s cubic-bezier(.3,1.8,.5,1) both}
+.face.on svg{scale:1.2;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--p),0 0 24px 8px rgba(155,93,229,.45)}
+.faces.has .face:not(.on){animation:none;opacity:.5}
+@keyframes jump{0%{transform:translateY(0)}40%{transform:translateY(-24px) rotate(-8deg)}70%{transform:translateY(0) rotate(5deg)}100%{transform:translateY(0)}}
+.spark{position:absolute;left:50%;top:50%;font-size:1.3rem;pointer-events:none;animation:spark .8s ease-out forwards}
+@keyframes spark{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2);opacity:0}}
+
+/* แถบเลื่อน */
+.slide{position:relative;height:54px;margin-top:8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:99px}
+.slide.drag{cursor:grabbing}
+.track{position:absolute;left:10%;right:10%;top:50%;height:16px;translate:0 -50%;display:flex}
+.track i{flex:1}.track i:first-child{border-radius:99px 0 0 99px}.track i:last-child{border-radius:0 99px 99px 0}
+.thumb{--t:.5;position:absolute;top:50%;left:calc(10% + 80%*var(--t));width:46px;height:46px;translate:-50% -50%;border-radius:50%;background:#fff;border:4px solid var(--p);display:grid;place-items:center;font-size:1.4rem;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:left .28s cubic-bezier(.3,1.5,.5,1),scale .15s}
+.slide.drag .thumb{transition:scale .15s;scale:1.15}
+.slide:not(.set) .thumb{animation:ping 1.6s infinite}
+@keyframes ping{0%{box-shadow:0 4px 0 rgba(0,0,0,.15),0 0 0 0 rgba(155,93,229,.55)}80%,100%{box-shadow:0 4px 0 rgba(0,0,0,.15),0 0 0 16px rgba(155,93,229,0)}}
+.cur{min-height:3.6em;margin-top:6px}
+.cur .say{display:inline-block;position:relative;background:#F3E8FF;border-radius:20px;padding:4px 18px;font-weight:800;color:var(--p)}
+.cur small{display:block;color:#6B5E9E;font-size:.92rem;margin-top:2px}
+.bub2{position:relative;display:block;width:100%;container-type:inline-size;background:linear-gradient(#F8F0FF,#EFE2FF);border-radius:26px;padding:16px 14px;margin:18px 0 12px;color:var(--ink);font-weight:700;text-align:center;box-shadow:0 5px 0 rgba(155,93,229,.16)}
+.bub2::before{content:"";position:absolute;left:50%;top:-9px;translate:-50% 0;border:9px solid transparent;border-top:0;border-bottom-color:#F8F0FF}
+#thx{display:block;width:100%;min-height:120px;resize:vertical;border:3px solid #DCC8FA;border-radius:18px;padding:12px 16px;background:#fff;font-size:1.05rem;line-height:1.5;text-align:left}
+#thx:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 5px rgba(155,93,229,.2)}
+.hint2{font-size:.85rem;color:#7C6FB0;margin:8px 0 0}
+
+/* หน้า "ก่อนไป": ขยายเต็มจอ แล้วย่อลง */
+#s2{display:flex;flex-direction:column;align-items:center;min-height:0;transition:min-height .85s cubic-bezier(.5,0,.2,1)}
+#s2.big{min-height:calc(100vh - 190px);min-height:calc(100svh - 190px);justify-content:center;cursor:pointer}
+#orb2{transition:background .4s,width .85s cubic-bezier(.5,0,.2,1)}
+#orb2 .bear{transition:font-size .85s cubic-bezier(.5,0,.2,1)}
+#s2.big #orb2{width:clamp(150px,46vw,210px);animation:hopin .9s cubic-bezier(.3,1.5,.5,1) both,bob 2.6s .9s ease-in-out infinite}
+#s2.big #orb2 .bear{font-size:clamp(5.4rem,17vw,7.6rem)}
+#s2.big #orb2 .hat{font-size:2.2rem}
+@keyframes hopin{0%{transform:scale(.3) translateY(80px);opacity:0}60%{transform:scale(1.12) translateY(-14px);opacity:1}100%{transform:none;opacity:1}}
+#s2 .bub2{transition:margin .85s cubic-bezier(.5,0,.2,1),padding .85s cubic-bezier(.5,0,.2,1)}
+#s2.big .bub2{margin:28px 0 8px;padding:24px 14px}
+/* ขนาดตัวอักษรคำนวณจากความกว้างกล่อง (cqw) เพื่อให้ "หนึ่งบรรทัดที่ตัดไว้" พอดีเสมอ ไม่ถูกตัดซ้ำกลางคำ */
+.bub2 .txt{font-size:1.05rem;font-size:min(7.2cqw,1.05rem);line-height:1.65;transition:font-size .85s cubic-bezier(.5,0,.2,1)}
+#s2.big .bub2 .txt{font-size:1.3rem;font-size:min(7.2cqw,1.9rem)}
+.bub2 .para{display:block;margin-top:.7em}
+.bub2 .para:first-child{margin-top:0}
+.bub2 .para:first-child .ln{font-size:1.28em;color:var(--p)}
+.bub2 .para:last-child{color:var(--p)}
+.bub2 .ln{display:block;white-space:nowrap}
+.bub2 .ch{visibility:hidden}
+.bub2 .ch.on{visibility:visible}
+.bub2 .ch.last{position:relative}
+.bub2 .ch.last::after{content:"";position:absolute;right:-3px;top:.12em;width:3px;height:1.1em;border-radius:2px;background:var(--p);animation:blink .6s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.tapme{font-weight:800;color:var(--p);margin-top:16px;animation:tapping 1.4s ease-in-out infinite}
+#s2:not(.big) .tapme{display:none}
+@keyframes tapping{50%{transform:translateY(-6px);opacity:.6}}
+.form2{width:100%;max-height:0;opacity:0;overflow:hidden;visibility:hidden;transition:max-height .9s ease,opacity .5s ease .35s}
+#s2:not(.big) .form2{max-height:560px;opacity:1;visibility:visible}
+.form2.ready{overflow:visible}
+
+/* ปุ่ม */
+.nav{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;border:0;border-radius:99px;padding:14px;font-size:1.25rem;font-weight:800;color:#fff;background:linear-gradient(100deg,var(--p),var(--pk));box-shadow:0 7px 0 #6E34B8;cursor:pointer}
+.btn:active{translate:0 6px;box-shadow:0 1px 0 #6E34B8}
+.btn:disabled{opacity:.6}
+.round{flex:none;width:56px;border:3px solid #DCC8FA;background:#fff;color:var(--p);border-radius:99px;font-size:1.3rem;font-weight:800;cursor:pointer;box-shadow:0 5px 0 rgba(120,70,200,.2)}
+.round:active{translate:0 4px;box-shadow:none}
+.chip{margin-top:14px;border:0;background:#fff;color:#2F7D3E;font-weight:700;border-radius:99px;padding:6px 16px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.err{color:#E63946;font-weight:700;min-height:1.6em;margin:8px 0 0}
+
+/* จบเกม */
+.stamp{font-size:5.5rem;line-height:1;display:inline-block;animation:stamp .7s cubic-bezier(.3,1.8,.5,1) both,beat 1.6s .8s ease-in-out infinite}
+@keyframes stamp{from{transform:scale(3) rotate(-25deg);opacity:0}}
+.done h2{margin:6px 0 4px;font-size:1.7rem;color:var(--p)}
+.done .q{background:linear-gradient(120deg,var(--p),var(--pk));color:#fff;border-radius:22px;padding:12px 16px;font-weight:700;margin-top:12px}
+.dev{background:#FFF7D6;border-radius:14px;padding:8px 12px;font-size:.85rem;margin-top:12px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.conf i{position:absolute;top:-8vh;font-style:normal;animation:fall var(--d) ease-in forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(var(--r))}}
+
+/* หน้าต่างความเป็นส่วนตัว */
+dialog{border:0;border-radius:28px;padding:0;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(40,15,80,.6);backdrop-filter:blur(3px)}
+.dh{background:#3FA34D;color:#fff;padding:16px 22px;font-size:1.25rem;font-weight:800}
+.db{padding:16px 22px 22px}
+.db p{margin:0 0 10px;font-size:.95rem}
+.db ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.db li{background:#F0FAF0;border-radius:14px;padding:8px 12px;font-weight:500;font-size:.95rem}
+
+footer{position:relative;z-index:1;background:var(--blue);color:#fff;text-align:center;padding:18px 5vw;font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bg,.conf{display:none}}
+</style>
+</head>
+<body>
+
+<div class="bg" id="bg" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="logo">Autoliv</div>
+  <a href="index.html" class="back-home">← หน้าหลัก</a>
+  <small>#AUTOLIVEHSWEEK2026</small>
+</header>
+
+<main class="stage">
+
+  <!-- 1 เริ่ม + รหัสพนักงาน -->
+  <section class="step" id="s0">
+    <span class="badge">EHS WEEK 2026</span>
+    <h1 class="title" id="title" aria-label="SAFETY MIND"></h1>
+    <p class="tag">💜 Every Feeling Matters</p>
+    <p class="sub">เพราะสุขภาพใจที่ดี คือส่วนหนึ่งของความปลอดภัยในการทำงาน</p>
+    <div class="orb big" aria-hidden="true"><span class="bear">🐻</span><i class="hat">⛑️</i><u class="bdg">💜</u></div>
+    <div style="margin-top:14px">
+      <input type="text" id="emp" inputmode="numeric" autocomplete="off" placeholder="👤 รหัสพนักงาน" aria-label="รหัสพนักงาน (จำเป็น)">
+      <p class="hint">ใช้ยืนยันการเข้าร่วมเท่านั้น</p>
+      <p id="err0" class="err" role="alert"></p>
+    </div>
+    <div class="nav"><button class="btn" id="start" type="button">▶ เริ่มเลย</button></div>
+    <button class="chip" id="priv" type="button">🔒 ข้อมูลเป็นความลับ</button>
+  </section>
+
+  <!-- 2 อารมณ์ -->
+  <section class="step" id="s1" hidden>
+    <div class="orb" id="orb" aria-hidden="true"><span class="bear">🐻</span><i class="hat">⛑️</i><u class="bdg" id="bdg">❤️</u></div>
+    <div class="ask">วันนี้หัวใจของคุณเป็นยังไงบ้าง<small>ไม่มีคำตอบถูกหรือผิด บอกพี่หมีตามจริงได้เลยนะ 💜</small></div>
+
+    <div class="faces" id="faces" role="radiogroup" aria-label="ระดับความรู้สึก"></div>
+    <div class="slide" id="slide" role="slider" tabindex="0" aria-label="เลื่อนเพื่อเลือกระดับความรู้สึก" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3" aria-valuetext="ยังไม่ได้เลือก">
+      <div class="track" id="track"><i style="background:#E63946"></i><i style="background:#FF8A2A"></i><i style="background:#FFCB3D"></i><i style="background:#D4E157"></i><i style="background:#7CC242"></i></div>
+      <div class="thumb" id="thumb">💜</div>
+    </div>
+    <div class="cur" id="cur" role="status"><span class="say">ลากแถบ หรือแตะหน้าอิโมจิ 👆</span></div>
+
+    <p id="err1" class="err" role="alert"></p>
+    <div class="nav"><button class="round" id="back" type="button" aria-label="ย้อนกลับ">◀</button><button class="btn" id="next1" type="button">ถัดไป ▶</button></div>
+  </section>
+
+  <!-- 3 ก่อนไป: พี่หมีถามเต็มจอก่อน แล้วย่อลงเป็นกล่องให้กรอก (ไม่บังคับ) -->
+  <section class="step big" id="s2" hidden>
+    <div class="orb" id="orb2" aria-hidden="true"><span class="bear">🐻</span><i class="hat">⛑️</i><u class="bdg">💌</u></div>
+    <div class="bub2" id="bub2" role="note" aria-label="ก่อนไป… ช่วงที่ผ่านมา มีใครอยู่ข้าง ๆ หรือให้กำลังใจเราบ้างไหม? อยากบอกอะไรเขาไหม หรือจะขอบคุณตัวเองที่สู้มาถึงวันนี้ก็ได้นะ"></div>
+    <div class="tapme" id="tapme" aria-hidden="true">แตะเพื่อตอบ 👆</div>
+    <div class="form2" id="form2">
+      <textarea id="thx" maxlength="300" rows="4" placeholder="พิมพ์ถึงเขา หรือถึงตัวเองก็ได้…" aria-label="ข้อความขอบคุณถึงคนที่อยู่ข้าง ๆ หรือถึงตัวเอง (ไม่บังคับ)"></textarea>
+      <p class="hint2">ไม่บังคับ · ข้ามได้ แล้วกดแชร์เลย</p>
+      <p id="err2" class="err" role="alert"></p>
+      <div class="nav"><button class="round" id="back2" type="button" aria-label="ย้อนกลับ">◀</button><button class="btn" id="send" type="button">💜 แชร์ความรู้สึก</button></div>
+    </div>
+  </section>
+
+  <!-- 4 จบ -->
+  <section class="step done" id="s3" hidden role="status">
+    <div class="stamp">💜</div>
+    <h2>ขอบคุณนะ!</h2>
+    <div class="q">ทุกความรู้สึกมีคุณค่า และทุกคำขอบคุณสร้างพลังบวกได้ 💜</div>
+    <div class="dev" id="dev" hidden>⚙️ โหมดทดสอบ: ยังไม่ได้ตั้งค่า SUBMIT_URL ข้อมูลยังไม่ถูกส่งถึงทีมงาน</div>
+    <div class="nav"><button class="btn" id="restart" type="button">กลับหน้าแรก</button></div>
+  </section>
+</main>
+
+<div class="conf" id="conf" aria-hidden="true"></div>
+
+<dialog id="dlg">
+  <div class="dh">🔒 ความเป็นส่วนตัวของข้อมูล</div>
+  <div class="db">
+    <p>ข้อมูลที่ท่านแบ่งปันจะถูกเก็บเป็นความลับ และใช้เพื่อการวิเคราะห์ภาพรวมเท่านั้น</p>
+    <ul>
+      <li>✅ ไม่มีการเปิดเผยข้อมูลรายบุคคล</li>
+      <li>✅ ไม่มีการแสดงชื่อผู้ตอบ</li>
+      <li>✅ นำเสนอเป็นสถิติภาพรวม</li>
+      <li>✅ รหัสพนักงานใช้ยืนยันการเข้าร่วมเท่านั้น</li>
+    </ul>
+    <div class="nav" style="margin-top:0"><button class="btn" id="okp" type="button">เข้าใจแล้ว</button></div>
+  </div>
+</dialog>
+
+<footer>#AUTOLIVEHSWEEK2026 · #SafetyIsEveryonesResponsibility · Autoliv — Saving More Lives</footer>
+
+<script>
+/* ===== ตั้งค่า ===== */
+// ใส่ URL ของ Google Apps Script (Web app) หรือ endpoint ที่รับข้อมูล POST เป็น JSON
+// ถ้าเว้นว่าง จะเป็นโหมดทดสอบ (เก็บในเครื่องเท่านั้น)
+const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+
+const MOODS=[
+ {face:"#E63946",t:"รู้สึกแย่มาก",d:"มีความเครียดหรือความกังวลมากกว่าปกติ",w:"⛈️"},
+ {face:"#FFCB3D",t:"รู้สึกไม่ค่อยดี",d:"มีเรื่องที่รบกวนจิตใจอยู่บ้าง",w:"☁️"},
+ {face:"#FF8F2E",t:"รู้สึกปกติ",d:"เป็นวันทำงานตามปกติ",w:"🌤️"},
+ {face:"#D4E157",t:"รู้สึกดี",d:"มีพลังและพร้อมทำงาน",w:"☀️"},
+ {face:"#7CC242",t:"รู้สึกดีมาก",d:"รู้สึกมีความสุขและมีกำลังใจ",w:"🌈"}
+];
+const ORB=["#FFD0D4","#FFE3C2","#FFF1B8","#EAF5B8","#C9F0C2"];
+
+const $=s=>document.querySelector(s);
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ไอคอนลอยพื้นหลัง */
+$("#bg").innerHTML=["💜","⭐","✨","🌈","☁️","💖","🍀","🎈","💫","🌸","💜","⭐"].map((e,i)=>`<i style="left:${(i*8.6+3)%96}%;font-size:${1.4+(i%4)*.6}rem;--d:${14+(i*3)%11}s;--dl:-${(i*2.3)%14}s">${e}</i>`).join("");
+
+/* หัวเรื่องสีรุ้ง */
+const COL=["#9B5DE5","#F25CA8","#1E63D6","#FFC928","#5DB82E","#FF8A2A","#9B5DE5","#F25CA8","#1E63D6","#FFC928","#5DB82E"];
+let k=0;
+$("#title").innerHTML="SAFETY MIND".split(" ").map(w=>`<div>${[...w].map(ch=>`<span style="color:${COL[k%COL.length]};animation-delay:${(k++)*.06}s">${ch}</span>`).join("")}</div>`).join("");
+
+/* หน้าอิโมจิ (SVG ตามรูปสเกลที่แนบ) */
+function faceSVG(i){
+  const d="#4A2A1F",L=p=>`<path d="${p}" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`,E=x=>`<circle cx="${x}" cy="31" r="3.6" fill="${d}"/>`;
+  const H=x=>`<path transform="translate(${x} 0)" d="M23 37C13 31 14 23 19.5 23c2 0 3.5 1.3 3.5 3 0-1.7 1.5-3 3.5-3C32 23 33 31 23 37Z" fill="${d}"/>`;
+  const P=[L("M14 19L27 25M50 19L37 25")+E(23)+E(41)+L("M22 48Q32 39 42 48"),
+           L("M14 25L26 21M50 25L38 21")+E(23)+E(41)+L("M23 47Q32 40 41 47"),
+           E(23)+E(41)+L("M23 45H41"),
+           E(23)+E(41)+L("M21 41Q32 52 43 41"),
+           H(0)+H(18)+L("M22 43Q32 53 42 43")];
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${MOODS[i].face}"/>${P[i]}</svg>`;
+}
+$("#faces").innerHTML=MOODS.map((m,i)=>`<button type="button" class="face" role="radio" aria-checked="false" aria-label="${i+1} ${m.t}" data-v="${i+1}" style="--i:${i}">${faceSVG(i)}</button>`).join("");
+
+/* ===== อารมณ์: แตะหน้า / ลากแถบ / ใช้คีย์บอร์ด ใช้ตัวเดียวกัน ===== */
+let mood=0;
+function burst(el){
+  if(reduce)return;
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2,s=document.createElement("span");
+    s.className="spark";s.textContent=["✨","💜","⭐"][i%3];
+    s.style.setProperty("--dx",Math.cos(a)*62+"px");s.style.setProperty("--dy",Math.sin(a)*62+"px");
+    el.appendChild(s);setTimeout(()=>s.remove(),850);
+  }
+}
+function setMood(v,dragging){
+  const slide=$("#slide"),m=MOODS[v-1],changed=v!==mood;
+  mood=v;slide.classList.add("set");
+  if(!dragging)$("#thumb").style.setProperty("--t",(v-1)/4);
+  if(!changed)return;
+  const faces=[...document.querySelectorAll(".face")];
+  faces.forEach((x,i)=>{const on=i===v-1;x.classList.remove("on");if(on){void x.offsetWidth;x.classList.add("on")}x.setAttribute("aria-checked",on)});
+  $("#faces").classList.add("has");
+  $("#orb").style.setProperty("--orb",ORB[v-1]);$("#bdg").textContent=m.w;$("#thumb").textContent=m.w;
+  $("#cur").innerHTML=`<span class="say">${v} · ${m.t}</span><small>${m.d}</small>`;
+  slide.setAttribute("aria-valuenow",v);slide.setAttribute("aria-valuetext",`${v} ${m.t}`);
+  $("#err1").textContent="";
+  burst(faces[v-1]);navigator.vibrate&&navigator.vibrate(12);
+}
+$("#faces").addEventListener("click",e=>{const b=e.target.closest(".face");if(b)setMood(+b.dataset.v)});
+
+const slide=$("#slide");
+function fromPointer(e){
+  const r=$("#track").getBoundingClientRect();
+  const t=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+  $("#thumb").style.setProperty("--t",t);
+  setMood(Math.round(t*4)+1,true);
+}
+slide.addEventListener("pointerdown",e=>{slide.setPointerCapture(e.pointerId);slide.classList.add("drag");fromPointer(e)});
+slide.addEventListener("pointermove",e=>{if(slide.classList.contains("drag"))fromPointer(e)});
+const endDrag=()=>{if(!slide.classList.contains("drag"))return;slide.classList.remove("drag");if(mood)$("#thumb").style.setProperty("--t",(mood-1)/4)};
+slide.addEventListener("pointerup",endDrag);
+slide.addEventListener("pointercancel",endDrag);
+slide.addEventListener("keydown",e=>{
+  const c=mood||3,map={ArrowLeft:c-1,ArrowDown:c-1,ArrowRight:c+1,ArrowUp:c+1,Home:1,End:5};
+  if(e.key in map){e.preventDefault();setMood(Math.min(5,Math.max(1,map[e.key])))}
+});
+
+/* ===== หน้าจอ (4 หน้า) ===== */
+let cur=0;
+function go(n){
+  const dir=n>=cur?"in-r":"in-l";
+  [...document.querySelectorAll(".step")].forEach((s,i)=>{s.hidden=i!==n;s.classList.remove("in-r","in-l");if(i===n){void s.offsetWidth;s.classList.add(dir)}});
+  cur=n;window.scrollTo(0,0);
+  if(n===2)startAsk();else clearAsk();
+}
+function shake(id,msg,errId){
+  $(errId).textContent=msg;
+  const s=$(id);s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");
+}
+$("#emp").value=ls.get("mind_emp","");
+$("#emp").addEventListener("input",()=>$("#err0").textContent="");
+$("#emp").addEventListener("keydown",e=>{if(e.key==="Enter")$("#start").click()});
+$("#start").onclick=()=>{
+  if(!$("#emp").value.trim())return shake("#s0","ใส่รหัสพนักงานก่อนนะ 👤","#err0");
+  go(1);
+};
+$("#back").onclick=()=>go(0);
+$("#next1").onclick=()=>{
+  if(!mood)return shake("#s1","ลากแถบหรือแตะหน้าอิโมจิก่อนนะ 👆","#err1");
+  go(2);
+};
+$("#back2").onclick=()=>go(1);
+
+/* ===== หน้า "ก่อนไป": พี่หมีถามเต็มจอ → ย่อลงเป็นกล่องกรอก ===== */
+/* ตัดบรรทัดด้วยมือตามความหมาย (แต่ละบรรทัดห้ามตัดต่อ) แล้วพิมพ์ทีละตัว
+   วางข้อความครบไว้ก่อนแต่ซ่อนตัวอักษร จึงไม่ขยับระหว่างพิมพ์ */
+const PARAS=[
+  ["ก่อนไป…"],
+  ["ช่วงที่ผ่านมา มีใครอยู่ข้าง ๆ","หรือให้กำลังใจเราบ้างไหม?"],
+  ["อยากบอกอะไรเขาไหม"],
+  ["หรือจะขอบคุณตัวเอง","ที่สู้มาถึงวันนี้ก็ได้นะ 💜"]
+];
+const clusters=t=>[...t.matchAll(/\P{M}\p{M}*/gu)].map(m=>m[0]); /* ตัวอักษร+สระ/วรรณยุกต์ไปด้วยกัน */
+$("#bub2").innerHTML='<div class="txt">'+PARAS.map(p=>`<span class="para">${p.map((ln,li)=>{
+  const cs=clusters(ln);
+  return `<span class="ln">${cs.map((c,ci)=>`<span class="ch"${ci===cs.length-1?` data-br="${li===p.length-1?2:1}"`:""}>${c}</span>`).join("")}</span>`;
+}).join("")}</span>`).join("")+'</div>';
+const CHS=[...document.querySelectorAll("#bub2 .ch")];
+let askTimers=[];
+const clearAsk=()=>{askTimers.forEach(clearTimeout);askTimers=[]};
+const showAll=()=>CHS.forEach(c=>{c.classList.add("on");c.classList.remove("last")});
+function endAsk(){
+  clearAsk();showAll();
+  const s=$("#s2");
+  if(!s.classList.contains("big"))return;
+  s.classList.remove("big");
+  setTimeout(()=>{
+    $("#form2").classList.add("ready");
+    if(matchMedia("(hover:hover)").matches)$("#thx").focus({preventScroll:true}); /* คอมพิวเตอร์: พร้อมพิมพ์ทันที (มือถือไม่เด้งคีย์บอร์ด) */
+  },950);
+}
+function startAsk(){
+  clearAsk();
+  const s=$("#s2");$("#form2").classList.remove("ready");
+  if(reduce||$("#thx").value){ /* ลดการเคลื่อนไหว หรือเคยพิมพ์แล้ว: ข้ามฉากเปิด */
+    showAll();s.classList.remove("big");$("#form2").classList.add("ready");return;
+  }
+  s.classList.add("big");
+  CHS.forEach(c=>c.classList.remove("on","last"));
+  const tick=i=>{
+    if(i>0)CHS[i-1].classList.remove("last");
+    CHS[i].classList.add("on","last");
+    if(i<CHS.length-1)askTimers.push(setTimeout(()=>tick(i+1),CHS[i].dataset.br==="2"?520:CHS[i].dataset.br==="1"?300:36));
+    else askTimers.push(setTimeout(endAsk,700)); /* พูดจบ → ช่องกรอกขยายออกมาเลย ไม่ต้องกดอะไร */
+  };
+  askTimers.push(setTimeout(()=>tick(0),700));
+}
+$("#s2").addEventListener("click",()=>{if($("#s2").classList.contains("big"))endAsk()});
+
+/* ความเป็นส่วนตัว */
+$("#priv").onclick=()=>$("#dlg").showModal();
+$("#okp").onclick=()=>$("#dlg").close();
+$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))$("#dlg").close()});
+
+/* ส่งข้อมูล */
+function confetti(){
+  if(reduce)return;
+  const c=$("#conf");
+  for(let i=0;i<46;i++){
+    const p=document.createElement("i");
+    p.textContent=["💜","⭐","✨","🎉","🌈","💖"][i%6];
+    p.style.cssText=`left:${Math.random()*100}%;font-size:${1+Math.random()*1.4}rem;--d:${2.2+Math.random()*2}s;--r:${(Math.random()-.5)*720}deg;animation-delay:${Math.random()*.6}s`;
+    c.appendChild(p);setTimeout(()=>p.remove(),5000);
+  }
+}
+$("#send").onclick=async()=>{
+  if(!mood)return go(1);
+  const btn=$("#send");btn.disabled=true;btn.textContent="กำลังส่ง…";$("#err2").textContent="";
+  const p={time:new Date().toISOString(),employeeId:$("#emp").value.trim(),mood,thanksMessage:$("#thx").value.trim()};
+  try{
+    if(SUBMIT_URL){
+      await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)});
+    }
+    ls.set("mind_emp",p.employeeId);
+    $("#dev").hidden=!!SUBMIT_URL;
+    go(3);confetti();
+  }catch(x){
+    $("#err2").textContent="ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ";
+  }finally{btn.disabled=false;btn.textContent="💜 แชร์ความรู้สึก"}
+};
+$("#restart").onclick=()=>{
+  mood=0;$("#thx").value="";$("#faces").classList.remove("has");
+  document.querySelectorAll(".face").forEach(x=>{x.classList.remove("on");x.setAttribute("aria-checked","false")});
+  $("#slide").classList.remove("set");$("#thumb").style.setProperty("--t",.5);$("#thumb").textContent="💜";
+  $("#slide").setAttribute("aria-valuetext","ยังไม่ได้เลือก");
+  $("#orb").style.removeProperty("--orb");$("#bdg").textContent="❤️";
+  $("#cur").innerHTML='<span class="say">ลากแถบ หรือแตะหน้าอิโมจิ 👆</span>';
+  go(0);
+};
+</script>
+</body>
+</html>

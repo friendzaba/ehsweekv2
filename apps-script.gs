@@ -1,0 +1,240 @@
+/**
+ * Google Apps Script สำหรับเก็บข้อมูล EHS Week 2026 ลง Google Sheets
+ * รองรับทั้ง 3 กิจกรรมในไฟล์เดียว:
+ * - green.html  -> แท็บ Ideas, Likes
+ * - kaizen.html -> แท็บ KaizenIdeas, KaizenLikes
+ * - mind.html   -> แท็บ SafetyMind
+ *
+ * วิธีอัปเดตเมื่อแก้โค้ดนี้:
+ * 1. นำโค้ดนี้ไปวางทับใน Code.gs แล้วกด Save
+ * 2. กด การทำให้ใช้งานได้ (Deploy) -> จัดการการทำให้ใช้งานได้ (Manage deployments)
+ * 3. กดไอคอนรูปดินสอ (แก้ไข) -> ช่องเวอร์ชันเลือก "เวอร์ชันใหม่" (New version) -> กด "ทำให้ใช้งานได้" (Deploy)
+ * (ใช้ URL /exec เดิมได้เลย ไม่ต้องเปลี่ยนในไฟล์ HTML)
+ */
+
+function getOrCreateSheet_(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function jsonOut_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function buildLikeMap_(likesSheet) {
+  const likeRows = likesSheet.getDataRange().getValues();
+  const likeMap = {};
+  for (let i = 1; i < likeRows.length; i++) {
+    const id = String(likeRows[i][0] || "");
+    const voter = String(likeRows[i][1] || "");
+    if (!id || !voter) continue;
+    if (!likeMap[id]) likeMap[id] = new Set();
+    likeMap[id].add(voter);
+  }
+  return likeMap;
+}
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) || "list";
+  const type = (e && e.parameter && e.parameter.type) || "green";
+  const emp = (e && e.parameter && e.parameter.emp) || "";
+
+  if (action !== "list") {
+    return jsonOut_({ ok: true });
+  }
+
+  // Kaizen: โหลดรายการจาก KaizenIdeas / KaizenLikes
+  if (type === "kaizen") {
+    const ideasSheet = getOrCreateSheet_("KaizenIdeas", [
+      "id", "time", "name", "employeeId", "plant", "title", "problem", "idea", "result",
+      "problemImg", "ideaImg", "avatar", "frame", "pattern", "pcolor", "stickers", "status", "createdAt"
+    ]);
+    const likesSheet = getOrCreateSheet_("KaizenLikes", ["id", "emp", "createdAt"]);
+    const likeMap = buildLikeMap_(likesSheet);
+    const rows = ideasSheet.getDataRange().getValues();
+    const ideas = [];
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const id = String(r[0] || "");
+      if (!id) continue;
+      const voters = likeMap[id];
+      let stickers = [];
+      try { stickers = JSON.parse(r[15] || "[]"); } catch (err) { stickers = []; }
+      ideas.push({
+        id: id,
+        time: String(r[1] || ""),
+        name: String(r[2] || ""),
+        employeeId: String(r[3] || ""),
+        plant: String(r[4] || ""),
+        title: String(r[5] || ""),
+        problem: String(r[6] || ""),
+        idea: String(r[7] || ""),
+        result: String(r[8] || ""),
+        problemImg: String(r[9] || ""),
+        ideaImg: String(r[10] || ""),
+        avatar: String(r[11] || "bear0"),
+        frame: String(r[12] || "#FF8A2A"),
+        pattern: String(r[13] || "none"),
+        pcolor: String(r[14] || ""),
+        stickers: stickers,
+        status: String(r[16] || "Review"),
+        likes: voters ? voters.size : 0,
+        liked: emp && voters ? voters.has(String(emp)) : false
+      });
+    }
+    return jsonOut_({ ideas: ideas });
+  }
+
+  // Safety Go Green: โหลดรายการจาก Ideas / Likes
+  const ideasSheet = getOrCreateSheet_("Ideas", [
+    "id", "text", "name", "emp", "shape", "color", "center", "uid", "t", "createdAt"
+  ]);
+  const likesSheet = getOrCreateSheet_("Likes", ["id", "emp", "createdAt"]);
+  const likeMap = buildLikeMap_(likesSheet);
+
+  const ideaRows = ideasSheet.getDataRange().getValues();
+  const ideas = [];
+  for (let i = 1; i < ideaRows.length; i++) {
+    const r = ideaRows[i];
+    const id = String(r[0] || "");
+    if (!id) continue;
+    const voters = likeMap[id];
+    ideas.push({
+      id: id,
+      text: String(r[1] || ""),
+      name: String(r[2] || ""),
+      emp: String(r[3] || ""),
+      shape: String(r[4] || "leaf"),
+      color: String(r[5] || "#4FAE2A"),
+      center: String(r[6] || ""),
+      uid: String(r[7] || ""),
+      t: Number(r[8]) || 0,
+      likes: voters ? voters.size : 0,
+      liked: emp && voters ? voters.has(String(emp)) : false
+    });
+  }
+
+  return jsonOut_({ ideas: ideas });
+}
+
+function toggleLike_(sheetName, id, emp, on) {
+  const sheet = getOrCreateSheet_(sheetName, ["id", "emp", "createdAt"]);
+  const rows = sheet.getDataRange().getValues();
+  const targetId = String(id);
+  const targetEmp = String(emp);
+  let exists = false;
+
+  for (let r = rows.length - 1; r >= 1; r--) {
+    if (String(rows[r][0]) === targetId && String(rows[r][1]) === targetEmp) {
+      if (on) {
+        exists = true;
+      } else {
+        sheet.deleteRow(r + 1);
+      }
+    }
+  }
+
+  if (on && !exists) {
+    sheet.appendRow([targetId, targetEmp, new Date()]);
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const raw = (e && e.postData && e.postData.contents) || "{}";
+    const data = JSON.parse(raw);
+
+    // 1) Safety Kaizen: ส่งไอเดียใหม่
+    if (data.action === "submit" && data.type === "kaizen" && data.idea) {
+      const i = data.idea;
+      const sheet = getOrCreateSheet_("KaizenIdeas", [
+        "id", "time", "name", "employeeId", "plant", "title", "problem", "idea", "result",
+        "problemImg", "ideaImg", "avatar", "frame", "pattern", "pcolor", "stickers", "status", "createdAt"
+      ]);
+      sheet.appendRow([
+        String(i.id || ""),
+        String(i.time || new Date().toISOString()),
+        String(i.name || ""),
+        String(i.employeeId || ""),
+        String(i.plant || ""),
+        String(i.title || ""),
+        String(i.problem || ""),
+        String(i.idea || ""),
+        String(i.result || ""),
+        String(i.problemImg || ""),
+        String(i.ideaImg || ""),
+        String(i.avatar || "bear0"),
+        String(i.frame || "#FF8A2A"),
+        String(i.pattern || "none"),
+        String(i.pcolor || ""),
+        JSON.stringify(i.stickers || []),
+        String(i.status || "Review"),
+        new Date()
+      ]);
+      return jsonOut_({ ok: true });
+    }
+
+    // 2) Safety Kaizen: โหวตไอเดีย
+    if (data.action === "vote" && data.type === "kaizen" && data.id && data.emp) {
+      toggleLike_("KaizenLikes", data.id, data.emp, !!data.on);
+      return jsonOut_({ ok: true });
+    }
+
+    // 3) Safety Go Green: ส่งไอเดียใหม่
+    if (data.action === "submit" && data.idea) {
+      const i = data.idea;
+      const sheet = getOrCreateSheet_("Ideas", [
+        "id", "text", "name", "emp", "shape", "color", "center", "uid", "t", "createdAt"
+      ]);
+      sheet.appendRow([
+        String(i.id || ""),
+        String(i.text || ""),
+        String(i.name || ""),
+        String(i.emp || ""),
+        String(i.shape || "leaf"),
+        String(i.color || "#4FAE2A"),
+        String(i.center || ""),
+        String(i.uid || ""),
+        Number(i.t) || Date.now(),
+        new Date()
+      ]);
+      return jsonOut_({ ok: true });
+    }
+
+    // 4) Safety Go Green: กดถูกใจ / ยกเลิกถูกใจ
+    if (data.action === "like" && data.id && data.emp) {
+      toggleLike_("Likes", data.id, data.emp, !!data.on);
+      return jsonOut_({ ok: true });
+    }
+
+    // 5) Safety Mind: ส่งความรู้สึกและคำขอบคุณ
+    if (data.mood !== undefined) {
+      const sheet = getOrCreateSheet_("SafetyMind", [
+        "time", "employeeId", "mood", "thanksMessage", "createdAt"
+      ]);
+      sheet.appendRow([
+        String(data.time || new Date().toISOString()),
+        String(data.employeeId || ""),
+        Number(data.mood) || 0,
+        String(data.thanksMessage || ""),
+        new Date()
+      ]);
+      return jsonOut_({ ok: true });
+    }
+
+    return jsonOut_({ ok: false, error: "Unknown payload" });
+  } finally {
+    lock.releaseLock();
+  }
+}
