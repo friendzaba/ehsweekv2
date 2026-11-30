@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 :root{--blue:#0B4EA2;--sky:#4DA3FF;--ink:#17325C;--bg:#EAF4FF;--y:#FFC928}
 *{box-sizing:border-box}
@@ -55,6 +56,9 @@ button{font:inherit;color:inherit}
 .go:active{translate:0 3px;box-shadow:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .go-link{background:#fff;color:var(--c);border:2px solid var(--c);box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.qr-box{margin-top:16px;padding:14px;background:#F4F9FF;border:2px dashed var(--c);border-radius:18px;text-align:center}
+.qr-box svg{width:150px;height:150px;display:block;margin:8px auto;background:#fff;padding:8px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.qr-url{font-size:.75rem;color:#5A769E;word-break:break-all;margin:4px 0 10px}
 .trophy{text-align:center;color:#fff;margin-top:28px}
 .trophy div{font-size:4.5rem;line-height:1}
 .trophy h3{margin:0;font-size:1.8rem;color:var(--y)}
@@ -185,7 +189,7 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
 
 <footer>
   #AUTOLIVEHSWEEK2026 &nbsp; #SafetyIsEveryonesResponsibility<br>
-  Autoliv — Saving More Lives
+  Autoliv — Saving More Lives · <a href="qr.html" style="color:#FFC928;font-weight:600">📱 รวม QR Code ทุกกิจกรรม</a>
 </footer>
 
 <canvas id="cf" aria-hidden="true"></canvas>
@@ -260,10 +264,18 @@ function scale(){
   return `<div class="rate"><div><div class="faces">${F.map((f,i)=>`<svg viewBox="0 0 64 64" role="img" aria-label="${names[i]}"><circle cx="32" cy="32" r="32" fill="${f[0]}"/>${f[1]}</svg>`).join("")}</div><div class="sbar">${bar.map(c=>`<i style="background:${c}"></i>`).join("")}</div></div></div>`;
 }
 
+/* สร้าง QR Code SVG */
+function qrSvg(url){
+  if(typeof qrcode!=="function")return "";
+  const q=qrcode(0,"M");q.addData(url);q.make();
+  return q.createSvgTag({cellSize:4,margin:2,scalable:true});
+}
+
 /* หน้าต่างกติกา */
 const dlg=$("#dlg");
 function show(i){
   const a=ST[i];cur=i;
+  const fullUrl=a.url?new URL(a.url,location.href).href:"";
   $("#box").innerHTML=`<div class="mh" style="background:${a.c}"><span>${a.ic}</span><div><h2>${esc(a.t)}</h2><p>${esc(a.d)}</p></div><button class="x" aria-label="ปิด">✕</button></div>
   <div class="mb" style="--c:${a.c}">
    <p style="margin-top:0;font-weight:500">${esc(a.intro)}</p>
@@ -272,7 +284,7 @@ function show(i){
    ${a.extra?`<div class="box">${esc(a.extra)}</div>`:""}
    <h4>⏱ ระยะเวลาโดยประมาณ</h4><p style="margin:0">${esc(a.time)}</p>
    <h4>🏆 เงื่อนไขการรับรางวัล</h4><div class="box">${esc(a.rule)}</div>
-   ${a.url?`<div style="margin-top:16px;text-align:center"><a class="go" href="${a.url}">เข้าสู่กิจกรรม →</a></div>`:""}
+   ${a.url?`<div class="qr-box"><b>📱 สแกน QR Code เพื่อเข้ากิจกรรม</b>${qrSvg(fullUrl)}<div class="qr-url">${esc(fullUrl)}</div><a class="go" href="${a.url}">เข้าสู่กิจกรรม →</a></div>`:""}
   </div>`;
   $("#box .x").onclick=()=>dlg.close();
   dlg.showModal();

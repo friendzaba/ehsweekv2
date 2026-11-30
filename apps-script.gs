@@ -29,6 +29,21 @@ function jsonOut_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function formatThaiTime_(val) {
+  const d = val ? new Date(val) : new Date();
+  if (isNaN(d.getTime())) return String(val || "");
+  return Utilities.formatDate(d, "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss");
+}
+
+function toMillis_(val) {
+  if (val instanceof Date) return val.getTime();
+  const s = String(val || "").trim();
+  if (!s) return 0;
+  const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s) ? s.replace(" ", "T") + "+07:00" : s;
+  const ms = Date.parse(iso);
+  return isNaN(ms) ? 0 : ms;
+}
+
 function buildLikeMap_(likesSheet) {
   const likeRows = likesSheet.getDataRange().getValues();
   const likeMap = {};
@@ -71,7 +86,8 @@ function doGet(e) {
       try { stickers = JSON.parse(r[15] || "[]"); } catch (err) { stickers = []; }
       ideas.push({
         id: id,
-        time: String(r[1] || ""),
+        time: r[1] instanceof Date ? Utilities.formatDate(r[1], "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss") : String(r[1] || ""),
+        t: toMillis_(r[1]),
         name: String(r[2] || ""),
         employeeId: String(r[3] || ""),
         plant: String(r[4] || ""),
@@ -164,7 +180,7 @@ function doPost(e) {
       ]);
       sheet.appendRow([
         String(i.id || ""),
-        String(i.time || new Date().toISOString()),
+        formatThaiTime_(i.time),
         String(i.name || ""),
         String(i.employeeId || ""),
         String(i.plant || ""),
@@ -224,7 +240,7 @@ function doPost(e) {
         "time", "employeeId", "mood", "thanksMessage", "createdAt"
       ]);
       sheet.appendRow([
-        String(data.time || new Date().toISOString()),
+        formatThaiTime_(data.time),
         String(data.employeeId || ""),
         Number(data.mood) || 0,
         String(data.thanksMessage || ""),
