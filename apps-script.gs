@@ -66,6 +66,27 @@ function doGet(e) {
     return jsonOut_({ ok: true });
   }
 
+  // Safety Quiz: โหลดตารางคะแนนสูงสุดของแต่ละคน
+  if (type === "quiz") {
+    const sheet = getOrCreateSheet_("SafetyQuiz", ["time", "name", "score", "ok", "ms", "createdAt"]);
+    const rows = sheet.getDataRange().getValues();
+    const best = {};
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const nm = String(r[1] || "").trim();
+      if (!nm) continue;
+      const item = { name: nm, score: Number(r[2]) || 0, ok: Number(r[3]) || 0, ms: Number(r[4]) || 0 };
+      const prev = best[nm];
+      if (!prev || item.score > prev.score || (item.score === prev.score && item.ms < prev.ms)) {
+        best[nm] = item;
+      }
+    }
+    const list = Object.values(best)
+      .sort((a, b) => b.score - a.score || a.ms - b.ms)
+      .slice(0, 30);
+    return jsonOut_({ rows: list });
+  }
+
   // Kaizen: โหลดรายการจาก KaizenIdeas / KaizenLikes
   if (type === "kaizen") {
     const ideasSheet = getOrCreateSheet_("KaizenIdeas", [
@@ -250,6 +271,36 @@ function doPost(e) {
         Number(form.taps) || 0,
         Number(form.tps) || 0,
         String(form.weapon || ""),
+        new Date()
+      ]);
+      return jsonOut_({ ok: true });
+    }
+
+    // 5.5) Safety Quiz: บันทึกคะแนนฐานที่ 2
+    if (data.action === "submit" && data.type === "quiz" && data.record) {
+      const r = data.record;
+      const sheet = getOrCreateSheet_("SafetyQuiz", ["time", "name", "score", "ok", "ms", "createdAt"]);
+      sheet.appendRow([
+        formatThaiTime_(r.at),
+        String(r.name || ""),
+        Number(r.score) || 0,
+        Number(r.ok) || 0,
+        Number(r.ms) || 0,
+        new Date()
+      ]);
+      return jsonOut_({ ok: true });
+    }
+
+    // 5.6) Safety Walk: บันทึกคะแนนฐานที่ 3
+    if (data.action === "submit" && data.type === "walk") {
+      const sheet = getOrCreateSheet_("SafetyWalk", ["time", "emp", "score", "found", "maxCombo", "wrongs", "createdAt"]);
+      sheet.appendRow([
+        formatThaiTime_(new Date().toISOString()),
+        String(data.emp || ""),
+        Number(data.score) || 0,
+        Number(data.found) || 0,
+        Number(data.maxCombo) || 0,
+        Number(data.wrongs) || 0,
         new Date()
       ]);
       return jsonOut_({ ok: true });
