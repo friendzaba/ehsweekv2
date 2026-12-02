@@ -306,7 +306,25 @@ function doPost(e) {
       return jsonOut_({ ok: true });
     }
 
-    // 6) Safety Commitment: บันทึกคะแนนฐานที่ 1
+    // 6) Safety Commitment: บันทึกคะแนน / คำมั่นสัญญาฐานที่ 1
+    if (data.action === "commitment") {
+      const sheet = getOrCreateSheet_("SafetyCommitment", [
+        "time", "station", "emp", "name", "clips", "passed", "text", "picks", "createdAt"
+      ]);
+      sheet.appendRow([
+        formatThaiTime_(data.t),
+        Number(data.station) || 1,
+        String(data.emp || ""),
+        String(data.name || ""),
+        Number(data.clips) || 0,
+        !!data.passed,
+        String(data.text || ""),
+        JSON.stringify(data.picks || []),
+        new Date()
+      ]);
+      return jsonOut_({ ok: true });
+    }
+
     if (data.action === "score") {
       const sheet = getOrCreateSheet_("SafetyCommitment", [
         "time", "station", "emp", "name", "score", "total", "passed", "clips", "createdAt"

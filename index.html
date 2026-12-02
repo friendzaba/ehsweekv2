@@ -64,6 +64,32 @@ button{font:inherit;color:inherit}
 .bonus h3{margin:0 0 4px;font-size:1.35rem;color:#B02A34}
 .bonus p{margin:0 0 14px;font-size:.95rem;color:#4B3640}
 .bonus .go{background:linear-gradient(100deg,#FF5A5F,#E63946);box-shadow:0 4px 0 #A81E29}
+/* Cute mission rules refresh */
+.mb{position:relative;background:linear-gradient(180deg,#FFFFFF 0%,#F9FCFF 100%)}
+.mb::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(circle at 12% 12%,#FFD85A 0 3px,transparent 4px),radial-gradient(circle at 92% 28%,#86D9FF 0 4px,transparent 5px),radial-gradient(circle at 88% 88%,#FF9BCB 0 3px,transparent 4px),radial-gradient(circle at 8% 78%,#A9E68C 0 4px,transparent 5px);background-size:100% 100%}
+.mb>*{position:relative;z-index:1}
+.rules-intro{background:linear-gradient(135deg,#F4FAFF,#FFF9E7);border-left:5px solid var(--c);border-radius:4px 18px 18px 4px;padding:14px 48px 14px 16px;margin-bottom:14px;position:relative}
+.rules-intro p{text-wrap:pretty;line-height:1.65}.rules-intro::after{content:"✦";position:absolute;right:13px;top:-11px;color:var(--c);font-size:1.4rem;animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{50%{transform:scale(1.25) rotate(12deg);opacity:.5}}
+.rule-steps{display:grid;gap:0;margin:0 0 4px;padding:0 0 0 4px;list-style:none;position:relative}
+.rule-steps::before{content:"";position:absolute;left:18px;top:18px;bottom:18px;border-left:3px dotted color-mix(in srgb,var(--c) 42%,#DDEBFA)}
+.rule-step{display:flex;gap:12px;align-items:flex-start;padding:10px 6px 10px 0;position:relative;transition:translate .2s}
+.rule-step:hover{translate:4px 0}.rule-step:nth-child(odd){background:linear-gradient(90deg,rgba(244,250,255,.7),transparent);border-radius:14px}
+.rule-step b{z-index:1;flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--c);border:3px solid #fff;color:#fff;font-size:.9rem;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 35%,#fff)}
+.rule-step span{padding-top:3px;font-weight:500}
+.commitment{background:linear-gradient(135deg,#EAF6FF,#FFF5C9);border:3px solid #FFD64D;border-radius:20px;padding:14px;margin:16px 0 4px;box-shadow:0 5px 0 rgba(217,164,0,.18)}
+.commitment h4{color:#0B4EA2;margin:0 0 5px!important}.commitment p{margin:0;font-weight:500}
+.section-label{display:flex;align-items:center;gap:8px;margin:18px 0 8px!important;color:var(--ink);font-weight:800}.section-label::before{content:"✿";color:var(--c);font-size:1.05rem;transform:rotate(-10deg)}
+.section-label::after{content:"";height:3px;flex:1;border-radius:99px;background:linear-gradient(90deg,var(--c),transparent)}
+.mb,.mh,.mh h2,.mh p,.rule-step,.rule-step span,.box,.chips,.chips span,.st,.st h3,.st p{min-width:0;overflow-wrap:break-word;word-break:normal;line-break:loose;hyphens:none}
+.mb{line-height:1.6;text-wrap:pretty}.rule-step span{line-height:1.55;display:block;text-wrap:pretty}.rule-step b{flex-shrink:0}
+.mh h2,.mh p{white-space:normal}.chips span{white-space:normal;display:inline-block}
+.journey{overflow:visible;isolation:isolate}
+.journey-decor{position:absolute;inset:-62px -62px;z-index:1;pointer-events:none;overflow:visible}
+.journey-decor i{position:absolute;z-index:1;font-style:normal;font-size:clamp(1.7rem,4vw,3rem);filter:drop-shadow(0 4px 2px rgba(11,78,162,.15));animation:journeyFloat 4.8s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes journeyFloat{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-18px) rotate(7deg)}}
+.journey>h2,.journey>.pc,.journey>.prog,.journey>.stations,.journey>.trophy{position:relative;z-index:3}
+@media(max-width:640px){.journey-decor{inset:-30px -26px}.journey-decor i{font-size:1.6rem}}
 .trophy{text-align:center;color:#fff;margin-top:28px}
 .trophy div{font-size:4.5rem;line-height:1}
 .trophy h3{margin:0;font-size:1.8rem;color:var(--y)}
@@ -181,6 +207,7 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
   </section>
 
   <section class="journey" id="journey">
+    <div class="journey-decor" aria-hidden="true"><i style="left:-7%;top:10%;--d:-.2s">⭐</i><i style="right:-7%;top:24%;--d:-1.4s">🦺</i><i style="left:-6%;bottom:12%;--d:-2.2s">💙</i><i style="right:-6%;bottom:12%;--d:-.8s">⛑️</i><i style="left:47%;top:-42px;--d:-1.7s">✨</i><i style="right:18%;bottom:-38px;--d:-2.8s">🌱</i></div>
     <h2>MY SAFETY JOURNEY</h2>
     <p class="pc">แตะ “ดูกติกา” ที่แต่ละฐานเพื่ออ่านรายละเอียด</p>
     <div class="prog"><span>อ่านแล้ว</span><div class="bar"><i id="pg"></i></div><b id="pn" aria-live="polite">0/6</b></div>
@@ -210,38 +237,39 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
 
 <script>
 const ST = [
- {n:1,t:"Safety Commitment",s:"ดูคลิปความปลอดภัย",c:"#1E8FFF",ic:"▶️",time:"3–5 นาที",prize:"ลุ้นรับของรางวัล",url:"safety-commitment.html",
+ {n:1,t:"My Safety Commitment",s:"ดู 3 คลิป แล้วเลือกคำมั่นสัญญาของคุณ",c:"#1E8FFF",ic:"💙",time:"ประมาณ 10 นาที",displayTime:"ประมาณ 10 นาที (3 คลิป คลิปละ 2 นาทีขึ้นไป)",prize:"My Safety Commitment ของคุณ",url:"safety-commitment.html",
   d:"Learn • Understand • Commit",
-  intro:"ร่วมเรียนรู้และทบทวนความรู้ด้านความปลอดภัยผ่านวิดีโอและแบบทดสอบสั้น ๆ",
-  todo:["รับชมวิดีโอด้านความปลอดภัย","เรียนรู้แนวทางการปฏิบัติงานอย่างปลอดภัย","ตอบคำถามทบทวนความเข้าใจ จำนวน 5 ข้อ"],
-  ex:[],rule:"ผู้เข้าร่วมมีสิทธิ์ลุ้นรับของรางวัล"},
+  intro:"ภารกิจนี้จะชวนคุณหยุดดู เรียนรู้ และเลือกสิ่งที่คุณจะลงมือทำจริง เพื่อสร้างคำมั่นสัญญาด้านความปลอดภัยในแบบของคุณเอง",
+  todo:["รับชมวิดีโอสถานการณ์ความปลอดภัยทั้ง 3 คลิปจนจบ","หลังจบแต่ละคลิป รอตัวละครปรากฏขึ้นพร้อมคำถาม","เลือกข้อความที่ตรงกับสิ่งที่คุณจะปฏิบัติจริงในการทำงาน","คำตอบจากทั้ง 3 คลิปจะถูกรวบรวมเป็น My Safety Commitment ของคุณ"],
+  ex:[],rule:"เลือกคำตอบที่สะท้อนการปฏิบัติจริงของคุณให้ครบทั้ง 3 คลิป เพื่อสร้าง My Safety Commitment ส่วนตัว"},
  {n:2,t:"Safety Quiz",s:"ตอบคำถามเก็บคะแนน",c:"#FF8A2A",ic:"❓",time:"5 นาที",prize:"ผู้ที่ทำคะแนนได้สูงสุด",url:"quiz.html",
   d:"Test Your Safety Knowledge",
   intro:"ทดสอบความรู้ด้านความปลอดภัยผ่านเกมตอบคำถามออนไลน์",
   todo:["ตอบคำถามด้านความปลอดภัย 10 ข้อ","รับคะแนนจากระบบอัตโนมัติ","เปรียบเทียบคะแนนผ่าน Leaderboard"],
   ex:[],rule:"พิจารณาจากคะแนนสูงสุด กรณีคะแนนเท่ากัน อาจพิจารณาจากเวลาที่ใช้ในการตอบ"},
- {n:3,t:"Safety Walk Challenge",s:"ค้นหาจุดเสี่ยง",c:"#E63946",ic:"🔍",time:"ตามสะดวก",prize:"พิจารณาจากจำนวนและคุณภาพ",url:"walk.html",
+ {n:3,t:"Safety Walk Challenge",s:"ค้นหาจุดเสี่ยง",c:"#E63946",ic:"🔍",time:"2 นาที",displayTime:"2 นาที (ด่านละ 30 วินาที)",prize:"ผู้ที่ทำคะแนนได้สูงสุด",url:"walk.html",
   d:"See It • Report It • Prevent It",
-  intro:"หากคุณพบสภาพการณ์ที่ไม่ปลอดภัย หรือจุดเสี่ยงที่อาจก่อให้เกิดอุบัติเหตุ สามารถแจ้งข้อมูลผ่านกิจกรรมนี้ได้",
-  todo:["ระบุพื้นที่ที่พบความเสี่ยง","อธิบายลักษณะของความเสี่ยง","แนบรูปภาพประกอบ (ถ้ามี)","เสนอแนวทางป้องกันหรือแก้ไข (ถ้ามี)"],
-  exT:"ตัวอย่างความเสี่ยง",ex:["⚠️ พื้นลื่น","⚠️ ทางเดินถูกกีดขวาง","⚠️ อุปกรณ์ชำรุด","⚠️ จุดเสี่ยงสะดุดล้ม","⚠️ การจัดเก็บวัสดุไม่ปลอดภัย","⚠️ สภาพแวดล้อมที่อาจก่อให้เกิดอุบัติเหตุ"],
-  rule:"พิจารณาจากจำนวนและคุณภาพของความเสี่ยงที่รายงาน ความสมบูรณ์ของข้อมูล และประโยชน์ต่อการป้องกันอุบัติเหตุ"},
+  intro:"ร่วมทำภารกิจสำรวจภาพสถานการณ์ในที่ทำงาน เห็นจุดไหนเสี่ยง จิ้ม จบ! ค้นหาจุดเสี่ยงที่ซ่อนอยู่ในภาพให้ครบภายในเวลาที่กำหนด",
+  todo:["เล่นภารกิจค้นหาจุดเสี่ยงทั้งหมด 3 ด่าน (โรงงานผลิต, คลังสินค้าและรถ Forklift, สำนักงานและส่วนกลาง)","จิ้มหาจุดเสี่ยงให้ครบ 10 จุด ภายในเวลาด่านละ 30 วินาที","สะสมคะแนนจากการจิ้มจุดเสี่ยง","ใช้ตัวช่วยพิเศษ (ใช้ได้อย่างละ 1 ครั้งต่อด่าน): 💡 ใบ้ตำแหน่ง และ ❄️ หยุดเวลา 5 วินาที"],
+  warning:"หากจิ้มพลาดจะถูกหักเวลา 2 วินาที",
+  ex:[],
+  rule:"สะสมคะแนนรวมให้ได้มากที่สุดจากทั้ง 3 ด่าน เพื่อลุ้นรับรางวัลตามเกณฑ์ของกิจกรรม"},
  {n:4,t:"Safety Kaizen Contest",s:"นักคิดเซฟตี้",c:"#F5B800",ic:"💡",time:"ตามสะดวก",prize:"คัดเลือก 5 ไอเดียยอดเยี่ยม",url:"kaizen.html",
   d:"Your Idea Can Make Us Safer",
-  intro:"ร่วมเสนอแนวคิดเพื่อยกระดับความปลอดภัยในสถานที่ทำงาน",
-  todo:["ระบุความเสี่ยงหรือปัญหาที่พบ","เสนอแนวทางการปรับปรุง","แบ่งปันไอเดียที่สามารถนำไปใช้ได้จริง"],
-  exT:"ตัวอย่างหัวข้อ",ex:["🔹 เครื่องจักร","🔹 พฤติกรรมการทำงาน","🔹 สภาพแวดล้อมการทำงาน","🔹 Ergonomics","🔹 การป้องกันอุบัติเหตุ"],
+  intro:"ชวนคุณมองเห็นปัญหา เปลี่ยนมุมคิดเป็นไอเดีย และเสนอ Kaizen ที่ช่วยให้การทำงานปลอดภัยขึ้น",
+  todo:["ตั้งชื่อหัวข้อ Kaizen ที่จะนำเสนอ","เลือกประเภท: ทำแล้ว หรือ เสนอให้ปรับปรุง","อธิบายปัญหาที่พบ: สภาพไม่ปลอดภัย พฤติกรรมเสี่ยง หรืออุปกรณ์/กระบวนการเสี่ยง","แนบภาพประกอบ (ถ้ามี)","เสนอแนวทางปรับปรุง (Improvement Idea)","ส่งผลงานผ่านระบบเพื่อรับคะแนน"],
+  exT:"🧩 ประเภท Kaizen และตัวอย่างจุดปัญหา",ex:["✅ Kaizen ที่ปฏิบัติจริงแล้ว","✅ Kaizen ที่แนะนำให้ปรับปรุง","🦺 สภาพไม่ปลอดภัย","⚠️ พฤติกรรมเสี่ยง","🛠️ อุปกรณ์หรือกระบวนการที่อาจก่อให้เกิดอุบัติเหตุ"],
   rule:"คัดเลือก 5 แนวคิดด้านความปลอดภัยที่โดดเด่นที่สุด โดยพิจารณาความเป็นไปได้และประโยชน์ที่คาดว่าจะได้รับ"},
- {n:5,t:"Safety Go Green",s:"เซฟตี้รักษ์โลก",c:"#5DB82E",ic:"🌱",time:"ตามสะดวก",prize:"คัดเลือกแนวคิดเด่นที่สุด",url:"green.html",
-  d:"Small Actions, Big Environmental Impact",
-  intro:"ร่วมแบ่งปันแนวคิดที่ช่วยลดการใช้พลังงานและลดผลกระทบต่อสิ่งแวดล้อม",
-  todo:["ระบุโอกาสในการปรับปรุง","เสนอแนวคิดด้านสิ่งแวดล้อม","เสนอวิธีลดการใช้พลังงานหรือทรัพยากร","แบ่งปันแนวคิดที่สามารถนำไปใช้ได้จริง"],
-  exT:"ตัวอย่างหัวข้อ",ex:["🌍 Energy Saving","🌍 Waste Reduction","🌍 Paper Reduction","🌍 Water Saving","🌍 CO₂ Reduction"],
+ {n:5,t:"Safety Go Green เซฟตี้รักษ์โลก",ct:"Safety Go Green เซฟตี้รักษ์โลก",s:"Save Energy, Save Our Future",c:"#5DB82E",ic:"🌱",time:"ตามสะดวก",prize:"คัดเลือกแนวคิดเด่นที่สุด",url:"green.html",
+  d:"Save Energy, Save Our Future",
+  intro:"💡 ความปลอดภัยและความยั่งยืนเริ่มต้นได้จากการลงมือทำในทุกวัน ร่วมแบ่งปันไอเดียการประหยัดพลังงานเพื่อช่วยลดการใช้ทรัพยากร ลดผลกระทบต่อสิ่งแวดล้อม และสร้างสถานที่ทำงานที่ยั่งยืนสำหรับทุกคน",
+  todo:["คิดและนำเสนอไอเดียการประหยัดพลังงานที่สามารถนำไปใช้ได้ในที่ทำงานหรือในชีวิตประจำวัน"],
+  exT:"🧩 ตัวอย่างหัวข้อ",ex:["🌍 การประหยัดพลังงาน (Energy Saving)","🌍 การลดขยะ (Waste Reduction)","🌍 การลดการใช้กระดาษ (Paper Reduction)","🌍 การประหยัดน้ำ (Water Saving)","🌍 การลดการปล่อย CO₂ (CO₂ Reduction)"],
   rule:"คัดเลือกแนวคิดด้านสิ่งแวดล้อมและการประหยัดพลังงานที่โดดเด่นที่สุด โดยพิจารณาความคุ้มค่าและผลกระทบเชิงบวกต่อองค์กร"},
  {n:6,t:"Safety Mind",s:"หัวใจปลอดภัย",c:"#9B5DE5",ic:"💜",time:"1–2 นาที",prize:"ลุ้นรับของรางวัล",url:"mind.html",
   d:"Every Feeling Matters",
   intro:"เพราะสุขภาพใจที่ดี คือส่วนหนึ่งของความปลอดภัยในการทำงาน",
-  todo:["ให้คะแนนความรู้สึกของคุณในวันนี้","แบ่งปันความรู้สึกเพิ่มเติม (ไม่บังคับ)","ส่งข้อความขอบคุณหรือกำลังใจให้เพื่อนร่วมงาน"],
+  todo:["ให้คะแนนความรู้สึกของคุณในวันนี้","ส่งข้อความขอบคุณหรือกำลังใจให้เพื่อนร่วมงาน"],
   exT:"ตัวอย่างการประเมินความรู้สึก (Rating Scale)",ex:[],scale:1,
   extra:"💌 Appreciation Corner — อยากส่งคำขอบคุณถึงใครในวันนี้ไหม",
   rule:"ผู้เข้าร่วมมีสิทธิ์ลุ้นรับของรางวัล"}
@@ -257,9 +285,9 @@ $("#title").innerHTML=[..."EHSWEEK2026"].map((ch,i)=>`<span style="color:${COL[i
 /* การ์ดแต่ละฐาน */
 $("#stations").innerHTML=ST.map((a,i)=>`<article class="st" style="--c:${a.c}">
   <div class="pin"><b>${a.n}</b></div>
-  <h3>${a.ic} ${esc(a.t)}</h3><p>${esc(a.s)}</p>
+  <h3>${a.ic} ${esc(a.ct||a.t)}</h3><p>${esc(a.s)}</p>
   <div class="meta"><span>⏱ ${esc(a.time)}</span><span>🏆 ${esc(a.prize)}</span></div>
-  <div class="acts"><button class="go" data-i="${i}">ดูกติกา</button>${a.url?`<a class="go go-link" href="${a.url}">เล่นกิจกรรม →</a>`:""}</div></article>`).join("");
+  <button class="go" data-i="${i}">ดูกติกา</button></article>`).join("");
 document.querySelectorAll(".go").forEach(b=>b.onclick=()=>show(+b.dataset.i));
 
 /* สเกลอีโมจิ Safety Mind */
@@ -286,16 +314,17 @@ function qrSvg(url){
 const dlg=$("#dlg");
 function show(i){
   const a=ST[i];cur=i;
-  const fullUrl=a.url?new URL(a.url,location.href).href:"";
   $("#box").innerHTML=`<div class="mh" style="background:${a.c}"><span>${a.ic}</span><div><h2>${esc(a.t)}</h2><p>${esc(a.d)}</p></div><button class="x" aria-label="ปิด">✕</button></div>
   <div class="mb" style="--c:${a.c}">
-   <p style="margin-top:0;font-weight:500">${esc(a.intro)}</p>
-   <h4>✅ สิ่งที่คุณจะได้ทำ</h4><ul>${a.todo.map(t=>`<li>✅ ${esc(t)}</li>`).join("")}</ul>
-   ${a.scale?`<h4>หัวใจของคุณในวันนี้เป็นอย่างไรบ้าง? ให้คะแนน (Rating Scale) เป็นอิโมจิอารมณ์ต่าง ๆ</h4>${scale()}`:a.ex.length?`<h4>${esc(a.exT)}</h4><div class="chips">${a.ex.map(e=>`<span>${esc(e)}</span>`).join("")}</div>`:""}
+   <div class="rules-intro"><p style="margin:0;font-weight:500">${esc(a.intro)}</p></div>
+   <h4 class="section-label">🎯 วิธีเล่น / สิ่งที่คุณจะได้ทำ</h4>
+   <ol class="rule-steps">${a.todo.map((t,j)=>`<li class="rule-step"><b>${j+1}</b><span>${esc(t)}</span></li>`).join("")}</ol>
+   ${a.n===1?`<div class="commitment"><h4>💌 My Safety Commitment</h4><p>คำตอบที่คุณเลือกจากทั้ง 3 คลิป จะถูกรวบรวมเป็นคำมั่นสัญญาความปลอดภัยของคุณ</p></div>`:""}
+   ${a.warning?`<h4 class="section-label">⚠️ ข้อควรระวังในการเล่น</h4><div class="box">${esc(a.warning)}</div>`:""}
+   ${a.scale?`<h4 class="section-label">🌈 หัวใจของคุณในวันนี้เป็นอย่างไร?</h4><p style="margin:0 0 6px">ให้คะแนนความรู้สึกด้วยอิโมจิที่ตรงกับคุณที่สุด</p>${scale()}`:a.ex.length?`<h4 class="section-label">${esc(a.exT)}</h4><div class="chips">${a.ex.map(e=>`<span>${esc(e)}</span>`).join("")}</div>`:""}
    ${a.extra?`<div class="box">${esc(a.extra)}</div>`:""}
-   <h4>⏱ ระยะเวลาโดยประมาณ</h4><p style="margin:0">${esc(a.time)}</p>
-   <h4>🏆 เงื่อนไขการรับรางวัล</h4><div class="box">${esc(a.rule)}</div>
-   ${a.url?`<div class="qr-box"><b>📱 สแกน QR Code เพื่อเข้ากิจกรรม</b>${qrSvg(fullUrl)}<div class="qr-url">${esc(fullUrl)}</div><a class="go" href="${a.url}">เข้าสู่กิจกรรม →</a></div>`:""}
+   <h4 class="section-label">⏱ ระยะเวลาโดยประมาณ</h4><p style="margin:0">${esc(a.displayTime||a.time)}</p>
+   <h4 class="section-label">🏆 เงื่อนไขการรับรางวัล</h4><div class="box">${esc(a.rule)}</div>
   </div>`;
   $("#box .x").onclick=()=>dlg.close();
   dlg.showModal();
