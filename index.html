@@ -314,6 +314,7 @@ function qrSvg(url){
 const dlg=$("#dlg");
 function show(i){
   const a=ST[i];cur=i;
+  const fullUrl=a.url?new URL(a.url,location.href).href:"";
   $("#box").innerHTML=`<div class="mh" style="background:${a.c}"><span>${a.ic}</span><div><h2>${esc(a.t)}</h2><p>${esc(a.d)}</p></div><button class="x" aria-label="ปิด">✕</button></div>
   <div class="mb" style="--c:${a.c}">
    <div class="rules-intro"><p style="margin:0;font-weight:500">${esc(a.intro)}</p></div>
@@ -325,7 +326,10 @@ function show(i){
    ${a.extra?`<div class="box">${esc(a.extra)}</div>`:""}
    <h4 class="section-label">⏱ ระยะเวลาโดยประมาณ</h4><p style="margin:0">${esc(a.displayTime||a.time)}</p>
    <h4 class="section-label">🏆 เงื่อนไขการรับรางวัล</h4><div class="box">${esc(a.rule)}</div>
+   ${a.url?`<div style="margin-top:16px;text-align:center"><button type="button" class="go" id="qrToggle">📱 Scan QR Code กิจกรรม</button><div class="qr-box" id="qrPanel" hidden><b>📱 สแกนเพื่อเข้ากิจกรรม</b>${qrSvg(fullUrl)}<div class="qr-url">${esc(fullUrl)}</div></div></div>`:""}
   </div>`;
+  const qt=$("#qrToggle"),qp=$("#qrPanel");
+  if(qt&&qp)qt.onclick=()=>{qp.hidden=!qp.hidden;qt.textContent=qp.hidden?"📱 Scan QR Code กิจกรรม":"ซ่อน QR Code"};
   $("#box .x").onclick=()=>dlg.close();
   dlg.showModal();
 }
