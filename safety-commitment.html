@@ -262,9 +262,11 @@ const BEARSVG=`<svg class="bear" viewBox="0 0 100 140" aria-hidden="true">
 
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const qp=new URLSearchParams(location.search);
-let S=ls.get("sc3",{picks:[[],[],[]],name:"",emp:"",complete:false});
+const defS=()=>({picks:[[],[],[]],name:"",emp:"",complete:false,signed:false});
+let S=ls.get("sc4",defS());
+if(!S||!Array.isArray(S.picks)||S.picks.length!==3)S=defS();
 if(qp.get("emp")){S.emp=qp.get("emp");S.name=qp.get("name")||S.name}
-const save=()=>ls.set("sc3",S);
+const save=()=>ls.set("sc4",S);
 let V={p:"home",i:0},Z={sel:new Set()},timer=null;
 const done=i=>S.picks[i].length>0,all=()=>S.picks.every(p=>p.length>0),say=t=>$("#say").textContent=t;
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
