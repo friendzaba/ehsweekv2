@@ -88,6 +88,10 @@ button,input{font:inherit;color:inherit}
 .yl{margin:12px 0 0;text-align:center;font-size:.85rem}.yl a{color:var(--dg);font-weight:600}
 .back-home{margin-left:auto;margin-right:12px;font-size:.88rem;font-weight:600;color:var(--dg);text-decoration:none;background:#EAF4FF;padding:4px 12px;border-radius:99px}
 .back-home:hover{background:#D5E9FF}
+.spd{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.spd span{font-size:.85rem;font-weight:700;color:var(--dg)}
+.spd button{border:2px solid var(--dg);background:#fff;color:var(--dg);border-radius:99px;padding:3px 12px;font-size:.85rem;font-weight:700;cursor:pointer}
+.spd button.on{background:var(--dg);color:#fff}
 .demo{padding:12px 10px}.demo .big{font-size:2.8rem;line-height:1.2;animation:walk 2s infinite}.demo p{margin:0 0 4px;font-weight:600}.demo .cta{width:auto;display:inline-block;margin-top:6px;padding:8px 26px;font-size:1.05rem}
 .tips{background:#E4F2FF;border-radius:18px;padding:8px 14px;margin-top:12px}.tips b{color:var(--dg)}.tips p{margin:2px 0;font-size:.95rem}
 .opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:10px;border:3px solid #BFE0FF;background:#fff;border-radius:18px;padding:9px 12px;font-weight:600;cursor:pointer;transition:transform .15s}
@@ -295,13 +299,14 @@ function clipView(i){
   if(i>0&&!done(i-1)){toast(`กรุณาดูคลิปที่ ${i} และเลือก Commitment ก่อนนะ 🔒`);return home()}
   const c=CLIPS[i],yt=(c.src.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/)||[])[1];let el;V={p:"clip",i};
   if(c.src&&yt)el=`<iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="${c.t}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-  else if(c.src)el=`<video id="vd" controls controlsList="nodownload noplaybackrate" disablePictureInPicture playsinline preload="metadata" src="${c.src}"></video>`;
+  else if(c.src)el=`<video id="vd" controls controlsList="nodownload" playsinline preload="metadata" src="${c.src}"></video>`;
   else el=`<div class="demo"><div class="big">🎬</div><p>คลิปตัวอย่าง: ${c.t}</p><button class="cta" data-a="play">▶ เล่นคลิป</button></div>`;
   say(`คลิปที่ ${i+1}: ${c.t} ดูให้จบ แล้วพี่หมีมีคำถามนะ 👀`);
   draw(`<section class="card" style="--c:${c.c}"><h2><b>${c.e}</b><span>คลิป ${i+1}: ${c.t}</span></h2>
   <div class="tv" id="tv">
     <div class="tvh"><span aria-hidden="true">📺</span><h3>${c.t}</h3><small>⏱ ${c.min} น.</small></div>
     <div class="player" id="pl">${el}</div>
+    ${c.src&&!yt?`<div class="spd" id="spd"><span>⚡ ความเร็ว:</span><button type="button" class="on" data-r="1">1x</button><button type="button" data-r="1.5">1.5x</button><button type="button" data-r="2">2x</button></div>`:""}
   </div>
   ${yt&&c.src?`<p class="yl"><a href="https://youtu.be/${yt}" target="_blank" rel="noopener">ดูคลิปไม่ได้? เปิดดูบน YouTube</a></p>`:""}
   <div class="bar"><i id="pg"></i></div><button class="cta" id="dn" data-a="ask" data-i="${i}" hidden>ดูจบแล้ว ไปตอบพี่หมี 🐻</button>
@@ -325,12 +330,14 @@ function clipView(i){
         toast("กรุณาดูวิดีโอให้จบก่อนข้ามนะ 👀");
       }
     };
-    vd.onratechange=()=>{
-      if(!done(i)&&vd.playbackRate>1.05){
-        vd.playbackRate=1;
-        toast("กรุณาดูด้วยความเร็วปกติ (1x) นะ 👀");
-      }
-    };
+    const spd=$("#spd");
+    if(spd){
+      spd.onclick=e=>{
+        const b=e.target.closest("[data-r]");if(!b)return;
+        vd.playbackRate=+b.dataset.r;
+        spd.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+      };
+    }
     vd.onended=()=>{
       maxW=vd.duration||maxW;
       $("#pg").style.width="100%";
