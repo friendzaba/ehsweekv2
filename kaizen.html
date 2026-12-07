@@ -723,6 +723,7 @@ $("#agrid").addEventListener("click",e=>{const s=e.target.closest(".slot");if(!s
 /* ===== ฟอร์มเสนอไอเดีย + ตกแต่งกระดาษ ===== */
 const D={avatar:"bear0",frame:FRAMES[0],pattern:"dots",pcolor:"",stickers:[],sel:-1};
 const ME=["name","emp","plant"];
+try{const ee=localStorage.getItem("ehs_emp"),ep=localStorage.getItem("ehs_plant");if(ee&&!$("#emp").value)$("#emp").value=ee;if(ep&&!$("#plant").value)$("#plant").value=ep}catch{}
 $("#avPick").innerHTML=AVATARS.map(a=>`<button type="button" data-a="${a}" aria-label="ไอคอน"><img src="${STK[a]}" alt=""></button>`).join("");
 $("#swFrame").innerHTML=FRAMES.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="สีกรอบ ${c}"></button>`).join("");
 $("#swPat").innerHTML=PATS.map(p=>`<button type="button" style="--pb:${esc(patBg(p[0]))}" data-p="${p[0]}" aria-label="ลาย${p[1]}"><span>${p[1]}</span></button>`).join("");
@@ -816,7 +817,7 @@ $("#f").addEventListener("submit",async e=>{
   const btn=$("#send");btn.disabled=true;btn.textContent="กำลังส่ง…";
   try{
     await store.submit(p);
-    const m={};ME.forEach(id=>m[id]=$("#"+id).value.trim());ls.set("kz_me",m);try{localStorage.setItem("ehs_plant",m.plant||"")}catch{}
+    const m={};ME.forEach(id=>m[id]=$("#"+id).value.trim());ls.set("kz_me",m);try{localStorage.setItem("ehs_emp",m.emp||"");localStorage.setItem("ehs_plant",m.plant||"")}catch{}
     $("#dForm").close();resetForm();
     await refresh();drawBoard(true);
     flyIn(p);

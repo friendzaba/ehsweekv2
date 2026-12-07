@@ -765,7 +765,7 @@ $("#f").addEventListener("submit",async e=>{
   const text=$("#txt").value.trim(),name=$("#name").value.trim(),emp=$("#emp").value.trim(),plant=($("#plant")?.value||"").trim();
   if([...text].length<5)return $("#err").textContent="พิมพ์ไอเดียในกล่องก่อนนะ (อย่างน้อย 5 ตัวอักษร)";
   if(!name||!emp||!plant)return $("#err").textContent="กรุณากรอกชื่อ รหัสพนักงาน และโรงงาน";
-  try{localStorage.setItem("ehs_plant",plant)}catch{}
+  try{localStorage.setItem("ehs_emp",emp);localStorage.setItem("ehs_plant",plant)}catch{}
   const idea={id:"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,name:name.slice(0,30),emp:emp.slice(0,20),plant:plant.slice(0,30),shape:pick.shape,color:pick.color,center:pick.shape==="flower"?pick.center:"",uid:DEV,t:Date.now(),likes:0,liked:false};
   const btn=$("#btnPlant");btn.disabled=true;btn.textContent="กำลังปลูก…";
   try{await store.submit(idea)}catch(x){$("#err").textContent="ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ";btn.disabled=false;btn.textContent="🌱 ปลูกไอเดียบนต้นไม้";return}
@@ -788,7 +788,7 @@ async function refresh(){
 }
 $("#demoNote").hidden=!!API_URL;
 /* หน้าแรก -> เข้าเนื้อหากิจกรรม */
-function goApp(){$("#landing").hidden=true;$("#app").hidden=false;scrollTo(0,0);drawTrees();fxLayout()}
+function goApp(){$("#landing").hidden=true;$("#app").hidden=false;scrollTo(0,0);drawTrees();fxLayout();try{const ee=localStorage.getItem("ehs_emp"),ep=localStorage.getItem("ehs_plant");if(ee&&!$("#emp").value)$("#emp").value=ee;if(ep&&!$("#plant").value)$("#plant").value=ep}catch{}}
 $("#start").onclick=goApp;
 $("#home").onclick=()=>{$("#app").hidden=true;$("#landing").hidden=false;scrollTo(0,0)};
 initFx();

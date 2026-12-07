@@ -141,7 +141,10 @@ function collectData_() {
     }
     Object.keys(kzLikes).forEach(id => {
       const owner = kzOwner[id];
-      if (owner && people[owner]) people[owner].kaizen += kzLikes[id].size * 10;
+      if (owner && people[owner]) {
+        const bonus = Math.min(50, kzLikes[id].size * 5);
+        people[owner].kaizen = Math.min(150, people[owner].kaizen + bonus);
+      }
     });
   }
 
@@ -161,7 +164,10 @@ function collectData_() {
     }
     Object.keys(ggLikes).forEach(id => {
       const owner = ggOwner[id];
-      if (owner && people[owner]) people[owner].green += ggLikes[id].size * 10;
+      if (owner && people[owner]) {
+        const bonus = Math.min(50, ggLikes[id].size * 5);
+        people[owner].green = Math.min(150, people[owner].green + bonus);
+      }
     });
   }
 
@@ -210,6 +216,24 @@ function doGet(e) {
     return jsonOut_({ ok: true });
   }
 
+  // Safety Mind Wall: คืนค่าคำขอบคุณแบบไม่ระบุชื่อ + จำนวนหัวใจ
+  if (type === "mindwall") {
+    const sheet = getOrCreateSheet_("SafetyMind", ["time", "employeeId", "mood", "thanksMessage", "createdAt", "plant", "hearts"]);
+    const rows = sheet.getDataRange().getValues();
+    const hIdx = headerIndex_(rows, "hearts", -1);
+    const list = [];
+    for (let i = 1; i < rows.length; i++) {
+      const msg = String(rows[i][3] || "").trim();
+      if (!msg) continue;
+      list.push({
+        id: String(i + 1),
+        text: msg,
+        hearts: hIdx >= 0 ? (Number(rows[i][hIdx]) || 0) : 0
+      });
+    }
+    return jsonOut_(list.reverse());
+  }
+
   // Lucky Draw: ดึงเฉพาะรหัสพนักงานจากทุกฐาน + โรงงาน
   if (type === "participants") {
     const data = collectData_();
@@ -225,22 +249,30 @@ function doGet(e) {
     return jsonOut_({ participants: participants, plants: data.plants, total: participants.length });
   }
 
-  // Overall Leaderboard: รวมคะแนนสูงสุดทุกฐาน + ฟิลเตอร์โรงงาน
+  // Overall Leaderboard: รวมคะแนนสูงสุดทุกฐาน (ปรับสเกลให้สมดุลฐานละ ~100, Boss โบนัส 0-50)
   if (type === "leaderboard") {
     const data = collectData_();
+    const scale = (val, maxRaw, maxOut) => val > 0 ? Math.min(maxOut, Math.max(10, Math.round((val / maxRaw) * maxOut))) : 0;
     const rows = Object.values(data.people).map(p => {
-      const totalScore = p.commitment + p.quiz + p.walk + p.kaizen + p.green + p.mind + p.boss;
+      const c1 = scale(p.commitment, 30, 100);
+      const c2 = scale(p.quiz, 1500, 100);
+      const c3 = scale(p.walk, 4500, 100);
+      const c4 = p.kaizen;
+      const c5 = p.green;
+      const c6 = p.mind;
+      const cb = scale(p.boss, 3000, 50);
+      const totalScore = c1 + c2 + c3 + c4 + c5 + c6 + cb;
       return {
         empId: p.empId,
         plant: p.plant || "-",
         plants: Array.from(p.plants),
-        commitment: p.commitment,
-        quiz: p.quiz,
-        walk: p.walk,
-        kaizen: p.kaizen,
-        green: p.green,
-        mind: p.mind,
-        boss: p.boss,
+        commitment: c1,
+        quiz: c2,
+        walk: c3,
+        kaizen: c4,
+        green: c5,
+        mind: c6,
+        boss: cb,
         totalScore: totalScore,
         stationsCount: p.stations.size,
         stations: Array.from(p.stations)
@@ -538,7 +570,19 @@ function doPost(e) {
       return jsonOut_({ ok: true });
     }
 
-    // 7) Safety Mind: ส่งความรู้สึกและคำขอบคุณ
+    // 7) Safety Mind: กดหัวใจให้ลูกโป่งบนกำแพง
+    if (data.type === "react" && data.id) {
+      const rowNum = Number(data.id);
+      const sheet = getOrCreateSheet_("SafetyMind", ["time", "employeeId", "mood", "thanksMessage", "createdAt", "plant", "hearts"]);
+      if (rowNum >= 2 && rowNum <= sheet.getLastRow()) {
+        const hCol = ensureCol_(sheet, "hearts") + 1;
+        const cur = Number(sheet.getRange(rowNum, hCol).getValue()) || 0;
+        sheet.getRange(rowNum, hCol).setValue(cur + 1);
+      }
+      return jsonOut_({ ok: true });
+    }
+
+    // 8) Safety Mind: ส่งความรู้สึกและคำขอบคุณ
     if (data.mood !== undefined) {
       const sheet = getOrCreateSheet_("SafetyMind", [
         "time", "employeeId", "mood", "thanksMessage", "createdAt", "plant"

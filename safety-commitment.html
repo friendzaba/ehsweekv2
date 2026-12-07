@@ -201,7 +201,7 @@ footer{background:var(--dg);color:#fff;text-align:center;padding:18px 5vw;font-s
   <p class="tag">🛡️ ภารกิจที่ 1 : Safety Decision Challenge</p>
   <p class="sub">ดูคลิปสถานการณ์ความปลอดภัย 3 คลิป แล้วตัดสินใจเลือกสิ่งที่คุณจะทำจริงเพียง 1 ข้อ เพื่อสร้าง My Safety Commitment ของคุณ</p>
   <div class="heroBear" aria-hidden="true">🐻<i>⛑️</i></div>
-  <div style="max-width:300px;margin:0 auto 14px;display:grid;gap:8px">
+  <div id="empWrap" style="max-width:300px;margin:0 auto 14px;display:grid;gap:8px">
     <input type="text" id="empInput" inputmode="numeric" autocomplete="off" placeholder="👤 กรอกรหัสพนักงาน (จำเป็น)" aria-label="รหัสพนักงาน" style="text-align:center;border-radius:99px;border:3px solid #fff;box-shadow:0 4px 12px rgba(11,78,162,.15);font-weight:700">
     <select id="plantInput" aria-label="โรงงาน" style="text-align:center;text-align-last:center;border-radius:99px;border:3px solid #fff;box-shadow:0 4px 12px rgba(11,78,162,.15);font-weight:700;padding:10px 14px;background:#fff;width:100%"><option value="">🏭 เลือกโรงงาน (จำเป็น)</option><option value="ATH">ATH</option><option value="ATA">ATA</option><option value="TCB">TCB</option><option value="TCS">TCS</option><option value="TCL">TCL</option></select>
   </div>
@@ -215,6 +215,7 @@ footer{background:var(--dg);color:#fff;text-align:center;padding:18px 5vw;font-s
   <footer>#AUTOLIVEHSWEEK2026 · #SafetyIsEveryonesResponsibility<br>Autoliv — Saving More Lives</footer>
 </div>
 
+<script src="player.js"></script>
 <script>
 /* ===== ตั้งค่า ===== */
 const STATION=1;      /* ฐานที่เท่าไร */
@@ -447,13 +448,14 @@ document.addEventListener("click",e=>{
 /* หน้าแรก -> เข้าภารกิจ */
 const empIn=$("#empInput"),plantIn=$("#plantInput");
 if(empIn&&S.emp)empIn.value=S.emp;
-if(plantIn)plantIn.value=S.plant||localStorage.getItem("ehs_plant")||"";
+if(plantIn&&S.plant)plantIn.value=S.plant;
+if(window.EHSPlayer)EHSPlayer.bind(empIn,plantIn,$("#empWrap"));
 function goApp(){$("#landing").hidden=true;$("#app").hidden=false;home()}
 $("#start").onclick=()=>{
   const v=(empIn?.value||"").trim(),pl=(plantIn?.value||"").trim();
   if(!v){toast("กรุณากรอกรหัสพนักงานก่อนเริ่มภารกิจ");empIn?.focus();return}
-  if(!pl){toast("กรุณากรอกโรงงานก่อนเริ่มภารกิจ");plantIn?.focus();return}
-  S.emp=v;S.plant=pl;try{localStorage.setItem("ehs_plant",pl)}catch{}save();goApp();
+  if(!pl){toast("กรุณาเลือกโรงงานก่อนเริ่มภารกิจ");plantIn?.focus();return}
+  S.emp=v;S.plant=pl;if(window.EHSPlayer)EHSPlayer.save(v,pl);save();goApp();
 };
 $("#home").onclick=()=>{clearInterval(timer);$("#app").hidden=true;$("#landing").hidden=false;scrollTo(0,0)};
 if(qp.has("go")&&S.emp&&S.plant)goApp();

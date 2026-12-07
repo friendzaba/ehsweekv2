@@ -158,8 +158,9 @@ function getBossTaunt(hpPercent, bossType) {
   return t[0];
 }
 function BeatTheBossContent() {
-  const [playerName, setPlayerName] = useState("");
+  const [playerName, setPlayerName] = useState(() => { try { return localStorage.getItem("ehs_emp") || ""; } catch { return ""; } });
   const [plantName, setPlantName] = useState(() => { try { return localStorage.getItem("ehs_plant") || ""; } catch { return ""; } });
+  const [editId, setEditId] = useState(() => { try { return !(localStorage.getItem("ehs_emp") && localStorage.getItem("ehs_plant")); } catch { return true; } });
   const [step, setStep] = useState("SETUP");
   const [countdownNum, setCountdownNum] = useState(3);
   const [muted, setMuted] = useState(false);
@@ -264,7 +265,8 @@ function BeatTheBossContent() {
       alert("กรุณากรอกโรงงานก่อนเริ่มเกม");
       return;
     }
-    try { localStorage.setItem("ehs_plant", plantName.trim()); } catch {}
+    try { localStorage.setItem("ehs_emp", playerName.trim()); localStorage.setItem("ehs_plant", plantName.trim()); } catch {}
+    setEditId(false);
     setHp(MAX_HP);
     setElapsedMs(0);
     setTaps(0);
@@ -537,7 +539,7 @@ function BeatTheBossContent() {
       "aria-label": muted ? "\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07" : "\u0E1B\u0E34\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07"
     },
     muted ? /* @__PURE__ */ React.createElement(VolumeX, { className: "w-4 h-4" }) : /* @__PURE__ */ React.createElement(Volume2, { className: "w-4 h-4" })
-  ), /* @__PURE__ */ React.createElement("div", { className: "text-right" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] uppercase tracking-wider text-rose-300 block" }, "Speed Challenge"), /* @__PURE__ */ React.createElement("span", { className: "font-extrabold text-sm" }, "Beat the Boss \u{1F4A5}")))), step === "SETUP" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-bold bg-rose-500/30 text-rose-200 px-3 py-1 rounded-full" }, "\u0E43\u0E04\u0E23\u0E01\u0E14\u0E43\u0E2B\u0E49\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E2B\u0E21\u0E14\u0E44\u0E27\u0E2A\u0E38\u0E14\u0E0A\u0E19\u0E30!"), /* @__PURE__ */ React.createElement("h1", { className: "text-2xl font-black mt-2" }, "กดรัวๆ ให้เลือดบอสหมดไวสุด!"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300 mt-1" }, "เลือกอาวุธคู่ใจ แล้วท้าดวลบอสให้ไวที่สุด")), /* @__PURE__ */ React.createElement("div", { className: "py-2 flex justify-center" }, renderBossAvatar("w-36 h-36", true)), /* @__PURE__ */ React.createElement("div", { className: "text-left" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-300 mb-1.5" }, "รหัสพนักงาน (จำเป็นสำหรับบันทึกสถิติ):"), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "text-right" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] uppercase tracking-wider text-rose-300 block" }, "Speed Challenge"), /* @__PURE__ */ React.createElement("span", { className: "font-extrabold text-sm" }, "Beat the Boss \u{1F4A5}")))), step === "SETUP" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-bold bg-rose-500/30 text-rose-200 px-3 py-1 rounded-full" }, "\u0E43\u0E04\u0E23\u0E01\u0E14\u0E43\u0E2B\u0E49\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E2B\u0E21\u0E14\u0E44\u0E27\u0E2A\u0E38\u0E14\u0E0A\u0E19\u0E30!"), /* @__PURE__ */ React.createElement("h1", { className: "text-2xl font-black mt-2" }, "กดรัวๆ ให้เลือดบอสหมดไวสุด!"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300 mt-1" }, "เลือกอาวุธคู่ใจ แล้วท้าดวลบอสให้ไวที่สุด")), /* @__PURE__ */ React.createElement("div", { className: "py-2 flex justify-center" }, renderBossAvatar("w-36 h-36", true)), !editId && playerName.trim() && plantName.trim() ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-xs font-bold" }, /* @__PURE__ */ React.createElement("span", null, "👤 ", playerName, " · 🏭 ", plantName), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setEditId(true), className: "bg-white/20 hover:bg-white/30 px-2.5 py-0.5 rounded-full text-[11px]" }, "เปลี่ยน")) : /* @__PURE__ */ React.createElement("div", { className: "text-left" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-300 mb-1.5" }, "รหัสพนักงาน (จำเป็นสำหรับบันทึกสถิติ):"), /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",

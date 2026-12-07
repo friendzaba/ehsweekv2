@@ -28,6 +28,11 @@ button,input{font:inherit;color:inherit}
 @keyframes rise{to{transform:translateY(-125vh) rotate(50deg)}}
 
 .stage{position:relative;z-index:1;flex:1;width:100%;max-width:560px;margin:0 auto;padding:18px 5vw 36px;display:flex;flex-direction:column;justify-content:center}
+.stage.wide{max-width:980px}
+.stage.wide .done .q{max-width:640px;margin-inline:auto}
+.stage.wide .done .nav{max-width:560px;margin-inline:auto}
+.stage.wide .wall-read{max-width:760px;margin-inline:auto}
+.stage.wide .wb-in{font-size:.88rem}
 .step{background:rgba(255,255,255,.92);border:4px solid #fff;border-radius:34px;padding:22px 20px 24px;text-align:center;box-shadow:0 10px 0 rgba(120,70,200,.18),0 18px 40px rgba(120,70,200,.18);backdrop-filter:blur(4px)}
 .in-r{animation:inr .5s cubic-bezier(.3,1.3,.5,1)}
 .in-l{animation:inl .5s cubic-bezier(.3,1.3,.5,1)}
@@ -135,7 +140,7 @@ input[type=text]:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 5px r
 .err{color:#E63946;font-weight:700;min-height:1.6em;margin:8px 0 0}
 
 /* จบเกม */
-.stamp{font-size:5.5rem;line-height:1;display:inline-block;animation:stamp .7s cubic-bezier(.3,1.8,.5,1) both,beat 1.6s .8s ease-in-out infinite}
+.stamp{font-size:4rem;line-height:1;display:inline-block;animation:stamp .7s cubic-bezier(.3,1.8,.5,1) both,beat 1.6s .8s ease-in-out infinite}
 @keyframes stamp{from{transform:scale(3) rotate(-25deg);opacity:0}}
 .done h2{margin:6px 0 4px;font-size:1.7rem;color:var(--p)}
 .done .q{background:linear-gradient(120deg,var(--p),var(--pk));color:#fff;border-radius:22px;padding:12px 16px;font-weight:700;margin-top:12px}
@@ -152,6 +157,67 @@ dialog::backdrop{background:rgba(40,15,80,.6);backdrop-filter:blur(3px)}
 .db p{margin:0 0 10px;font-size:.95rem}
 .db ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .db li{background:#F0FAF0;border-radius:14px;padding:8px 12px;font-weight:500;font-size:.95rem}
+
+
+/* ลูกโป่งตัวอย่างคำขอบคุณ: ลอยขึ้นมาทีละลูก สลับซ้าย-ขวา */
+#blnFly{position:fixed;left:0;right:0;top:64px;bottom:0;z-index:5;pointer-events:none;overflow:hidden}
+.bln{position:absolute;bottom:-150px;width:min(210px,58vw);border:0;text-align:left;font-weight:600;font-size:.86rem;line-height:1.45;color:var(--ink);padding:12px 14px;border-radius:26px 26px 26px 10px;background:var(--bc,#fff);box-shadow:0 5px 0 rgba(120,70,200,.18),inset 0 -4px 0 rgba(0,0,0,.05);pointer-events:none;
+  animation:blnup 11s linear forwards,blnsway 3s ease-in-out infinite}
+.bln.l{left:3vw}.bln.r{right:3vw}
+.bln::after{content:"";position:absolute;left:14px;bottom:-9px;border:8px solid transparent;border-top-color:var(--bc,#fff);border-bottom:0;border-left-width:4px;border-right-width:10px}
+@keyframes blnup{0%{transform:translateY(0);opacity:0}6%{opacity:1}88%{opacity:1}100%{transform:translateY(calc(-100vh - 60px));opacity:0}}
+@keyframes blnsway{50%{translate:14px 0}}
+@media(min-width:1000px){
+  .bln{width:210px}
+  .bln.l{left:calc((100vw - 560px)/4 - 105px)}
+  .bln.r{right:calc((100vw - 560px)/4 - 105px)}
+}
+
+/* กำแพงลูกโป่งขอบคุณ (หน้าสุดท้าย) */
+.wall{margin-top:16px;text-align:center}
+.wall-t{margin:0;font-size:1.3rem;font-weight:800;color:var(--p)}
+.wall-s{margin:2px 0 10px;font-size:.88rem;color:#6B5E9E}
+.sky{position:relative;height:460px;overflow:hidden;border-radius:26px;border:3px solid #fff;background:linear-gradient(180deg,#BFE6FF 0%,#E6D8FF 55%,#FFD3EA 100%);box-shadow:inset 0 -10px 0 rgba(255,255,255,.35),0 5px 0 rgba(120,70,200,.16);touch-action:manipulation}
+.sky .cl{position:absolute;font-size:2.6rem;opacity:.85;pointer-events:none;animation:drift var(--cd) linear infinite;animation-delay:var(--cl)}
+@keyframes drift{from{left:-18%}to{left:105%}}
+.sky-msg{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--p);pointer-events:none}
+.wb{position:absolute;width:46%;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:var(--ink);text-align:left;-webkit-tap-highlight-color:transparent;
+  animation:wenter .9s cubic-bezier(.3,1.4,.5,1) both,wbob 3.6s ease-in-out infinite;animation-delay:var(--ed,0s),var(--dl,0s)}
+.wb-in{position:relative;display:block;padding:12px 12px 22px;border-radius:34px 34px 30px 30px/40px 40px 46px 46px;background:var(--bc,#fff);box-shadow:inset -6px -8px 0 rgba(0,0,0,.06),inset 5px 5px 0 rgba(255,255,255,.55),0 4px 0 rgba(120,70,200,.14);font-weight:600;font-size:.78rem;line-height:1.4}
+.wb-in::before{content:"";position:absolute;left:50%;bottom:-8px;translate:-50% 0;border:7px solid transparent;border-top-color:var(--bc,#fff);border-bottom:0}
+.wb::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:34px;margin-top:6px;background:rgba(120,70,200,.3);rotate:3deg;border-radius:2px}
+.wb-tx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.me-b{display:block;color:var(--pk);font-size:.72rem}
+.wb-h{position:absolute;right:8px;bottom:4px;font-size:.7rem;font-weight:800;line-height:1.5;background:#fff;color:var(--p);border-radius:99px;padding:0 8px}
+.wb.mine .wb-in{background:linear-gradient(135deg,#FFD6EC,#E6D4FF 60%,#FFF1B8);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pk),0 6px 16px rgba(242,92,168,.35)}
+.wb.sel .wb-in{box-shadow:inset 5px 5px 0 rgba(255,255,255,.55),0 0 0 3px #fff,0 0 0 6px var(--p),0 4px 0 rgba(120,70,200,.14)}
+.wb.leave{animation:wleave .85s ease-in forwards,wbob 3.6s ease-in-out infinite}
+.wb-in.pulse{animation:wpulse .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes wenter{from{transform:translateY(120%) scale(.6);opacity:0}}
+@keyframes wleave{to{transform:translateY(-150%) rotate(8deg);opacity:0}}
+@keyframes wbob{50%{translate:0 -8px}}
+@keyframes wpulse{40%{transform:scale(1.12) rotate(-2deg)}}
+.fh{position:absolute;pointer-events:none;font-size:1.4rem;animation:fhup 1.2s ease-out forwards}
+@keyframes fhup{from{transform:translate(-50%,0) scale(.5);opacity:1}to{transform:translate(calc(-50% + var(--dx)),-120px) scale(1.3);opacity:0}}
+.wall-h{font-size:.85rem;font-weight:700;color:var(--p);margin:10px 0 0}
+.wall-read{min-height:5em;margin-top:8px;background:#F3E8FF;border-radius:20px;padding:10px 14px;font-weight:600;font-size:.95rem;line-height:1.5;text-align:left;color:var(--ink)}
+.wall-read small{display:block;color:#7C6FB0;font-weight:700;margin-top:4px}
+.wall .nav{margin-top:12px}
+.btn.alt{background:#fff;color:var(--p);box-shadow:0 7px 0 #DCC8FA;font-size:1.05rem}
+.btn.alt:active{box-shadow:0 1px 0 #DCC8FA}
+
+/* ดูลูกโป่งทั้งหมด */
+#dlgAll{width:min(820px,94vw);height:min(720px,86vh);height:min(720px,86dvh);max-height:none;overflow:hidden}
+#dlgAll[open]{display:flex;flex-direction:column}
+#dlgAll .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(100deg,var(--p),var(--pk));font-size:1.15rem}
+#dlgAll .x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:var(--p);font-weight:800;font-size:1rem;cursor:pointer}
+#allBody{flex:1;min-height:0;overflow-y:auto;padding:20px 18px 10px;background:linear-gradient(180deg,#D7EDFF,#EBDDFF 55%,#FFE0F0);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;align-content:start;align-items:start;-webkit-overflow-scrolling:touch}
+.ab{display:block;width:100%;margin:0;padding:8px 8px 16px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:wenter .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--ed,0s)}
+.ab-tx{display:block;word-break:break-word}
+.ab.mine .wb-in{background:linear-gradient(135deg,#FFD6EC,#E6D4FF 60%,#FFF1B8);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pk),0 6px 16px rgba(242,92,168,.35)}
+@media(min-width:560px){#allBody{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:780px){#allBody{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:380px){#allBody{grid-template-columns:minmax(0,1fr)}}
 
 footer{position:relative;z-index:1;background:var(--blue);color:#fff;text-align:center;padding:18px 5vw;font-size:.85rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bg,.conf{display:none}}
@@ -176,7 +242,7 @@ footer{position:relative;z-index:1;background:var(--blue);color:#fff;text-align:
     <p class="tag">💜 Every Feeling Matters</p>
     <p class="sub">เพราะสุขภาพใจที่ดี คือส่วนหนึ่งของความปลอดภัยในการทำงาน</p>
     <div class="orb big" aria-hidden="true"><span class="bear">🐻</span><i class="hat">⛑️</i><u class="bdg">💜</u></div>
-    <div style="margin-top:14px;display:grid;gap:8px">
+    <div id="empWrap" style="margin-top:14px;display:grid;gap:8px">
       <input type="text" id="emp" inputmode="numeric" autocomplete="off" placeholder="👤 รหัสพนักงาน" aria-label="รหัสพนักงาน (จำเป็น)">
       <select id="plant" aria-label="โรงงาน (จำเป็น)" style="width:100%;border:3px solid #DCC8FA;border-radius:18px;padding:13px 18px;background:#fff;font-size:1.15rem;text-align:center;text-align-last:center;font-weight:600"><option value="">🏭 เลือกโรงงาน (จำเป็น)</option><option value="ATH">ATH</option><option value="ATA">ATA</option><option value="TCB">TCB</option><option value="TCS">TCS</option><option value="TCL">TCL</option></select>
       <p class="hint">ใช้ยืนยันการเข้าร่วมเท่านั้น</p>
@@ -209,7 +275,7 @@ footer{position:relative;z-index:1;background:var(--blue);color:#fff;text-align:
     <div class="tapme" id="tapme" aria-hidden="true">แตะเพื่อตอบ 👆</div>
     <div class="form2" id="form2">
       <textarea id="thx" maxlength="300" rows="4" placeholder="พิมพ์ถึงเขา หรือถึงตัวเองก็ได้…" aria-label="ข้อความขอบคุณถึงคนที่อยู่ข้าง ๆ หรือถึงตัวเอง (ไม่บังคับ)"></textarea>
-      <p class="hint2">ไม่บังคับ · ข้ามได้ แล้วกดแชร์เลย</p>
+      <p class="hint2">ไม่บังคับ · ข้ามได้ แล้วกดแชร์เลย<br>ข้อความจะขึ้นกำแพงลูกโป่งแบบไม่ระบุชื่อ</p>
       <p id="err2" class="err" role="alert"></p>
       <div class="nav"><button class="round" id="back2" type="button" aria-label="ย้อนกลับ">◀</button><button class="btn" id="send" type="button">💜 แชร์ความรู้สึก</button></div>
     </div>
@@ -220,12 +286,28 @@ footer{position:relative;z-index:1;background:var(--blue);color:#fff;text-align:
     <div class="stamp">💜</div>
     <h2>ขอบคุณนะ!</h2>
     <div class="q">ทุกความรู้สึกมีคุณค่า และทุกคำขอบคุณสร้างพลังบวกได้ 💜</div>
+
+    <div class="wall">
+      <h3 class="wall-t">🎈 กำแพงลูกโป่งขอบคุณ</h3>
+      <p class="wall-s" id="wallCount"></p>
+      <div class="sky" id="sky"></div>
+      <p class="wall-h">แตะลูกโป่งเพื่ออ่าน และส่งกำลังใจ 💜 · แตะท้องฟ้าก็มีเซอร์ไพรส์</p>
+      <div class="wall-read" id="wallRead" role="status" aria-live="polite"></div>
+            <div class="nav"><button class="btn alt" id="shuffle" type="button">🔀 สลับใบอื่น</button><button class="btn alt" id="showAll" type="button">🎈 ดูทั้งหมด</button></div>
+    </div>
+
     <div class="dev" id="dev" hidden>⚙️ โหมดทดสอบ: ยังไม่ได้ตั้งค่า SUBMIT_URL ข้อมูลยังไม่ถูกส่งถึงทีมงาน</div>
     <div class="nav"><button class="btn" id="restart" type="button">กลับหน้าแรก</button></div>
   </section>
 </main>
 
 <div class="conf" id="conf" aria-hidden="true"></div>
+<div id="blnFly"></div>
+
+<dialog id="dlgAll" aria-labelledby="allT">
+  <div class="dh"><span id="allT">🎈 ลูกโป่งขอบคุณทั้งหมด (<span id="allCount">0</span>)</span><button class="x" id="closeAll" type="button" aria-label="ปิด">✕</button></div>
+  <div class="db" id="allBody"></div>
+</dialog>
 
 <dialog id="dlg">
   <div class="dh">🔒 ความเป็นส่วนตัวของข้อมูล</div>
@@ -235,6 +317,7 @@ footer{position:relative;z-index:1;background:var(--blue);color:#fff;text-align:
       <li>✅ ไม่มีการเปิดเผยข้อมูลรายบุคคล</li>
       <li>✅ ไม่มีการแสดงชื่อผู้ตอบ</li>
       <li>✅ นำเสนอเป็นสถิติภาพรวม</li>
+      <li>✅ คำขอบคุณแสดงบนกำแพงลูกโป่งแบบไม่ระบุชื่อ</li>
       <li>✅ รหัสพนักงานใช้ยืนยันการเข้าร่วมเท่านั้น</li>
     </ul>
     <div class="nav" style="margin-top:0"><button class="btn" id="okp" type="button">เข้าใจแล้ว</button></div>
@@ -243,11 +326,17 @@ footer{position:relative;z-index:1;background:var(--blue);color:#fff;text-align:
 
 <footer>#AUTOLIVEHSWEEK2026 · #SafetyIsEveryonesResponsibility · Autoliv — Saving More Lives</footer>
 
+<script src="player.js"></script>
 <script>
 /* ===== ตั้งค่า ===== */
 // ใส่ URL ของ Google Apps Script (Web app) หรือ endpoint ที่รับข้อมูล POST เป็น JSON
 // ถ้าเว้นว่าง จะเป็นโหมดทดสอบ (เก็บในเครื่องเท่านั้น)
 const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+// URL (GET) ที่คืนค่า JSON รายการคำขอบคุณแบบไม่ระบุชื่อ เช่น [{"id":"12","text":"ขอบคุณ…","hearts":3}, …]
+// ห้ามคืนรหัสพนักงานหรือข้อมูลอื่นออกมา ถ้าเว้นว่าง กำแพงจะแสดงเฉพาะลูกโป่งของผู้ใช้เอง (ไม่มีข้อความตัวอย่าง)
+const WALL_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec?action=list&type=mindwall";
+// ความถี่ที่กำแพงดึงข้อความใหม่ (มิลลิวินาที) ขณะผู้ใช้เปิดหน้าสุดท้ายค้างไว้
+const POLL_MS = 20000;
 
 const MOODS=[
  {face:"#E63946",t:"รู้สึกแย่มาก",d:"มีความเครียดหรือความกังวลมากกว่าปกติ",w:"⛈️"},
@@ -332,7 +421,8 @@ let cur=0;
 function go(n){
   const dir=n>=cur?"in-r":"in-l";
   [...document.querySelectorAll(".step")].forEach((s,i)=>{s.hidden=i!==n;s.classList.remove("in-r","in-l");if(i===n){void s.offsetWidth;s.classList.add(dir)}});
-  cur=n;window.scrollTo(0,0);
+  cur=n;window.scrollTo(0,0);stopBln();$("#blnFly").innerHTML="";document.querySelector(".stage").classList.toggle("wide",n===3);
+  if(n===3)startWall();else{stopWall();const d=$("#dlgAll");if(d&&d.open)d.close()}
   if(n===2)startAsk();else clearAsk();
 }
 function shake(id,msg,errId){
@@ -340,14 +430,14 @@ function shake(id,msg,errId){
   const s=$(id);s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");
 }
 $("#emp").value=ls.get("mind_emp","");
-$("#plant").value=localStorage.getItem("ehs_plant")||"";
+if(window.EHSPlayer)EHSPlayer.bind($("#emp"),$("#plant"),$("#empWrap"));
 $("#emp").addEventListener("input",()=>$("#err0").textContent="");
-$("#plant").addEventListener("input",()=>$("#err0").textContent="");
+$("#plant").addEventListener("change",()=>$("#err0").textContent="");
 $("#emp").addEventListener("keydown",e=>{if(e.key==="Enter")$("#start").click()});
 $("#start").onclick=()=>{
   if(!$("#emp").value.trim())return shake("#s0","ใส่รหัสพนักงานก่อนนะ 👤","#err0");
-  if(!$("#plant").value.trim())return shake("#s0","ใส่โรงงานก่อนนะ 🏭","#err0");
-  try{localStorage.setItem("ehs_plant",$("#plant").value.trim())}catch{}
+  if(!$("#plant").value.trim())return shake("#s0","เลือกโรงงานก่อนนะ 🏭","#err0");
+  if(window.EHSPlayer)EHSPlayer.save($("#emp").value.trim(),$("#plant").value.trim());
   go(1);
 };
 $("#back").onclick=()=>go(0);
@@ -366,7 +456,7 @@ const PARAS=[
   ["อยากบอกอะไรเขาไหม"],
   ["หรือจะขอบคุณตัวเอง","ที่สู้มาถึงวันนี้ก็ได้นะ 💜"]
 ];
-const clusters=t=>[...t.matchAll(/\P{M}\p{M}*/gu)].map(m=>m[0]); /* ตัวอักษร+สระ/วรรณยุกต์ไปด้วยกัน */
+const clusters=t=>[...t.matchAll(/[\u0E40-\u0E44]*\P{M}[\p{M}\u0E33]*/gu)].map(m=>m[0]); /* พยัญชนะ + สระ/วรรณยุกต์ + สระอำ (ำ ไม่ใช่ mark) ไปด้วยกัน รวมสระหน้า เ แ โ ใ ไ กับพยัญชนะที่ตามมา */
 $("#bub2").innerHTML='<div class="txt">'+PARAS.map(p=>`<span class="para">${p.map((ln,li)=>{
   const cs=clusters(ln);
   return `<span class="ln">${cs.map((c,ci)=>`<span class="ch"${ci===cs.length-1?` data-br="${li===p.length-1?2:1}"`:""}>${c}</span>`).join("")}</span>`;
@@ -381,6 +471,8 @@ function endAsk(){
   if(!s.classList.contains("big"))return;
   s.classList.remove("big");
   setTimeout(()=>{
+    if(cur!==2)return;
+    startBln();
     $("#form2").classList.add("ready");
     if(matchMedia("(hover:hover)").matches)$("#thx").focus({preventScroll:true}); /* คอมพิวเตอร์: พร้อมพิมพ์ทันที (มือถือไม่เด้งคีย์บอร์ด) */
   },950);
@@ -389,7 +481,7 @@ function startAsk(){
   clearAsk();
   const s=$("#s2");$("#form2").classList.remove("ready");
   if(reduce||$("#thx").value){ /* ลดการเคลื่อนไหว หรือเคยพิมพ์แล้ว: ข้ามฉากเปิด */
-    showAll();s.classList.remove("big");$("#form2").classList.add("ready");return;
+    showAll();s.classList.remove("big");$("#form2").classList.add("ready");startBln();return;
   }
   s.classList.add("big");
   CHS.forEach(c=>c.classList.remove("on","last"));
@@ -402,6 +494,232 @@ function startAsk(){
   askTimers.push(setTimeout(()=>tick(0),700));
 }
 $("#s2").addEventListener("click",()=>{if($("#s2").classList.contains("big"))endAsk()});
+
+
+/* ===== ลูกโป่งตัวอย่างคำขอบคุณ: ลอยขึ้นทีละลูก สลับซ้าย-ขวา ===== */
+const EX=[
+  "🎮 ขอบคุณตัวเองที่เล่นมาถึงตรงนี้ได้ เก่งไม่เบาเลยนะ!",
+  "😆 ขอบคุณคนข้างๆ ที่คอยเตือนเรื่อง PPE จนใส่ครบเหมือนติดสกินถาวร",
+  "🍫 ขอบคุณเพื่อนที่แบ่งขนมให้ตอนบ่าย ช่วยชีวิตไว้หลายครั้งแล้ว",
+  "💪 ขอบคุณทีมที่ช่วยกันคนละไม้คนละมือ จนงานผ่านไปได้แบบเท่ๆ",
+  "❤️ ขอบคุณครอบครัวที่เป็นกำลังใจให้ทุกวัน แม้จะไม่ได้พูดบ่อย",
+  "🤝 ขอบคุณทุกคนที่ทำให้ที่ทำงานไม่ใช่แค่ที่ทำงาน แต่เป็นที่ที่น่าอยู่",
+  "🎉 ขอบคุณตัวเองที่ให้โอกาสตัวเองได้เรียนรู้สิ่งใหม่ๆ ในทุกวัน"
+];
+const BC=["#FFE3F1","#FFF1B8","#E3F4FF","#E5F7D5","#FFE0D0","#EBDDFF","#D6F5EE"];
+let blnIdx=0,blnTimer=null;
+function spawnBln(){
+  if(cur!==2){stopBln();return}
+  const t=EX[blnIdx%EX.length],b=document.createElement("div");
+  b.className="bln "+(blnIdx%2?"r":"l");b.textContent=t;
+  b.style.setProperty("--bc",BC[blnIdx%BC.length]);
+  b.setAttribute("aria-hidden","true");b.tabIndex=-1;
+  b.addEventListener("animationend",e=>{if(e.animationName==="blnup")b.remove()});
+  $("#blnFly").appendChild(b);blnIdx++;
+}
+function startBln(){
+  stopBln();
+  if(reduce)return;
+  spawnBln();blnTimer=setInterval(spawnBln,3200);
+}
+function stopBln(){clearInterval(blnTimer);blnTimer=null}
+
+/* ===== กำแพงลูกโป่งขอบคุณ ===== */
+let SLOTS=[];
+const TILT=[-3,2,-2,3,-2,2];
+const wall={pool:[],fresh:[],poll:null,slots:[],sent:new Set(),pending:new Set(),cursor:0,rot:0,n:0,sel:null,run:0,timer:null};
+const sky=$("#sky");
+function layoutSlots(){
+  const cols=(sky.clientWidth||330)>=640?3:2,w=96/cols-4;
+  SLOTS=[];
+  for(let r=0;r<3;r++)for(let c=0;c<cols;c++)SLOTS.push([2+c*(96/cols),2+r*29+(c%2)*7,w]);
+  wall.cols=cols;
+}
+const shuffled=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+async function fetchWall(){
+  if(!WALL_URL)return null;
+  try{
+    const r=await fetch(WALL_URL),j=await r.json();
+    return (Array.isArray(j)?j:j.items||[]).filter(x=>x&&typeof x.text==="string"&&x.text.trim())
+      .map((x,i)=>({id:String(x.id??"w"+i),text:x.text.trim().slice(0,300),hearts:+x.hearts||0}));
+  }catch{return null}
+}
+async function loadWall(){const items=await fetchWall();return {items:items||[],sample:false};}
+function pickNext(){
+  const shown=new Set([...wall.slots.filter(Boolean).map(s=>s.item.id),...wall.pending]);
+  for(let k=0;k<wall.fresh.length;k++){ /* ข้อความที่เพิ่งมาใหม่ได้ขึ้นก่อน */
+    const it=wall.fresh[k];
+    if(!shown.has(it.id)){wall.fresh.splice(k,1);return it}
+  }
+  for(let i=0;i<wall.pool.length;i++){
+    const it=wall.pool[(wall.cursor+i)%wall.pool.length];
+    if(!shown.has(it.id)){wall.cursor=(wall.cursor+i+1)%wall.pool.length;return it}
+  }
+  return null;
+}
+function paintHeart(b,item){
+  const h=b.querySelector(".wb-h");
+  if(h)h.textContent=(wall.sent.has(item.id)?"💜 ":"🤍 ")+(item.hearts+(wall.sent.has(item.id)?1:0));
+}
+function makeBalloon(si,item,delay){
+  const [l,t,w]=SLOTS[si],b=document.createElement("button");
+  b.type="button";b.className="wb"+(item.mine?" mine":"");
+  b.style.cssText=`left:${l}%;top:${t}%;width:${w}%;rotate:${TILT[si%TILT.length]}deg;--bc:${BC[(si*3+wall.cursor)%BC.length]};--dl:-${(si*.7).toFixed(1)}s;--ed:${delay||0}s`;
+  const inn=document.createElement("span");inn.className="wb-in";
+  const tx=document.createElement("span");tx.className="wb-tx";
+  if(item.mine){const m=document.createElement("b");m.className="me-b";m.textContent="ของคุณ ✨";tx.appendChild(m)}
+  tx.appendChild(document.createTextNode(item.text));inn.appendChild(tx);
+  if(!item.mine){const h=document.createElement("span");h.className="wb-h";inn.appendChild(h)}
+  b.appendChild(inn);b.setAttribute("aria-label","คำขอบคุณ: "+item.text);
+  b.addEventListener("click",e=>tapBalloon(si,b,e));
+  paintHeart(b,item);
+  return b;
+}
+function skyFloat(e,list,el){
+  if(reduce)return;
+  const r=sky.getBoundingClientRect();
+  let x=e.clientX-r.left,y=e.clientY-r.top;
+  if(!e.clientX&&!e.clientY&&el){const q=el.getBoundingClientRect();x=q.left+q.width/2-r.left;y=q.top+q.height/2-r.top}
+  for(let i=0;i<5;i++){
+    const f=document.createElement("span");f.className="fh";f.textContent=list[i%list.length];
+    f.style.cssText=`left:${x}px;top:${y}px;--dx:${(Math.random()-.5)*90}px;animation-delay:${i*.07}s`;
+    sky.appendChild(f);setTimeout(()=>f.remove(),1500);
+  }
+}
+function sendReact(id){
+  if(!SUBMIT_URL||!WALL_URL||id==="me")return;
+  fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"react",id})}).catch(()=>{});
+}
+function tapBalloon(si,b,e){
+  const item=wall.slots[si].item;
+  wall.sel=si;
+  sky.querySelectorAll(".wb.sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
+  const inn=b.firstChild;inn.classList.remove("pulse");void inn.offsetWidth;inn.classList.add("pulse");
+  let note;
+  if(item.mine)note="ข้อความของคุณลอยอยู่บนกำแพงแล้ว ✨";
+  else if(!wall.sent.has(item.id)){
+    wall.sent.add(item.id);paintHeart(b,item);sendReact(item.id);
+    note="จากเพื่อนร่วมงาน (ไม่ระบุชื่อ) · 💜 ส่งกำลังใจให้แล้ว";skyFloat(e,["💜","💖","✨"],b);navigator.vibrate&&navigator.vibrate(12);
+  }else note="จากเพื่อนร่วมงาน (ไม่ระบุชื่อ) · ส่งกำลังใจไปแล้ว 💜";
+  const r=$("#wallRead");r.textContent=item.text;
+  const sm=document.createElement("small");sm.textContent=note;r.appendChild(sm);
+}
+function rotateSlot(si){
+  const cur=wall.slots[si];
+  if(!cur||cur.item.mine||wall.sel===si)return;
+  const nxt=pickNext();if(!nxt)return;
+  const run=wall.run;wall.pending.add(nxt.id);
+  cur.el.classList.add("leave");
+  setTimeout(()=>{
+    wall.pending.delete(nxt.id);
+    if(run!==wall.run)return;
+    cur.el.remove();
+    const el=makeBalloon(si,nxt);wall.slots[si]={item:nxt,el};sky.appendChild(el);
+  },reduce?0:850);
+}
+function tickWall(){
+  for(let k=0;k<wall.n;k++){
+    wall.rot=(wall.rot+1)%wall.n;
+    const s=wall.slots[wall.rot];
+    if(s&&!s.item.mine&&wall.sel!==wall.rot){rotateSlot(wall.rot);return}
+  }
+}
+async function refreshWall(){
+  if(!WALL_URL||cur!==3||document.hidden)return;
+  const run=wall.run,items=await fetchWall();
+  if(!items||run!==wall.run)return;
+  const own=wall.ownItem?wall.ownItem.text:"";
+  const byId=new Map(wall.pool.map(x=>[x.id,x]));
+  let added=0;
+  items.forEach(x=>{
+    if(x.text===own)return;
+    const old=byId.get(x.id);
+    if(old){if(!wall.sent.has(old.id))old.hearts=x.hearts;return}
+    wall.pool.push(x);wall.fresh.push(x);byId.set(x.id,x);added++;
+  });
+  wall.slots.forEach(s=>s&&paintHeart(s.el,s.item));
+  if(!added)return;
+  const hasOwn=!!wall.ownItem,total=wall.pool.length+(hasOwn?1:0),n=Math.min(SLOTS.length,total);
+  if(n>wall.slots.length)sky.querySelector(".sky-msg")?.remove();
+  for(let i=wall.slots.length;i<n;i++){ /* ช่องว่าง: ปล่อยลูกโป่งใหม่ขึ้นมาเติมทันที */
+    const item=pickNext();if(!item)break;
+    const el=makeBalloon(i,item,(i-wall.slots.length)*.25);
+    wall.slots[i]={item,el};sky.appendChild(el);
+  }
+  wall.n=wall.slots.length;
+  $("#wallCount").textContent=`💜 มีคำขอบคุณบนกำแพง ${total} ใบ`;
+  $("#showAll").hidden=false;
+  $("#shuffle").hidden=!(wall.pool.length>wall.n-(hasOwn?1:0));
+  if(wall.sel===null&&wall.pool.length)$("#wallRead").textContent="แตะลูกโป่งเพื่ออ่านข้อความเต็ม และส่งกำลังใจให้เจ้าของ 💜";
+  if(!wall.timer&&wall.pool.length>wall.n-(hasOwn?1:0))wall.timer=setInterval(tickWall,2600);
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshWall()});
+function stopWall(){clearInterval(wall.timer);wall.timer=null;clearInterval(wall.poll);wall.poll=null;wall.run++}
+async function startWall(){
+  stopWall();const run=wall.run;
+  sky.innerHTML='<div class="sky-msg">กำลังเป่าลูกโป่ง… 🎈</div>';
+  $("#wallRead").textContent="";$("#wallCount").textContent="";
+  const {items,sample}=await loadWall();
+  if(run!==wall.run)return;
+  if(WALL_URL)wall.poll=setInterval(refreshWall,POLL_MS);
+  const own=$("#thx").value.trim();
+  wall.pool=shuffled(items.filter(x=>x.text!==own));
+  Object.assign(wall,{fresh:[],slots:[],sent:new Set(),pending:new Set(),cursor:0,rot:0,sel:null});
+  layoutSlots();
+  wall.ownItem=own?{id:"me",text:own,hearts:0,mine:true}:null;
+  wall.n=Math.min(SLOTS.length,wall.pool.length+(own?1:0));
+  const total=wall.pool.length+(own?1:0);
+  $("#shuffle").hidden=!(wall.pool.length>wall.n-(own?1:0));
+  $("#showAll").hidden=total===0;
+  sky.innerHTML=[["☁️",8,26,-4],["☁️",46,34,-18],["⛅",78,30,-10]].map(([e,t,d,dl])=>`<span class="cl" style="top:${t}%;--cd:${d}s;--cl:${dl}s">${e}</span>`).join("");
+  if(!wall.n){sky.insertAdjacentHTML("beforeend",'<div class="sky-msg">ตอนนี้ยังไม่มีลูกโป่งบนกำแพง 💜</div>');$("#wallRead").textContent="ขอบคุณที่มาร่วมกิจกรรมนะ 💜";return}
+  for(let i=0;i<wall.n;i++){
+    const item=(i===0&&own)?wall.ownItem:pickNext();
+    const el=makeBalloon(i,item,reduce?0:i*.25);
+    wall.slots[i]={item,el};sky.appendChild(el);
+  }
+  $("#wallCount").textContent=`💜 มีคำขอบคุณบนกำแพง ${total} ใบ`;
+  $("#wallRead").textContent=wall.pool.length?"แตะลูกโป่งเพื่ออ่านข้อความเต็ม และส่งกำลังใจให้เจ้าของ 💜":"ข้อความของคุณลอยอยู่บนกำแพงแล้ว ✨";
+  if(wall.pool.length>wall.n-(own?1:0))wall.timer=setInterval(tickWall,2600);
+}
+let rzT;
+window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(cur===3&&((sky.clientWidth>=640?3:2)!==wall.cols))startWall()},250)});
+sky.addEventListener("click",e=>{if(!e.target.closest(".wb"))skyFloat(e,["💜","⭐","✨","🌈","💖"])});
+$("#shuffle").onclick=()=>{
+  wall.sel=null;sky.querySelectorAll(".wb.sel").forEach(x=>x.classList.remove("sel"));
+  for(let i=0;i<wall.n;i++)setTimeout(()=>rotateSlot(i),reduce?0:i*180);
+};
+
+/* ดูลูกโป่งทั้งหมด */
+function makeAllCard(item,i){
+  const b=document.createElement("button");
+  b.type="button";b.className="ab"+(item.mine?" mine":"");
+  b.style.cssText=`--bc:${BC[i%BC.length]};--ed:${Math.min(i,12)*.05}s;rotate:${TILT[i%6]/3}deg`;
+  const inn=document.createElement("span");inn.className="wb-in";
+  const tx=document.createElement("span");tx.className="ab-tx";
+  if(item.mine){const m=document.createElement("b");m.className="me-b";m.textContent="ของคุณ ✨";tx.appendChild(m)}
+  tx.appendChild(document.createTextNode(item.text));inn.appendChild(tx);
+  if(!item.mine){const h=document.createElement("span");h.className="wb-h";inn.appendChild(h)}
+  b.appendChild(inn);b.setAttribute("aria-label",(item.mine?"ข้อความของคุณ: ":"คำขอบคุณจากเพื่อนร่วมงาน: ")+item.text);
+  paintHeart(b,item);
+  b.addEventListener("click",()=>{
+    inn.classList.remove("pulse");void inn.offsetWidth;inn.classList.add("pulse");
+    if(item.mine||wall.sent.has(item.id))return;
+    wall.sent.add(item.id);paintHeart(b,item);sendReact(item.id);navigator.vibrate&&navigator.vibrate(12);
+    wall.slots.forEach(s=>{if(s&&s.item.id===item.id)paintHeart(s.el,item)});
+  });
+  return b;
+}
+function openAll(){
+  const list=[...(wall.ownItem?[wall.ownItem]:[]),...wall.pool];
+  const body=$("#allBody");body.textContent="";
+  list.forEach((it,i)=>body.appendChild(makeAllCard(it,i)));
+  $("#allCount").textContent=list.length;body.scrollTop=0;
+  $("#dlgAll").showModal();
+}
+$("#showAll").onclick=openAll;
+$("#closeAll").onclick=()=>$("#dlgAll").close();
+$("#dlgAll").addEventListener("click",e=>{if(e.target===$("#dlgAll"))$("#dlgAll").close()});
 
 /* ความเป็นส่วนตัว */
 $("#priv").onclick=()=>$("#dlg").showModal();
@@ -422,7 +740,11 @@ function confetti(){
 $("#send").onclick=async()=>{
   if(!mood)return go(1);
   const btn=$("#send");btn.disabled=true;btn.textContent="กำลังส่ง…";$("#err2").textContent="";
-  const p={time:new Date().toISOString(),employeeId:$("#emp").value.trim(),plant:$("#plant").value.trim(),mood,thanksMessage:$("#thx").value.trim()};
+  const thanks=$("#thx").value.trim();
+  /* คะแนนลับ (ไม่แสดงให้ผู้ใช้เห็น): ทำแบบประเมินความรู้สึก +5, พิมพ์คำขอบคุณ (ส่วนไม่บังคับ) +5 เพิ่ม
+     แนะนำให้ฝั่งหลังบ้านคำนวณซ้ำจาก mood/thanksMessage และนับครั้งเดียวต่อรหัสพนักงาน */
+  const p={time:new Date().toISOString(),employeeId:$("#emp").value.trim(),plant:$("#plant").value.trim(),mood,thanksMessage:thanks,points:5+(thanks?5:0)};
+  if(!SUBMIT_URL)console.info("[test mode] payload",p);
   try{
     if(SUBMIT_URL){
       await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)});
