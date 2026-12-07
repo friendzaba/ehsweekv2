@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สุ่มแจกรางวัล | EHS Week 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0B4EA2;--sky:#4DA3FF;--ink:#17325C;--bg:#EAF4FF;--y:#FFC928;--red:#E63946;--g:#2BB673}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#EAF4FF,#D6EAFF);min-height:100vh;line-height:1.55}
+button,select{font:inherit;color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(11,78,162,.12)}
+.logo{font-weight:800;font-size:1.5rem;color:var(--blue);letter-spacing:-.5px;border-bottom:4px solid var(--blue);line-height:1}
+.back-home{margin-left:auto;margin-right:12px;font-size:.88rem;font-weight:600;color:var(--blue);text-decoration:none;background:#EAF4FF;padding:4px 12px;border-radius:99px}
+.top small{color:var(--blue);font-weight:500}
+.wrap{max-width:920px;margin:24px auto 48px;padding:0 5vw;display:grid;gap:20px}
+.hero{text-align:center}
+.hero h1{margin:0 0 4px;font-size:clamp(1.7rem,5vw,2.5rem);color:var(--blue);font-weight:800}
+.hero p{margin:0;color:#48658F}
+.card{background:#fff;border:4px solid var(--c,var(--blue));border-radius:26px;padding:20px;box-shadow:0 8px 0 rgba(11,78,162,.1)}
+.stage{background:linear-gradient(135deg,#0B4EA2,#1B6FD8);color:#fff;text-align:center;border-color:#FFC928}
+.slot{background:#fff;color:var(--blue);border-radius:22px;padding:24px 16px;margin:14px auto;max-width:440px;box-shadow:inset 0 4px 0 rgba(11,78,162,.12),0 8px 0 #D9A400}
+.slot small{display:block;font-size:.85rem;font-weight:700;color:#5A769E;margin-bottom:4px}
+.slot .emp{font-size:clamp(2.4rem,9vw,4rem);font-weight:800;letter-spacing:2px;line-height:1.1;min-height:1.15em}
+.slot.win{background:linear-gradient(135deg,#FFF9D6,#FFF)}
+.slot.win .emp{color:var(--red);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.cta{display:inline-block;border:0;border-radius:99px;padding:13px 32px;font-size:1.15rem;font-weight:800;cursor:pointer;background:var(--y);color:var(--blue);box-shadow:0 5px 0 #D9A400}
+.cta:active{translate:0 4px;box-shadow:none}
+.cta:disabled{opacity:.55;cursor:not-allowed}
+.btn-sm{border:2px solid #BBD7FA;background:#EAF4FF;color:var(--blue);border-radius:99px;padding:6px 14px;font-size:.86rem;font-weight:700;cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.controls select{border:2px solid #BBD7FA;border-radius:12px;padding:6px 12px;background:#fff;font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:600;cursor:pointer;margin-top:12px}
+.chk input{width:18px;height:18px;accent-color:var(--y)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;max-height:300px;overflow:auto;padding:4px 0}
+.pill{background:#F0F7FF;border:2px solid #C8E0FF;color:var(--ink);border-radius:99px;padding:4px 14px;font-weight:700;font-size:.95rem}
+.pill.used{opacity:.38;text-decoration:line-through;background:#F5F5F5;border-color:#DDD}
+.winners{display:grid;gap:8px}
+.wrow{display:flex;align-items:center;justify-content:space-between;background:#FFF9E0;border:2px solid #FFE07A;border-radius:14px;padding:8px 14px;font-weight:700}
+.wrow b{color:var(--blue);font-size:1.1rem}
+.wrow span{font-size:.82rem;color:#8A6E1E}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">Autoliv</div>
+  <a href="index.html" class="back-home">← หน้าหลัก</a>
+  <small>#AUTOLIVEHSWEEK2026</small>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>🎁 Lucky Draw · สุ่มแจกรางวัล</h1>
+    <p>ดึงรหัสพนักงานจากผู้เข้าร่วมเล่นเกมทุกฐานใน Google Sheets</p>
+  </div>
+
+  <section class="card stage">
+    <div class="slot" id="slot">
+      <small id="slotLabel">พร้อมสุ่มผู้โชคดี</small>
+      <div class="emp" id="slotEmp">----</div>
+    </div>
+    <button class="cta" id="drawBtn" disabled>🎰 สุ่มผู้โชคดี!</button>
+    <div>
+      <label class="chk"><input type="checkbox" id="noDup" checked> ตัดรหัสที่ได้รางวัลแล้วออก (ไม่สุ่มซ้ำ)</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="controls">
+      <div>
+        <b id="countText">กำลังโหลดรหัสพนักงาน…</b>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="plantFilter">
+          <option value="ALL">🏭 ทุกโรงงาน</option>
+        </select>
+        <select id="filter">
+          <option value="ALL">ทุกฐานรวมกัน</option>
+          <option value="ฐาน 1 Commitment">ฐาน 1 Commitment</option>
+          <option value="ฐาน 2 Quiz">ฐาน 2 Quiz</option>
+          <option value="ฐาน 3 Walk">ฐาน 3 Walk</option>
+          <option value="ฐาน 4 Kaizen">ฐาน 4 Kaizen</option>
+          <option value="ฐาน 5 Go Green">ฐาน 5 Go Green</option>
+          <option value="ฐาน 6 Mind">ฐาน 6 Mind</option>
+          <option value="Beat The Boss">Beat The Boss</option>
+        </select>
+        <button class="btn-sm" id="reloadBtn" type="button">🔄 รีเฟรช</button>
+      </div>
+    </div>
+    <div class="pills" id="list"></div>
+  </section>
+
+  <section class="card" style="--c:#F5B800" id="winCard" hidden>
+    <div class="controls" style="margin-bottom:10px">
+      <h2 style="margin:0;font-size:1.15rem">🏆 รายชื่อผู้โชคดีที่สุ่มได้</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm" id="copyBtn" type="button">📋 คัดลอกรหัส</button>
+        <button class="btn-sm" id="clearWinBtn" type="button">🗑️ ล้างประวัติ</button>
+      </div>
+    </div>
+    <div class="winners" id="winList"></div>
+  </section>
+</main>
+
+<canvas id="cf" aria-hidden="true"></canvas>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let allParticipants = [];
+let winners = JSON.parse(localStorage.getItem("ehs_lucky_winners") || "[]");
+let rolling = false;
+
+/* Audio & Confetti */
+let ctx = null;
+function beep(freq, dur, vol = 0.12) {
+  try {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur);
+  } catch {}
+}
+function boom() {
+  const cv = $("cf"), cx = cv.getContext("2d");
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#FF5A5F","#FFC928","#1E63D6","#5DB82E","#9B5DE5","#FF8A2A"];
+  let ps = Array.from({length: 110}, (_, i) => {
+    const a = Math.random() * 6.283, v = 5 + Math.random() * 10;
+    return {x: cv.width/2, y: cv.height*0.35, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 4, w: 8, h: 5, r: 0, vr: (Math.random()-.5)*.3, c: cols[i%cols.length], l: 90+Math.random()*40};
+  });
+  (function tick() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    ps = ps.filter(p => p.l-- > 0);
+    ps.forEach(p => { p.vy += .26; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1, p.l/30); cx.fillStyle = p.c; cx.fillRect(-p.w/2, -p.h/2, p.w, p.h); cx.restore(); });
+    if (ps.length) requestAnimationFrame(tick);
+  })();
+}
+
+function getFiltered() {
+  const f = $("filter").value;
+  const pl = $("plantFilter").value;
+  return allParticipants.filter(p => {
+    if (pl !== "ALL" && p.plant !== pl && !(p.plants || []).includes(pl)) return false;
+    if (f !== "ALL" && !(p.stations || []).includes(f)) return false;
+    return true;
+  });
+}
+function getPool() {
+  const list = getFiltered();
+  if (!$("noDup").checked) return list;
+  const wonSet = new Set(winners.map(w => w.empId));
+  return list.filter(p => !wonSet.has(p.empId));
+}
+
+function render() {
+  const filtered = getFiltered();
+  const pool = getPool();
+  const wonSet = new Set(winners.map(w => w.empId));
+
+  $("countText").textContent = `รหัสพนักงานทั้งหมด: ${filtered.length} คน (เหลือสิทธิ์สุ่ม ${pool.length} คน)`;
+  $("drawBtn").disabled = rolling || pool.length === 0;
+
+  $("list").innerHTML = filtered.length
+    ? filtered.map(p => `<span class="pill${wonSet.has(p.empId) && $("noDup").checked ? " used" : ""}">${esc(p.empId)}</span>`).join("")
+    : `<span style="color:#5A769E">ยังไม่มีข้อมูลรหัสพนักงานในหมวดนี้</span>`;
+
+  $("winCard").hidden = winners.length === 0;
+  $("winList").innerHTML = winners.map((w, idx) =>
+    `<div class="wrow"><b>#${winners.length - idx} &nbsp; ${esc(w.empId)}</b><span>${esc(w.time)}</span></div>`
+  ).join("");
+}
+
+async function loadParticipants() {
+  $("countText").textContent = "กำลังโหลดรหัสพนักงานจาก Google Sheets…";
+  $("drawBtn").disabled = true;
+  try {
+    const r = await fetch(`${API_URL}?action=list&type=participants`);
+    const d = await r.json();
+    allParticipants = Array.isArray(d.participants) ? d.participants : [];
+    const plants = Array.from(new Set(["ATH", "ATA", "TCB", "TCS", "TCL", ...(Array.isArray(d.plants) ? d.plants : [])]));
+    const prev = $("plantFilter").value;
+    $("plantFilter").innerHTML = `<option value="ALL">🏭 ทุกโรงงาน</option>` +
+      plants.map(p => `<option value="${esc(p)}">🏭 ${esc(p)}</option>`).join("");
+    if ([...$("plantFilter").options].some(o => o.value === prev)) $("plantFilter").value = prev;
+  } catch (e) {
+    $("countText").textContent = "โหลดข้อมูลไม่สำเร็จ กรุณาลองกดรีเฟรชใหม่อีกครั้ง";
+    return;
+  }
+  render();
+}
+
+$("drawBtn").onclick = () => {
+  const pool = getPool();
+  if (rolling || !pool.length) return;
+  rolling = true;
+  $("drawBtn").disabled = true;
+  $("slot").classList.remove("win");
+  $("slotLabel").textContent = "กำลังสุ่มรหัสพนักงาน…";
+
+  const winner = pool[Math.floor(Math.random() * pool.length)];
+  let step = 0, total = 28;
+  (function spin() {
+    step++;
+    const pick = step < total ? pool[Math.floor(Math.random() * pool.length)] : winner;
+    $("slotEmp").textContent = pick.empId;
+    beep(320 + step * 18, 0.06, 0.08);
+    if (step < total) {
+      setTimeout(spin, 45 + Math.pow(step / total, 2.2) * 240);
+    } else {
+      rolling = false;
+      $("slot").classList.add("win");
+      $("slotLabel").textContent = "🎉 ยินดีด้วย! ผู้โชคดีคือ";
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.2, 0.14), i * 90));
+      boom();
+      const now = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      winners.unshift({ empId: winner.empId, time: now });
+      localStorage.setItem("ehs_lucky_winners", JSON.stringify(winners));
+      render();
+    }
+  })();
+};
+
+$("plantFilter").onchange = render;
+$("filter").onchange = render;
+$("noDup").onchange = render;
+$("reloadBtn").onclick = loadParticipants;
+$("clearWinBtn").onclick = () => {
+  if (!confirm("ล้างรายชื่อผู้โชคดีที่สุ่มได้ทั้งหมด?")) return;
+  winners = [];
+  localStorage.removeItem("ehs_lucky_winners");
+  $("slot").classList.remove("win");
+  $("slotLabel").textContent = "พร้อมสุ่มผู้โชคดี";
+  $("slotEmp").textContent = "----";
+  render();
+};
+$("copyBtn").onclick = () => {
+  const txt = winners.map((w, i) => `${winners.length - i}. ${w.empId}`).join("\n");
+  navigator.clipboard?.writeText(txt).then(() => alert("คัดลอกรหัสผู้โชคดีแล้ว"));
+};
+
+loadParticipants();
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard | EHS Week 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0B4EA2;--sky:#4DA3FF;--ink:#17325C;--bg:#EAF4FF;--y:#FFC928;--g:#2BB673;--o:#FF8A2A}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#EAF4FF,#D6EAFF);min-height:100vh;line-height:1.55}
+button,select,input{font:inherit;color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(11,78,162,.12)}
+.logo{font-weight:800;font-size:1.5rem;color:var(--blue);letter-spacing:-.5px;border-bottom:4px solid var(--blue);line-height:1}
+.back-home{margin-left:auto;margin-right:12px;font-size:.88rem;font-weight:600;color:var(--blue);text-decoration:none;background:#EAF4FF;padding:4px 12px;border-radius:99px}
+.top small{color:var(--blue);font-weight:500}
+.wrap{max-width:980px;margin:24px auto 48px;padding:0 5vw;display:grid;gap:20px}
+.hero{text-align:center}
+.hero h1{margin:0 0 4px;font-size:clamp(1.7rem,5vw,2.5rem);color:var(--blue);font-weight:800}
+.hero p{margin:0;color:#48658F}
+.card{background:#fff;border:4px solid var(--blue);border-radius:26px;padding:20px;box-shadow:0 8px 0 rgba(11,78,162,.1)}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.pod{background:linear-gradient(135deg,#FFFBEA,#FFF);border:3px solid var(--y);border-radius:22px;padding:16px;text-align:center;box-shadow:0 6px 0 rgba(217,164,0,.18)}
+.pod.p1{background:linear-gradient(135deg,#FFF4BD,#FFF);border-color:#F5B800}
+.pod .rk{font-size:2.2rem;line-height:1}
+.pod .eid{font-size:1.5rem;font-weight:800;color:var(--blue);margin:4px 0 2px}
+.pod .pl{display:inline-block;background:#EAF4FF;color:var(--blue);font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:99px;margin-bottom:6px}
+.pod .sc{font-size:1.35rem;font-weight:800;color:#D97706}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search]{border:2px solid #BBD7FA;border-radius:12px;padding:6px 12px;background:#fff;font-weight:600}
+.btn-sm{border:2px solid #BBD7FA;background:#EAF4FF;color:var(--blue);border-radius:99px;padding:6px 14px;font-size:.86rem;font-weight:700;cursor:pointer}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1.5px solid #E6F0FC}
+th{font-size:.82rem;color:#5A769E;font-weight:700;white-space:nowrap}
+td{font-size:.94rem;font-weight:600}
+td.num,th.num{text-align:right}
+.badge{display:inline-block;background:#EAF4FF;color:var(--blue);border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:700}
+.tot{color:var(--blue);font-weight:800;font-size:1.05rem}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">Autoliv</div>
+  <a href="index.html" class="back-home">← หน้าหลัก</a>
+  <small>#AUTOLIVEHSWEEK2026</small>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>🏆 Leaderboard · อันดับคะแนน</h1>
+    <p>สรุปคะแนนสูงสุดตามรหัสพนักงาน พร้อมตัวกรองแยกตามโรงงาน</p>
+  </div>
+
+  <div class="podium" id="podium" hidden></div>
+
+  <section class="card">
+    <div class="controls">
+      <b id="countText">กำลังโหลดข้อมูลคะแนน…</b>
+      <div class="filters">
+        <select id="plantFilter">
+          <option value="ALL">🏭 ทุกโรงงาน</option>
+        </select>
+        <select id="sortBy">
+          <option value="totalScore">🏆 คะแนนรวมทุกฐาน</option>
+          <option value="commitment">💙 ฐาน 1 Commitment</option>
+          <option value="quiz">❓ ฐาน 2 Quiz</option>
+          <option value="walk">🔍 ฐาน 3 Walk</option>
+          <option value="kaizen">💡 ฐาน 4 Kaizen</option>
+          <option value="green">🌱 ฐาน 5 Go Green</option>
+          <option value="mind">💜 ฐาน 6 Mind</option>
+          <option value="boss">🥊 Beat The Boss</option>
+        </select>
+        <input type="search" id="searchEmp" placeholder="ค้นหารหัสพนักงาน…" aria-label="ค้นหารหัสพนักงาน">
+        <button class="btn-sm" id="reloadBtn" type="button">🔄 รีเฟรช</button>
+      </div>
+    </div>
+
+    <p style="margin:0 0 10px;font-size:.82rem;color:#5A769E">ฐาน 4–5: ส่งผลงาน 100 คะแนน + โบนัสโหวตละ 10 คะแนน · ฐาน 6: เล่นครบ 100 คะแนน</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>รหัสพนักงาน</th>
+            <th>โรงงาน</th>
+            <th class="num">ฐาน 1</th>
+            <th class="num">ฐาน 2</th>
+            <th class="num">ฐาน 3</th>
+            <th class="num">ฐาน 4</th>
+            <th class="num">ฐาน 5</th>
+            <th class="num">ฐาน 6</th>
+            <th class="num">Boss</th>
+            <th class="num">เล่นแล้ว</th>
+            <th class="num">คะแนนรวม</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let allRows = [];
+
+function render() {
+  const pl = $("plantFilter").value;
+  const sortKey = $("sortBy").value;
+  const q = $("searchEmp").value.trim().toLowerCase();
+
+  let list = allRows.filter(r => {
+    if (pl !== "ALL" && r.plant !== pl && !(r.plants || []).includes(pl)) return false;
+    if (q && !String(r.empId).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list.sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0) || b.totalScore - a.totalScore || b.stationsCount - a.stationsCount);
+
+  $("countText").textContent = `แสดง ${list.length} รหัสพนักงาน`;
+
+  const top3 = list.slice(0, 3);
+  $("podium").hidden = top3.length === 0;
+  $("podium").innerHTML = top3.map((r, i) => `
+    <div class="pod${i === 0 ? " p1" : ""}">
+      <div class="rk">${["🥇", "🥈", "🥉"][i]}</div>
+      <div class="eid">${esc(r.empId)}</div>
+      <span class="pl">🏭 ${esc(r.plant || "-")}</span>
+      <div class="sc">${Number(r[sortKey] || 0).toLocaleString()} คะแนน</div>
+      <small style="color:#5A769E">เล่นแล้ว ${r.stationsCount} กิจกรรม</small>
+    </div>
+  `).join("");
+
+  $("tbody").innerHTML = list.length ? list.map((r, i) => `
+    <tr>
+      <td>${["🥇", "🥈", "🥉"][i] || (i + 1)}</td>
+      <td><b>${esc(r.empId)}</b></td>
+      <td><span class="badge">${esc(r.plant || "-")}</span></td>
+      <td class="num">${r.commitment || 0}</td>
+      <td class="num">${r.quiz || 0}</td>
+      <td class="num">${r.walk || 0}</td>
+      <td class="num">${r.kaizen || 0}</td>
+      <td class="num">${r.green || 0}</td>
+      <td class="num">${r.mind || 0}</td>
+      <td class="num">${r.boss || 0}</td>
+      <td class="num">${r.stationsCount} ฐาน</td>
+      <td class="num tot">${Number(r.totalScore || 0).toLocaleString()}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="12" style="text-align:center;padding:20px;color:#5A769E">ไม่พบข้อมูลคะแนน</td></tr>`;
+}
+
+async function loadLeaderboard() {
+  $("countText").textContent = "กำลังโหลดข้อมูลจาก Google Sheets…";
+  try {
+    const r = await fetch(`${API_URL}?action=list&type=leaderboard`);
+    const d = await r.json();
+    allRows = Array.isArray(d.rows) ? d.rows : [];
+    const plants = Array.from(new Set(["ATH", "ATA", "TCB", "TCS", "TCL", ...(Array.isArray(d.plants) ? d.plants : [])]));
+    const prev = $("plantFilter").value;
+    $("plantFilter").innerHTML = `<option value="ALL">🏭 ทุกโรงงาน</option>` +
+      plants.map(p => `<option value="${esc(p)}">🏭 ${esc(p)}</option>`).join("");
+    if ([...$("plantFilter").options].some(o => o.value === prev)) $("plantFilter").value = prev;
+  } catch (e) {
+    $("countText").textContent = "โหลดข้อมูลไม่สำเร็จ กรุณาลองกดรีเฟรชอีกครั้ง";
+    return;
+  }
+  render();
+}
+
+$("plantFilter").onchange = render;
+$("sortBy").onchange = render;
+$("searchEmp").oninput = render;
+$("reloadBtn").onclick = loadLeaderboard;
+
+loadLeaderboard();
+</script>
+</body>
+</html>

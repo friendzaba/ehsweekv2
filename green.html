@@ -309,6 +309,7 @@ footer{background:var(--blue);color:#fff;text-align:center;padding:24px 5vw;font
         <div><label for="name">ชื่อ <span class="req">*</span></label><input type="text" id="name" autocomplete="nickname" placeholder="ชื่อเล่นหรือชื่อ"></div>
         <div><label for="emp">รหัสพนักงาน <span class="req">*</span></label><input type="text" id="emp" inputmode="numeric" autocomplete="off"></div>
       </div>
+      <div style="margin-top:8px"><label for="plant">โรงงาน <span class="req">*</span></label><select id="plant" style="width:100%;border:2px solid #C8EBB0;border-radius:14px;padding:11px 14px;background:#fff;font:inherit"><option value="">-- เลือกโรงงาน --</option><option value="ATH">ATH</option><option value="ATA">ATA</option><option value="TCB">TCB</option><option value="TCS">TCS</option><option value="TCL">TCL</option></select></div>
       <p class="hint">ชื่อและรหัสพนักงานจะแสดงให้ผู้อื่นเห็นเมื่อแตะไอเดียของคุณ</p>
       <div style="margin-top:14px"><button class="cta wide" id="btnPlant" type="submit">🌱 ปลูกไอเดียบนต้นไม้</button></div>
       <p class="err" id="err" role="alert"></p>
@@ -761,10 +762,11 @@ async function plantSeq({idea,slot,sc,finish}){
 
 $("#f").addEventListener("submit",async e=>{
   e.preventDefault();$("#err").textContent="";
-  const text=$("#txt").value.trim(),name=$("#name").value.trim(),emp=$("#emp").value.trim();
+  const text=$("#txt").value.trim(),name=$("#name").value.trim(),emp=$("#emp").value.trim(),plant=($("#plant")?.value||"").trim();
   if([...text].length<5)return $("#err").textContent="พิมพ์ไอเดียในกล่องก่อนนะ (อย่างน้อย 5 ตัวอักษร)";
-  if(!name||!emp)return $("#err").textContent="กรุณากรอกชื่อและรหัสพนักงาน";
-  const idea={id:"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,name:name.slice(0,30),emp:emp.slice(0,20),shape:pick.shape,color:pick.color,center:pick.shape==="flower"?pick.center:"",uid:DEV,t:Date.now(),likes:0,liked:false};
+  if(!name||!emp||!plant)return $("#err").textContent="กรุณากรอกชื่อ รหัสพนักงาน และโรงงาน";
+  try{localStorage.setItem("ehs_plant",plant)}catch{}
+  const idea={id:"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,name:name.slice(0,30),emp:emp.slice(0,20),plant:plant.slice(0,30),shape:pick.shape,color:pick.color,center:pick.shape==="flower"?pick.center:"",uid:DEV,t:Date.now(),likes:0,liked:false};
   const btn=$("#btnPlant");btn.disabled=true;btn.textContent="กำลังปลูก…";
   try{await store.submit(idea)}catch(x){$("#err").textContent="ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ";btn.disabled=false;btn.textContent="🌱 ปลูกไอเดียบนต้นไม้";return}
   const sameMe=me.emp===emp;me={name:idea.name,emp:idea.emp};ls.set("gg2_me",me);

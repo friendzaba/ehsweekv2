@@ -1,15 +1,11 @@
 /**
  * Google Apps Script สำหรับเก็บข้อมูล EHS Week 2026 ลง Google Sheets
- * รองรับทั้ง 3 กิจกรรมในไฟล์เดียว:
- * - green.html  -> แท็บ Ideas, Likes
- * - kaizen.html -> แท็บ KaizenIdeas, KaizenLikes
- * - mind.html   -> แท็บ SafetyMind
+ * รองรับครบทุกกิจกรรม + โรงงาน (plant) + Lucky Draw + Leaderboard
  *
  * วิธีอัปเดตเมื่อแก้โค้ดนี้:
  * 1. นำโค้ดนี้ไปวางทับใน Code.gs แล้วกด Save
  * 2. กด การทำให้ใช้งานได้ (Deploy) -> จัดการการทำให้ใช้งานได้ (Manage deployments)
  * 3. กดไอคอนรูปดินสอ (แก้ไข) -> ช่องเวอร์ชันเลือก "เวอร์ชันใหม่" (New version) -> กด "ทำให้ใช้งานได้" (Deploy)
- * (ใช้ URL /exec เดิมได้เลย ไม่ต้องเปลี่ยนในไฟล์ HTML)
  */
 
 function getOrCreateSheet_(name, headers) {
@@ -21,6 +17,27 @@ function getOrCreateSheet_(name, headers) {
     sheet.setFrozenRows(1);
   }
   return sheet;
+}
+
+function ensureCol_(sheet, colName) {
+  const lastCol = Math.max(1, sheet.getLastColumn());
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || "").trim());
+  let idx = headers.indexOf(colName);
+  if (idx === -1) {
+    idx = headers.length;
+    sheet.getRange(1, idx + 1).setValue(colName);
+  }
+  return idx;
+}
+
+function appendExtra_(sheet, baseRow, extras) {
+  const row = baseRow.slice();
+  Object.keys(extras).forEach(k => {
+    const idx = ensureCol_(sheet, k);
+    while (row.length <= idx) row.push("");
+    row[idx] = extras[k];
+  });
+  sheet.appendRow(row);
 }
 
 function jsonOut_(obj) {
@@ -57,6 +74,133 @@ function buildLikeMap_(likesSheet) {
   return likeMap;
 }
 
+function headerIndex_(rows, colName, fallback) {
+  if (!rows || !rows.length) return fallback;
+  const idx = rows[0].map(h => String(h || "").trim()).indexOf(colName);
+  return idx >= 0 ? idx : fallback;
+}
+
+function collectData_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const people = {};
+  const plantSet = new Set();
+
+  function ensurePerson(empId) {
+    if (!people[empId]) {
+      people[empId] = {
+        empId: empId,
+        plant: "",
+        plants: new Set(),
+        stations: new Set(),
+        commitment: 0,
+        quiz: 0,
+        walk: 0,
+        kaizen: 0,
+        green: 0,
+        mind: 0,
+        boss: 0
+      };
+    }
+    return people[empId];
+  }
+
+  function addPlant(p, pl) {
+    const s = String(pl || "").trim();
+    if (!s || s === "-") return;
+    p.plants.add(s);
+    if (!p.plant) p.plant = s;
+    plantSet.add(s);
+  }
+
+  const sources = [
+    { sheet: "SafetyCommitment", empCol: 2, plantName: "plant", label: "ฐาน 1 Commitment", scoreField: "commitment" },
+    { sheet: "SafetyQuiz", empCol: 1, plantName: "plant", label: "ฐาน 2 Quiz", scoreCol: 2, scoreField: "quiz" },
+    { sheet: "SafetyWalk", empCol: 1, plantName: "plant", label: "ฐาน 3 Walk", scoreCol: 2, scoreField: "walk" },
+    { sheet: "KaizenIdeas", empCol: 3, plantName: "plant", plantFallback: 4, label: "ฐาน 4 Kaizen" },
+    { sheet: "KaizenLikes", empCol: 1, label: "ฐาน 4 Kaizen" },
+    { sheet: "Ideas", empCol: 3, plantName: "plant", label: "ฐาน 5 Go Green" },
+    { sheet: "Likes", empCol: 1, label: "ฐาน 5 Go Green" },
+    { sheet: "SafetyMind", empCol: 1, plantName: "plant", label: "ฐาน 6 Mind" },
+    { sheet: "BossRecords", empCol: 1, plantName: "department", plantFallback: 3, label: "Beat The Boss", scoreCol: 4, scoreField: "boss" }
+  ];
+
+  // นับคะแนนฐาน 4 (ส่งผลงาน 100 + โบนัสโหวตละ 10), ฐาน 5 (ส่งผลงาน 100 + โบนัสถูกใจละ 10), ฐาน 6 (เล่นครบ 100)
+  const kzSh = ss.getSheetByName("KaizenIdeas");
+  const kzLikeSh = ss.getSheetByName("KaizenLikes");
+  const kzLikes = kzLikeSh ? buildLikeMap_(kzLikeSh) : {};
+  const kzOwner = {};
+  if (kzSh) {
+    const rows = kzSh.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      const id = String(rows[i][0] || "").trim();
+      const empId = String(rows[i][3] || "").trim();
+      if (!empId || empId === "-") continue;
+      const p = ensurePerson(empId);
+      if (p.kaizen < 100) p.kaizen = 100;
+      if (id) kzOwner[id] = empId;
+    }
+    Object.keys(kzLikes).forEach(id => {
+      const owner = kzOwner[id];
+      if (owner && people[owner]) people[owner].kaizen += kzLikes[id].size * 10;
+    });
+  }
+
+  const ggSh = ss.getSheetByName("Ideas");
+  const ggLikeSh = ss.getSheetByName("Likes");
+  const ggLikes = ggLikeSh ? buildLikeMap_(ggLikeSh) : {};
+  const ggOwner = {};
+  if (ggSh) {
+    const rows = ggSh.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      const id = String(rows[i][0] || "").trim();
+      const empId = String(rows[i][3] || "").trim();
+      if (!empId || empId === "-") continue;
+      const p = ensurePerson(empId);
+      if (p.green < 100) p.green = 100;
+      if (id) ggOwner[id] = empId;
+    }
+    Object.keys(ggLikes).forEach(id => {
+      const owner = ggOwner[id];
+      if (owner && people[owner]) people[owner].green += ggLikes[id].size * 10;
+    });
+  }
+
+  const mindSh = ss.getSheetByName("SafetyMind");
+  if (mindSh) {
+    const rows = mindSh.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      const empId = String(rows[i][1] || "").trim();
+      if (!empId || empId === "-") continue;
+      ensurePerson(empId).mind = 100;
+    }
+  }
+
+  sources.forEach(src => {
+    const sh = ss.getSheetByName(src.sheet);
+    if (!sh) return;
+    const rows = sh.getDataRange().getValues();
+    if (rows.length < 2) return;
+    const plIdx = src.plantName ? headerIndex_(rows, src.plantName, src.plantFallback ?? -1) : -1;
+    const scIdx = src.scoreField === "commitment" ? headerIndex_(rows, "score", -1) : (src.scoreCol ?? -1);
+
+    for (let i = 1; i < rows.length; i++) {
+      const empId = String(rows[i][src.empCol] || "").trim();
+      if (!empId || empId === "-" || empId === "ผู้ท้าชิง") continue;
+      const p = ensurePerson(empId);
+      p.stations.add(src.label);
+      if (plIdx >= 0) addPlant(p, rows[i][plIdx]);
+      if (src.scoreField) {
+        let val = 0;
+        if (scIdx >= 0) val = Number(rows[i][scIdx]) || 0;
+        else if (src.scoreField === "commitment") val = (Number(rows[i][4]) || 0) * 10;
+        if (val > p[src.scoreField]) p[src.scoreField] = val;
+      }
+    }
+  });
+
+  return { people: people, plants: Array.from(plantSet).sort() };
+}
+
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || "list";
   const type = (e && e.parameter && e.parameter.type) || "green";
@@ -66,16 +210,62 @@ function doGet(e) {
     return jsonOut_({ ok: true });
   }
 
+  // Lucky Draw: ดึงเฉพาะรหัสพนักงานจากทุกฐาน + โรงงาน
+  if (type === "participants") {
+    const data = collectData_();
+    const participants = Object.keys(data.people).sort().map(id => {
+      const p = data.people[id];
+      return {
+        empId: id,
+        plant: p.plant,
+        plants: Array.from(p.plants),
+        stations: Array.from(p.stations)
+      };
+    });
+    return jsonOut_({ participants: participants, plants: data.plants, total: participants.length });
+  }
+
+  // Overall Leaderboard: รวมคะแนนสูงสุดทุกฐาน + ฟิลเตอร์โรงงาน
+  if (type === "leaderboard") {
+    const data = collectData_();
+    const rows = Object.values(data.people).map(p => {
+      const totalScore = p.commitment + p.quiz + p.walk + p.kaizen + p.green + p.mind + p.boss;
+      return {
+        empId: p.empId,
+        plant: p.plant || "-",
+        plants: Array.from(p.plants),
+        commitment: p.commitment,
+        quiz: p.quiz,
+        walk: p.walk,
+        kaizen: p.kaizen,
+        green: p.green,
+        mind: p.mind,
+        boss: p.boss,
+        totalScore: totalScore,
+        stationsCount: p.stations.size,
+        stations: Array.from(p.stations)
+      };
+    }).sort((a, b) => b.totalScore - a.totalScore || b.stationsCount - a.stationsCount);
+    return jsonOut_({ rows: rows, plants: data.plants });
+  }
+
   // Safety Quiz: โหลดตารางคะแนนสูงสุดของแต่ละคน
   if (type === "quiz") {
-    const sheet = getOrCreateSheet_("SafetyQuiz", ["time", "name", "score", "ok", "ms", "createdAt"]);
+    const sheet = getOrCreateSheet_("SafetyQuiz", ["time", "name", "score", "ok", "ms", "createdAt", "plant"]);
     const rows = sheet.getDataRange().getValues();
+    const plIdx = headerIndex_(rows, "plant", -1);
     const best = {};
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i];
       const nm = String(r[1] || "").trim();
       if (!nm) continue;
-      const item = { name: nm, score: Number(r[2]) || 0, ok: Number(r[3]) || 0, ms: Number(r[4]) || 0 };
+      const item = {
+        name: nm,
+        plant: plIdx >= 0 ? String(r[plIdx] || "") : "",
+        score: Number(r[2]) || 0,
+        ok: Number(r[3]) || 0,
+        ms: Number(r[4]) || 0
+      };
       const prev = best[nm];
       if (!prev || item.score > prev.score || (item.score === prev.score && item.ms < prev.ms)) {
         best[nm] = item;
@@ -133,12 +323,13 @@ function doGet(e) {
 
   // Safety Go Green: โหลดรายการจาก Ideas / Likes
   const ideasSheet = getOrCreateSheet_("Ideas", [
-    "id", "text", "name", "emp", "shape", "color", "center", "uid", "t", "createdAt"
+    "id", "text", "name", "emp", "shape", "color", "center", "uid", "t", "createdAt", "plant"
   ]);
   const likesSheet = getOrCreateSheet_("Likes", ["id", "emp", "createdAt"]);
   const likeMap = buildLikeMap_(likesSheet);
 
   const ideaRows = ideasSheet.getDataRange().getValues();
+  const plIdx = headerIndex_(ideaRows, "plant", -1);
   const ideas = [];
   for (let i = 1; i < ideaRows.length; i++) {
     const r = ideaRows[i];
@@ -150,6 +341,7 @@ function doGet(e) {
       text: String(r[1] || ""),
       name: String(r[2] || ""),
       emp: String(r[3] || ""),
+      plant: plIdx >= 0 ? String(r[plIdx] || "") : "",
       shape: String(r[4] || "leaf"),
       color: String(r[5] || "#4FAE2A"),
       center: String(r[6] || ""),
@@ -232,9 +424,9 @@ function doPost(e) {
     if (data.action === "submit" && data.idea) {
       const i = data.idea;
       const sheet = getOrCreateSheet_("Ideas", [
-        "id", "text", "name", "emp", "shape", "color", "center", "uid", "t", "createdAt"
+        "id", "text", "name", "emp", "shape", "color", "center", "uid", "t", "createdAt", "plant"
       ]);
-      sheet.appendRow([
+      appendExtra_(sheet, [
         String(i.id || ""),
         String(i.text || ""),
         String(i.name || ""),
@@ -245,7 +437,7 @@ function doPost(e) {
         String(i.uid || ""),
         Number(i.t) || Date.now(),
         new Date()
-      ]);
+      ], { plant: String(i.plant || "") });
       return jsonOut_({ ok: true });
     }
 
@@ -279,22 +471,22 @@ function doPost(e) {
     // 5.5) Safety Quiz: บันทึกคะแนนฐานที่ 2
     if (data.action === "submit" && data.type === "quiz" && data.record) {
       const r = data.record;
-      const sheet = getOrCreateSheet_("SafetyQuiz", ["time", "name", "score", "ok", "ms", "createdAt"]);
-      sheet.appendRow([
+      const sheet = getOrCreateSheet_("SafetyQuiz", ["time", "name", "score", "ok", "ms", "createdAt", "plant"]);
+      appendExtra_(sheet, [
         formatThaiTime_(r.at),
         String(r.name || ""),
         Number(r.score) || 0,
         Number(r.ok) || 0,
         Number(r.ms) || 0,
         new Date()
-      ]);
+      ], { plant: String(r.plant || "") });
       return jsonOut_({ ok: true });
     }
 
     // 5.6) Safety Walk: บันทึกคะแนนฐานที่ 3
     if (data.action === "submit" && data.type === "walk") {
-      const sheet = getOrCreateSheet_("SafetyWalk", ["time", "emp", "score", "found", "maxCombo", "wrongs", "createdAt"]);
-      sheet.appendRow([
+      const sheet = getOrCreateSheet_("SafetyWalk", ["time", "emp", "score", "found", "maxCombo", "wrongs", "createdAt", "plant"]);
+      appendExtra_(sheet, [
         formatThaiTime_(new Date().toISOString()),
         String(data.emp || ""),
         Number(data.score) || 0,
@@ -302,16 +494,16 @@ function doPost(e) {
         Number(data.maxCombo) || 0,
         Number(data.wrongs) || 0,
         new Date()
-      ]);
+      ], { plant: String(data.plant || "") });
       return jsonOut_({ ok: true });
     }
 
     // 6) Safety Commitment: บันทึกคะแนน / คำมั่นสัญญาฐานที่ 1
     if (data.action === "commitment") {
       const sheet = getOrCreateSheet_("SafetyCommitment", [
-        "time", "station", "emp", "name", "clips", "passed", "text", "picks", "createdAt"
+        "time", "station", "emp", "name", "clips", "passed", "text", "picks", "createdAt", "plant", "score"
       ]);
-      sheet.appendRow([
+      appendExtra_(sheet, [
         formatThaiTime_(data.t),
         Number(data.station) || 1,
         String(data.emp || ""),
@@ -321,15 +513,18 @@ function doPost(e) {
         String(data.text || ""),
         JSON.stringify(data.picks || []),
         new Date()
-      ]);
+      ], {
+        plant: String(data.plant || ""),
+        score: Number(data.score) || 0
+      });
       return jsonOut_({ ok: true });
     }
 
     if (data.action === "score") {
       const sheet = getOrCreateSheet_("SafetyCommitment", [
-        "time", "station", "emp", "name", "score", "total", "passed", "clips", "createdAt"
+        "time", "station", "emp", "name", "score", "total", "passed", "clips", "createdAt", "plant"
       ]);
-      sheet.appendRow([
+      appendExtra_(sheet, [
         formatThaiTime_(data.t),
         Number(data.station) || 1,
         String(data.emp || ""),
@@ -339,22 +534,22 @@ function doPost(e) {
         !!data.passed,
         Number(data.clips) || 0,
         new Date()
-      ]);
+      ], { plant: String(data.plant || "") });
       return jsonOut_({ ok: true });
     }
 
     // 7) Safety Mind: ส่งความรู้สึกและคำขอบคุณ
     if (data.mood !== undefined) {
       const sheet = getOrCreateSheet_("SafetyMind", [
-        "time", "employeeId", "mood", "thanksMessage", "createdAt"
+        "time", "employeeId", "mood", "thanksMessage", "createdAt", "plant"
       ]);
-      sheet.appendRow([
+      appendExtra_(sheet, [
         formatThaiTime_(data.time),
         String(data.employeeId || ""),
         Number(data.mood) || 0,
         String(data.thanksMessage || ""),
         new Date()
-      ]);
+      ], { plant: String(data.plant || "") });
       return jsonOut_({ ok: true });
     }
 

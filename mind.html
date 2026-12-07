@@ -176,8 +176,9 @@ footer{position:relative;z-index:1;background:var(--blue);color:#fff;text-align:
     <p class="tag">💜 Every Feeling Matters</p>
     <p class="sub">เพราะสุขภาพใจที่ดี คือส่วนหนึ่งของความปลอดภัยในการทำงาน</p>
     <div class="orb big" aria-hidden="true"><span class="bear">🐻</span><i class="hat">⛑️</i><u class="bdg">💜</u></div>
-    <div style="margin-top:14px">
+    <div style="margin-top:14px;display:grid;gap:8px">
       <input type="text" id="emp" inputmode="numeric" autocomplete="off" placeholder="👤 รหัสพนักงาน" aria-label="รหัสพนักงาน (จำเป็น)">
+      <select id="plant" aria-label="โรงงาน (จำเป็น)" style="width:100%;border:3px solid #DCC8FA;border-radius:18px;padding:13px 18px;background:#fff;font-size:1.15rem;text-align:center;text-align-last:center;font-weight:600"><option value="">🏭 เลือกโรงงาน (จำเป็น)</option><option value="ATH">ATH</option><option value="ATA">ATA</option><option value="TCB">TCB</option><option value="TCS">TCS</option><option value="TCL">TCL</option></select>
       <p class="hint">ใช้ยืนยันการเข้าร่วมเท่านั้น</p>
       <p id="err0" class="err" role="alert"></p>
     </div>
@@ -339,10 +340,14 @@ function shake(id,msg,errId){
   const s=$(id);s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");
 }
 $("#emp").value=ls.get("mind_emp","");
+$("#plant").value=localStorage.getItem("ehs_plant")||"";
 $("#emp").addEventListener("input",()=>$("#err0").textContent="");
+$("#plant").addEventListener("input",()=>$("#err0").textContent="");
 $("#emp").addEventListener("keydown",e=>{if(e.key==="Enter")$("#start").click()});
 $("#start").onclick=()=>{
   if(!$("#emp").value.trim())return shake("#s0","ใส่รหัสพนักงานก่อนนะ 👤","#err0");
+  if(!$("#plant").value.trim())return shake("#s0","ใส่โรงงานก่อนนะ 🏭","#err0");
+  try{localStorage.setItem("ehs_plant",$("#plant").value.trim())}catch{}
   go(1);
 };
 $("#back").onclick=()=>go(0);
@@ -417,7 +422,7 @@ function confetti(){
 $("#send").onclick=async()=>{
   if(!mood)return go(1);
   const btn=$("#send");btn.disabled=true;btn.textContent="กำลังส่ง…";$("#err2").textContent="";
-  const p={time:new Date().toISOString(),employeeId:$("#emp").value.trim(),mood,thanksMessage:$("#thx").value.trim()};
+  const p={time:new Date().toISOString(),employeeId:$("#emp").value.trim(),plant:$("#plant").value.trim(),mood,thanksMessage:$("#thx").value.trim()};
   try{
     if(SUBMIT_URL){
       await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)});

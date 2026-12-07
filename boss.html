@@ -130,26 +130,36 @@ const MAX_HP = 3e3;
 const MIN_TAP_INTERVAL_MS = 35;
 const STORAGE_RECORDS_KEY = "safetyday_boss_records";
 const WEAPONS = [
-  { id: "hammer", name: "\u0E04\u0E49\u0E2D\u0E19\u0E42\u0E1F\u0E21", emoji: "\u{1F528}", damage: 25, critChance: 0.18 },
-  { id: "glove", name: "\u0E19\u0E27\u0E21\u0E22\u0E31\u0E01\u0E29\u0E4C", emoji: "\u{1F94A}", damage: 30, critChance: 0.15 },
-  { id: "slipper", name: "\u0E23\u0E2D\u0E07\u0E40\u0E17\u0E49\u0E32\u0E41\u0E15\u0E30", emoji: "\u{1FA74}", damage: 22, critChance: 0.32 },
-  { id: "bolt", name: "\u0E2B\u0E21\u0E31\u0E14\u0E2A\u0E32\u0E22\u0E1F\u0E49\u0E32", emoji: "\u26A1", damage: 34, critChance: 0.12 }
+  { id: "hammer", name: "ค้อนโฟม", emoji: "🔨", damage: 25, critChance: 0.18 },
+  { id: "glove", name: "นวมยักษ์", emoji: "🥊", damage: 30, critChance: 0.15 },
+  { id: "slipper", name: "รองเท้าแตะ", emoji: "🩴", damage: 22, critChance: 0.32 },
+  { id: "bolt", name: "หมัดสายฟ้า", emoji: "⚡", damage: 34, critChance: 0.12 },
+  { id: "leave", name: "ใบลาพักร้อน", emoji: "📄", damage: 28, critChance: 0.25 },
+  { id: "coffee", name: "กาแฟเย็น", emoji: "☕", damage: 26, critChance: 0.22 },
+  { id: "mega", name: "โทรโข่ง", emoji: "📢", damage: 31, critChance: 0.16 },
+  { id: "ext", name: "ถังดับเพลิง", emoji: "🧯", damage: 36, critChance: 0.10 }
+];
+const BOSS_TYPES = [
+  { id: "rush", label: "สายเร่งงาน", emoji: "⏰", taunts: ["พรุ่งนี้เช้าเอาเลยนะ!", "ขอวันนี้ได้มั้ย รีบมาก!!", "โอ๊ยย เลื่อนเดดไลน์ให้แล้วจ้า!!", "ยอมแล้ว ไปพักผ่อนเถอะ 😵"] },
+  { id: "meeting", label: "ประชุมไม่เลิก", emoji: "🗣️", taunts: ["ขออีก 5 นาทีนะทุกคน...", "สไลด์นี้ยังไม่จบเลย!", "โอ๊ยย ปิดประชุมแล้วจ้าา!!", "เลิกประชุมถาวรเลยวันนี้ 😵"] },
+  { id: "kpi", label: "ทวงรายงาน", emoji: "📊", taunts: ["กราฟยังไม่ได้อัปเดตเลยนะ!", "ขอตัวเลขเพิ่มอีก 3 ช่อง!", "โอ๊ยย ไม่ทวงแล้วจ้าา!!", "อนุมัติเต็ม 100 จบแยก! 😵"] }
 ];
 const BOSS_PROPS = [
-  { id: "helmet", label: "\u0E2B\u0E21\u0E27\u0E01\u0E40\u0E0B\u0E1F\u0E15\u0E35\u0E49", emoji: "\u26D1\uFE0F" },
-  { id: "glasses", label: "\u0E41\u0E27\u0E48\u0E19\u0E14\u0E33", emoji: "\u{1F576}\uFE0F" },
-  { id: "crown", label: "\u0E21\u0E07\u0E01\u0E38\u0E0E\u0E1A\u0E2D\u0E2A", emoji: "\u{1F451}" },
-  { id: "none", label: "\u0E44\u0E21\u0E48\u0E43\u0E2A\u0E48", emoji: "\u{1F6AB}" }
+  { id: "helmet", label: "หมวกเซฟตี้", emoji: "⛑️" },
+  { id: "glasses", label: "แว่นดำ", emoji: "🕶️" },
+  { id: "crown", label: "มงกุฎบอส", emoji: "👑" },
+  { id: "none", label: "ไม่ใส่", emoji: "🚫" }
 ];
-function getBossTaunt(hpPercent) {
-  if (hpPercent <= 0) return "\u0E2A\u0E25\u0E1A\u0E41\u0E1B\u0E4A\u0E1A... \u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E01\u0E25\u0E31\u0E1A\u0E1A\u0E49\u0E32\u0E19\u0E01\u0E48\u0E2D\u0E19\u0E40\u0E25\u0E22 \u{1F635}";
-  if (hpPercent <= 25) return "\u0E22\u0E2D\u0E21\u0E41\u0E25\u0E49\u0E27\u0E08\u0E49\u0E32\u0E32 \u0E44\u0E21\u0E48\u0E44\u0E25\u0E48\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E17\u0E33\u0E07\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27!!";
-  if (hpPercent <= 55) return "\u0E42\u0E2D\u0E4A\u0E22\u0E22! \u0E40\u0E14\u0E35\u0E4B\u0E22\u0E27\u0E2B\u0E31\u0E01\u0E42\u0E1A\u0E19\u0E31\u0E2A\u0E19\u0E30\u0E40\u0E27\u0E49\u0E22!!";
-  if (hpPercent <= 80) return "\u0E40\u0E2D\u0E4A\u0E30! \u0E19\u0E35\u0E48\u0E01\u0E25\u0E49\u0E32\u0E15\u0E35\u0E2B\u0E31\u0E27\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E2B\u0E23\u0E2D?!";
-  return "\u0E27\u0E48\u0E32\u0E07\u0E21\u0E32\u0E01\u0E40\u0E2B\u0E23\u0E2D? \u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E17\u0E33\u0E07\u0E32\u0E19\u0E44\u0E14\u0E49\u0E41\u0E25\u0E49\u0E27!";
+function getBossTaunt(hpPercent, bossType) {
+  const t = bossType?.taunts || BOSS_TYPES[0].taunts;
+  if (hpPercent <= 0) return t[3];
+  if (hpPercent <= 25) return t[2];
+  if (hpPercent <= 60) return t[1];
+  return t[0];
 }
 function BeatTheBossContent() {
   const [playerName, setPlayerName] = useState("");
+  const [plantName, setPlantName] = useState(() => { try { return localStorage.getItem("ehs_plant") || ""; } catch { return ""; } });
   const [step, setStep] = useState("SETUP");
   const [countdownNum, setCountdownNum] = useState(3);
   const [muted, setMuted] = useState(false);
@@ -159,7 +169,9 @@ function BeatTheBossContent() {
   const [faceY, setFaceY] = useState(0);
   const [showAdjust, setShowAdjust] = useState(false);
   const [weapon, setWeapon] = useState(WEAPONS[0]);
+  const [bossType, setBossType] = useState(BOSS_TYPES[0]);
   const [bossProp, setBossProp] = useState("helmet");
+  const [ultCharge, setUltCharge] = useState(0);
   const [hp, setHp] = useState(MAX_HP);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [taps, setTaps] = useState(0);
@@ -244,10 +256,20 @@ function BeatTheBossContent() {
     e.target.value = "";
   };
   const startGame = () => {
+    if (!playerName.trim()) {
+      alert("กรุณากรอกรหัสพนักงานก่อนเริ่มเกม");
+      return;
+    }
+    if (!plantName.trim()) {
+      alert("กรุณากรอกโรงงานก่อนเริ่มเกม");
+      return;
+    }
+    try { localStorage.setItem("ehs_plant", plantName.trim()); } catch {}
     setHp(MAX_HP);
     setElapsedMs(0);
     setTaps(0);
     setCombo(0);
+    setUltCharge(0);
     setFeverUntil(0);
     setIsFever(false);
     setHits([]);
@@ -261,6 +283,7 @@ function BeatTheBossContent() {
     setElapsedMs(0);
     setTaps(0);
     setCombo(0);
+    setUltCharge(0);
     setFeverUntil(0);
     setIsFever(false);
     setHits([]);
@@ -284,7 +307,7 @@ function BeatTheBossContent() {
     const newRecord = {
       empId: localStorage.getItem("safetyday_emp_id") || displayName,
       name: displayName,
-      dept: localStorage.getItem("safetyday_emp_dept") || "-",
+      dept: plantName.trim() || localStorage.getItem("ehs_plant") || "-",
       timeMs: Math.round(finalMs),
       taps: finalTaps,
       tps,
@@ -348,6 +371,7 @@ function BeatTheBossContent() {
     setHp(nextHp);
     setTaps(nextTaps);
     setCombo(nextCombo);
+    setUltCharge((u) => Math.min(20, u + 1));
     setShakeKey((prev) => prev + 1);
     if (isCrit) {
       setCritFlashKey((prev) => prev + 1);
@@ -370,9 +394,32 @@ function BeatTheBossContent() {
       finishGame(finalMs, nextTaps);
     }
   };
+  const handleUltimate = () => {
+    if (step !== "PLAYING" || hp <= 0 || ultCharge < 20) return;
+    const now = performance.now();
+    if (startTimeRef.current === null) startTimeRef.current = now;
+    const dmg = 350;
+    const nextHp = Math.max(0, hp - dmg);
+    const nextTaps = taps + 1;
+    setHp(nextHp);
+    setTaps(nextTaps);
+    setUltCharge(0);
+    setShakeKey((p) => p + 1);
+    setCritFlashKey((p) => p + 1);
+    triggerHaptic(80);
+    playWeaponHitSound("ult", true);
+    const id = ++hitIdRef.current;
+    setHits((prev) => [...prev.slice(-8), { id, x: 140, y: 120, damage: dmg, isCrit: true, sticker: "📄💥" }]);
+    setTimeout(() => setHits((prev) => prev.filter((item) => item.id !== id)), 750);
+    if (nextHp <= 0) {
+      const finalMs = performance.now() - (startTimeRef.current ?? now);
+      setElapsedMs(finalMs);
+      finishGame(finalMs, nextTaps);
+    }
+  };
   const hpPercent = hp / MAX_HP * 100;
   const isPropKnockedOff = hpPercent <= 50;
-  const tauntText = getBossTaunt(hpPercent);
+  const tauntText = getBossTaunt(hpPercent, bossType);
   const faceRednessOpacity = hp > 0 ? Math.max(0, (1 - hpPercent / 100) * 0.38) : 0;
   const renderBossAvatar = (sizeClass = "w-40 h-40", showSpeech = false) => /* @__PURE__ */ React.createElement(
     "div",
@@ -431,19 +478,7 @@ function BeatTheBossContent() {
             d: "M44 116 Q80 96 116 116 Q102 124 80 118 Q58 124 44 116 Z",
             fill: "#4a3121"
           }
-        ), /* @__PURE__ */ React.createElement(
-          "rect",
-          {
-            x: "62",
-            y: "119",
-            width: "36",
-            height: hpPercent <= 35 ? "14" : "10",
-            rx: "5",
-            fill: "#ffffff",
-            stroke: "#7f1d1d",
-            strokeWidth: "2.5"
-          }
-        ))
+        ), hpPercent > 70 ? /* @__PURE__ */ React.createElement("path", { d: "M60 121 Q80 133 100 121", fill: "none", stroke: "#7f1d1d", strokeWidth: "4", strokeLinecap: "round" }) : hpPercent > 35 ? /* @__PURE__ */ React.createElement("path", { d: "M64 126 Q80 118 96 126", fill: "none", stroke: "#7f1d1d", strokeWidth: "4", strokeLinecap: "round" }) : /* @__PURE__ */ React.createElement("ellipse", { cx: "80", cy: "126", rx: "14", ry: "9", fill: "#7f1d1d" }))
       ),
       faceRednessOpacity > 0 && /* @__PURE__ */ React.createElement(
         "div",
@@ -480,7 +515,7 @@ function BeatTheBossContent() {
         fill: "#003876",
         fontFamily: "sans-serif"
       },
-      "Autoliv"
+      ""
     ), /* @__PURE__ */ React.createElement("rect", { x: "52", y: "80", width: "32", height: "24", rx: "6", fill: "#1e3a8a", stroke: "#0f172a", strokeWidth: "3" }), /* @__PURE__ */ React.createElement("rect", { x: "96", y: "80", width: "32", height: "24", rx: "6", fill: "#1e3a8a", stroke: "#0f172a", strokeWidth: "3" }), /* @__PURE__ */ React.createElement("rect", { x: "48", y: "100", width: "38", height: "12", rx: "6", fill: "#1e293b" }), /* @__PURE__ */ React.createElement("rect", { x: "94", y: "100", width: "38", height: "12", rx: "6", fill: "#1e293b" }))
   );
   return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen bg-gradient-to-b from-slate-950 via-rose-950 to-slate-950 text-white p-4 flex flex-col items-center" }, /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex items-center justify-between mb-4 pt-1" }, /* @__PURE__ */ React.createElement(
@@ -491,7 +526,7 @@ function BeatTheBossContent() {
       className: "flex items-center gap-1 text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl transition"
     },
     /* @__PURE__ */ React.createElement(ArrowLeft, { className: "w-4 h-4" }),
-    " Passport"
+    " หน้าหลัก"
   ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -502,101 +537,39 @@ function BeatTheBossContent() {
       "aria-label": muted ? "\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07" : "\u0E1B\u0E34\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07"
     },
     muted ? /* @__PURE__ */ React.createElement(VolumeX, { className: "w-4 h-4" }) : /* @__PURE__ */ React.createElement(Volume2, { className: "w-4 h-4" })
-  ), /* @__PURE__ */ React.createElement("div", { className: "text-right" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] uppercase tracking-wider text-rose-300 block" }, "Speed Challenge"), /* @__PURE__ */ React.createElement("span", { className: "font-extrabold text-sm" }, "Beat the Boss \u{1F4A5}")))), /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      ref: cameraInputRef,
-      type: "file",
-      accept: "image/*",
-      capture: "user",
-      onChange: handlePhotoChange,
-      className: "hidden"
-    }
-  ), /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      ref: galleryInputRef,
-      type: "file",
-      accept: "image/*",
-      onChange: handlePhotoChange,
-      className: "hidden"
-    }
-  ), step === "SETUP" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-bold bg-rose-500/30 text-rose-200 px-3 py-1 rounded-full" }, "\u0E43\u0E04\u0E23\u0E01\u0E14\u0E43\u0E2B\u0E49\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E2B\u0E21\u0E14\u0E44\u0E27\u0E2A\u0E38\u0E14\u0E0A\u0E19\u0E30!"), /* @__PURE__ */ React.createElement("h1", { className: "text-2xl font-black mt-2" }, "\u0E43\u0E2A\u0E48\u0E2B\u0E19\u0E49\u0E32\u0E1A\u0E2D\u0E2A\u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E23\u0E31\u0E27\u0E46!"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300 mt-1" }, "\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B\u0E2B\u0E19\u0E49\u0E32\u0E04\u0E19\u0E21\u0E32\u0E43\u0E2A\u0E48\u0E1A\u0E19\u0E15\u0E31\u0E27\u0E25\u0E30\u0E04\u0E23 \u0E2B\u0E23\u0E37\u0E2D\u0E43\u0E0A\u0E49\u0E15\u0E31\u0E27\u0E01\u0E32\u0E23\u0E4C\u0E15\u0E39\u0E19\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22")), /* @__PURE__ */ React.createElement("div", { className: "py-2 flex justify-center" }, renderBossAvatar("w-36 h-36", true)), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2.5" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: () => {
-        var _a;
-        return (_a = cameraInputRef.current) == null ? void 0 : _a.click();
-      },
-      className: "py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-xs flex items-center justify-center gap-1.5 transition"
-    },
-    /* @__PURE__ */ React.createElement(Camera, { className: "w-4 h-4" }),
-    " \u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B\u0E2B\u0E19\u0E49\u0E32"
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: () => {
-        var _a;
-        return (_a = galleryInputRef.current) == null ? void 0 : _a.click();
-      },
-      className: "py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition"
-    },
-    /* @__PURE__ */ React.createElement(ImageIcon, { className: "w-4 h-4" }),
-    " \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E2D\u0E31\u0E25\u0E1A\u0E31\u0E49\u0E21"
-  )), faceUrl && /* @__PURE__ */ React.createElement("div", { className: "bg-black/30 rounded-2xl p-3 text-left space-y-2" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: () => setShowAdjust((v) => !v),
-      className: "w-full flex items-center justify-between text-xs font-bold text-amber-300"
-    },
-    /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(SlidersHorizontal, { className: "w-3.5 h-3.5" }), " \u0E1B\u0E23\u0E31\u0E1A\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E41\u0E25\u0E30\u0E0B\u0E39\u0E21\u0E43\u0E1A\u0E2B\u0E19\u0E49\u0E32"),
-    /* @__PURE__ */ React.createElement("span", null, showAdjust ? "\u0E0B\u0E48\u0E2D\u0E19" : "\u0E1B\u0E23\u0E31\u0E1A")
-  ), showAdjust && /* @__PURE__ */ React.createElement("div", { className: "space-y-2 pt-1 text-[11px] text-slate-300" }, /* @__PURE__ */ React.createElement("label", { className: "block" }, "\u0E0B\u0E39\u0E21 (", faceZoom.toFixed(2), "x)", /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      type: "range",
-      min: "0.8",
-      max: "2.5",
-      step: "0.05",
-      value: faceZoom,
-      onChange: (e) => setFaceZoom(Number(e.target.value)),
-      className: "w-full accent-amber-400"
-    }
-  )), /* @__PURE__ */ React.createElement("label", { className: "block" }, "\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E0B\u0E49\u0E32\u0E22-\u0E02\u0E27\u0E32", /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      type: "range",
-      min: "-45",
-      max: "45",
-      step: "1",
-      value: faceX,
-      onChange: (e) => setFaceX(Number(e.target.value)),
-      className: "w-full accent-amber-400"
-    }
-  )), /* @__PURE__ */ React.createElement("label", { className: "block" }, "\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E02\u0E36\u0E49\u0E19-\u0E25\u0E07", /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      type: "range",
-      min: "-45",
-      max: "45",
-      step: "1",
-      value: faceY,
-      onChange: (e) => setFaceY(Number(e.target.value)),
-      className: "w-full accent-amber-400"
-    }
-  )))), /* @__PURE__ */ React.createElement("div", { className: "text-left" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-300 mb-1.5" }, "\u0E0A\u0E37\u0E48\u0E2D\u0E1C\u0E39\u0E49\u0E40\u0E25\u0E48\u0E19 (\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E08\u0E31\u0E14\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A\u0E2A\u0E16\u0E34\u0E15\u0E34):"), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "text-right" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] uppercase tracking-wider text-rose-300 block" }, "Speed Challenge"), /* @__PURE__ */ React.createElement("span", { className: "font-extrabold text-sm" }, "Beat the Boss \u{1F4A5}")))), step === "SETUP" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-bold bg-rose-500/30 text-rose-200 px-3 py-1 rounded-full" }, "\u0E43\u0E04\u0E23\u0E01\u0E14\u0E43\u0E2B\u0E49\u0E40\u0E25\u0E37\u0E2D\u0E14\u0E2B\u0E21\u0E14\u0E44\u0E27\u0E2A\u0E38\u0E14\u0E0A\u0E19\u0E30!"), /* @__PURE__ */ React.createElement("h1", { className: "text-2xl font-black mt-2" }, "กดรัวๆ ให้เลือดบอสหมดไวสุด!"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300 mt-1" }, "เลือกอาวุธคู่ใจ แล้วท้าดวลบอสให้ไวที่สุด")), /* @__PURE__ */ React.createElement("div", { className: "py-2 flex justify-center" }, renderBossAvatar("w-36 h-36", true)), /* @__PURE__ */ React.createElement("div", { className: "text-left" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-300 mb-1.5" }, "รหัสพนักงาน (จำเป็นสำหรับบันทึกสถิติ):"), /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
-      placeholder: "\u0E43\u0E2A\u0E48\u0E0A\u0E37\u0E48\u0E2D\u0E40\u0E25\u0E48\u0E19\u0E2B\u0E23\u0E37\u0E2D\u0E23\u0E2B\u0E31\u0E2A\u0E1E\u0E19\u0E31\u0E01\u0E07\u0E32\u0E19 (\u0E44\u0E21\u0E48\u0E1A\u0E31\u0E07\u0E04\u0E31\u0E1A)",
+      placeholder: "กรอกรหัสพนักงาน",
       value: playerName,
       onChange: (e) => setPlayerName(e.target.value),
       className: "w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-400"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "text-left" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-300 mb-2" }, "\u0E1E\u0E23\u0E47\u0E2D\u0E1E\u0E2B\u0E31\u0E27\u0E2B\u0E19\u0E49\u0E32 (\u0E15\u0E35\u0E08\u0E19\u0E2B\u0E25\u0E38\u0E14\u0E44\u0E14\u0E49!):"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-4 gap-2" }, BOSS_PROPS.map((p) => /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-300 mt-2.5 mb-1.5" }, "โรงงาน (จำเป็น):"), /* @__PURE__ */ React.createElement(
+    "select",
+    {
+      value: plantName,
+      onChange: (e) => setPlantName(e.target.value),
+      className: "w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400"
+    },
+    /* @__PURE__ */ React.createElement("option", { value: "" }, "-- เลือกโรงงาน --"),
+    /* @__PURE__ */ React.createElement("option", { value: "ATH" }, "ATH"),
+    /* @__PURE__ */ React.createElement("option", { value: "ATA" }, "ATA"),
+    /* @__PURE__ */ React.createElement("option", { value: "TCB" }, "TCB"),
+    /* @__PURE__ */ React.createElement("option", { value: "TCS" }, "TCS"),
+    /* @__PURE__ */ React.createElement("option", { value: "TCL" }, "TCL")
+  )), /* @__PURE__ */ React.createElement("div", { className: "text-left" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-300 mb-2" }, "เลือกสไตล์บอส:"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-2" }, BOSS_TYPES.map((bt) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: bt.id,
+      type: "button",
+      onClick: () => setBossType(bt),
+      className: `p-2 rounded-xl border text-center transition ${bossType.id === bt.id ? "bg-rose-500/30 border-rose-400 text-white" : "bg-white/5 border-white/10 text-slate-300"}`
+    },
+    /* @__PURE__ */ React.createElement("span", { className: "text-xl block" }, bt.emoji),
+    /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold block mt-0.5" }, bt.label)
+  )))), /* @__PURE__ */ React.createElement("div", { className: "text-left" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-300 mb-2" }, "\u0E1E\u0E23\u0E47\u0E2D\u0E1E\u0E2B\u0E31\u0E27\u0E2B\u0E19\u0E49\u0E32 (\u0E15\u0E35\u0E08\u0E19\u0E2B\u0E25\u0E38\u0E14\u0E44\u0E14\u0E49!):"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-4 gap-2" }, BOSS_PROPS.map((p) => /* @__PURE__ */ React.createElement(
     "button",
     {
       key: p.id,
@@ -696,7 +669,16 @@ function BeatTheBossContent() {
         h.isCrit ? `CRIT -${h.damage}!` : `-${h.damage}`
       )
     )))
-  )), /* @__PURE__ */ React.createElement("p", { className: "text-center text-xs text-rose-200 font-bold animate-pulse" }, weapon.emoji, " \u0E41\u0E15\u0E30\u0E15\u0E31\u0E27\u0E1A\u0E2D\u0E2A\u0E23\u0E31\u0E27\u0E46 \u0E43\u0E2B\u0E49 HP \u0E2B\u0E21\u0E14\u0E44\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14! (\u0E01\u0E14\u0E04\u0E23\u0E1A 25 \u0E17\u0E35\u0E15\u0E34\u0E14 FEVER \u{1F525})")), step === "RESULT" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement(ConfettiBurst, { active: true }), /* @__PURE__ */ React.createElement("div", { className: "bg-white text-slate-900 rounded-3xl p-6 shadow-2xl text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "w-16 h-16 bg-amber-100 text-amber-500 rounded-2xl flex items-center justify-center mx-auto" }, /* @__PURE__ */ React.createElement(Sparkles, { className: "w-9 h-9" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-extrabold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full" }, "\u0E19\u0E47\u0E2D\u0E01\u0E40\u0E2D\u0E32\u0E17\u0E4C\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08!"), /* @__PURE__ */ React.createElement("h2", { className: "text-4xl font-black text-slate-900 mt-2 font-mono" }, (elapsedMs / 1e3).toFixed(3), " \u0E27\u0E34"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "\u0E01\u0E14\u0E44\u0E1B\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 ", taps, " \u0E04\u0E23\u0E31\u0E49\u0E07 (\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22", " ", elapsedMs > 0 ? (taps / (elapsedMs / 1e3)).toFixed(1) : taps, " \u0E04\u0E23\u0E31\u0E49\u0E07/\u0E27\u0E34\u0E19\u0E32\u0E17\u0E35)")), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-extrabold text-slate-700 flex items-center gap-1.5 mb-2" }, /* @__PURE__ */ React.createElement(Trophy, { className: "w-4 h-4 text-amber-500" }), " \u0E15\u0E32\u0E23\u0E32\u0E07\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E40\u0E27\u0E25\u0E32 (Top 5)"), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, records.slice(0, 5).map((r, i) => /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      disabled: ultCharge < 20,
+      onClick: handleUltimate,
+      className: `w-full py-3 rounded-2xl font-black text-sm transition shadow-lg ${ultCharge >= 20 ? "bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white animate-bounce" : "bg-white/10 text-slate-300 border border-white/15"}`
+    },
+    ultCharge >= 20 ? "💥 อัลติ! ปาใบลาพักร้อน (-350 HP)" : `⚡ สะสมพลังอัลติ (${ultCharge}/20)`
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-center text-xs text-rose-200 font-bold animate-pulse" }, weapon.emoji, " \u0E41\u0E15\u0E30\u0E15\u0E31\u0E27\u0E1A\u0E2D\u0E2A\u0E23\u0E31\u0E27\u0E46 \u0E43\u0E2B\u0E49 HP \u0E2B\u0E21\u0E14\u0E44\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14! (\u0E01\u0E14\u0E04\u0E23\u0E1A 25 \u0E17\u0E35\u0E15\u0E34\u0E14 FEVER \u{1F525})"))), step === "RESULT" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement(ConfettiBurst, { active: true }), /* @__PURE__ */ React.createElement("div", { className: "bg-white text-slate-900 rounded-3xl p-6 shadow-2xl text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "w-16 h-16 bg-amber-100 text-amber-500 rounded-2xl flex items-center justify-center mx-auto" }, /* @__PURE__ */ React.createElement(Sparkles, { className: "w-9 h-9" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-extrabold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full" }, "\u0E19\u0E47\u0E2D\u0E01\u0E40\u0E2D\u0E32\u0E17\u0E4C\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08!"), /* @__PURE__ */ React.createElement("h2", { className: "text-4xl font-black text-slate-900 mt-2 font-mono" }, (elapsedMs / 1e3).toFixed(3), " \u0E27\u0E34"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "\u0E01\u0E14\u0E44\u0E1B\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 ", taps, " \u0E04\u0E23\u0E31\u0E49\u0E07 (\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22", " ", elapsedMs > 0 ? (taps / (elapsedMs / 1e3)).toFixed(1) : taps, " \u0E04\u0E23\u0E31\u0E49\u0E07/\u0E27\u0E34\u0E19\u0E32\u0E17\u0E35)")), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-extrabold text-slate-700 flex items-center gap-1.5 mb-2" }, /* @__PURE__ */ React.createElement(Trophy, { className: "w-4 h-4 text-amber-500" }), " \u0E15\u0E32\u0E23\u0E32\u0E07\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E40\u0E27\u0E25\u0E32 (Top 5)"), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, records.slice(0, 5).map((r, i) => /* @__PURE__ */ React.createElement(
     "div",
     {
       key: `${r.empId}-${i}`,
@@ -712,7 +694,7 @@ function BeatTheBossContent() {
       className: "py-3.5 rounded-xl font-bold text-sm bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center gap-1.5"
     },
     /* @__PURE__ */ React.createElement(RotateCcw, { className: "w-4 h-4" }),
-    " \u0E40\u0E25\u0E48\u0E19\u0E43\u0E2B\u0E21\u0E48 / \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E23\u0E39\u0E1B"
+    " เล่นใหม่"
   ), /* @__PURE__ */ React.createElement(
     "button",
     {

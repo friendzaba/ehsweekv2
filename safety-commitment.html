@@ -98,8 +98,8 @@ button,input{font:inherit;color:inherit}
 .opt:not(:disabled):hover{border-color:var(--o);transform:translateX(4px)}
 .opt em{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--y);color:#3A2A05;font-style:normal;font-weight:800}
 .opt.on{border-color:var(--g);background:#E4F2FF}
-.opt em{background:#fff!important;border:2px solid #BFE0FF;color:#fff!important}
-.opt.on em{background:var(--g)!important;border-color:var(--g)}
+.opt em{background:#fff!important;border:2px solid #BFE0FF;color:var(--dg)!important}
+.opt.on em{background:var(--g)!important;border-color:var(--g);color:#fff!important}
 .opt.right{border-color:#4FAE2A;background:#E4F7D6}.opt.wrong{border-color:var(--red);background:#FDE6E8;animation:shake .4s}
 .fb{margin-top:12px;border-radius:18px;padding:10px 14px;background:#FFF7D6;animation:rise .4s}
 .trophy{font-size:4rem;animation:walk 2s infinite}
@@ -175,6 +175,15 @@ footer{background:var(--dg);color:#fff;text-align:center;padding:18px 5vw;font-s
 .mr i{flex:none;width:38px;height:38px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-style:normal;font-size:1.2rem;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .mr b{display:block;color:var(--dg);line-height:1.35}.mr span{display:block;font-size:.95rem;line-height:1.5}
 .closing2{background:linear-gradient(100deg,var(--dg),var(--g));color:#fff;border-radius:20px;padding:12px 16px;margin-top:14px;box-shadow:0 5px 0 #08387A;font-weight:700;animation:rise .5s both}
+.rvo{border:3px solid #BFE0FF;background:#fff;border-radius:18px;padding:9px 12px;margin-top:10px;text-align:left}
+.rvo b{display:block;line-height:1.45}.rvo small{display:block;font-size:.92rem;font-weight:500;color:#4A6A93;margin-top:2px}
+.rvo.best{border-color:#4FAE2A;background:#E4F7D6}.rvo.mine{box-shadow:0 0 0 4px rgba(47,139,230,.35)}
+.tg{display:inline-block;border-radius:99px;padding:0 10px;font-size:.76rem;font-weight:700;margin-left:6px;vertical-align:middle;color:#fff;background:var(--g)}.tg.ok{background:#4FAE2A}
+.upg{display:block;font-size:.8rem;font-weight:500;color:#4A6A93}
+.lvl{margin:4px 0 8px}.lvl b{display:block;font-size:1.6rem;color:var(--dg);line-height:1.2}.lvl small{display:block;font-weight:500}
+.mr em.sc{float:right;font-style:normal;color:var(--o);font-weight:800}
+.tipx{margin-top:4px;background:#FFF7D6;border-radius:10px;padding:2px 8px}
+.stars b{color:#F5B800}
 </style>
 </head>
 <body>
@@ -189,9 +198,13 @@ footer{background:var(--dg);color:#fff;text-align:center;padding:18px 5vw;font-s
   <span class="leaf" aria-hidden="true">☁️</span><span class="leaf" aria-hidden="true">🛡️</span><span class="leaf" aria-hidden="true">⭐</span>
   <span class="badge">EHS WEEK 2026</span>
   <h1 class="title" id="ttl" aria-label="SAFETY COMMITMENT"><div class="t1" data-w="SAFETY"></div><div class="t2" data-w="COMMITMENT"></div></h1>
-  <p class="tag">🛡️ ภารกิจที่ 1 : My Safety Commitment</p>
-  <p class="sub">ดูคลิปความปลอดภัย 3 คลิป แล้วเลือกสิ่งที่คุณจะปฏิบัติจริง เพื่อสร้าง My Safety Commitment ของคุณ</p>
+  <p class="tag">🛡️ ภารกิจที่ 1 : Safety Decision Challenge</p>
+  <p class="sub">ดูคลิปสถานการณ์ความปลอดภัย 3 คลิป แล้วตัดสินใจเลือกสิ่งที่คุณจะทำจริงเพียง 1 ข้อ เพื่อสร้าง My Safety Commitment ของคุณ</p>
   <div class="heroBear" aria-hidden="true">🐻<i>⛑️</i></div>
+  <div style="max-width:300px;margin:0 auto 14px;display:grid;gap:8px">
+    <input type="text" id="empInput" inputmode="numeric" autocomplete="off" placeholder="👤 กรอกรหัสพนักงาน (จำเป็น)" aria-label="รหัสพนักงาน" style="text-align:center;border-radius:99px;border:3px solid #fff;box-shadow:0 4px 12px rgba(11,78,162,.15);font-weight:700">
+    <select id="plantInput" aria-label="โรงงาน" style="text-align:center;text-align-last:center;border-radius:99px;border:3px solid #fff;box-shadow:0 4px 12px rgba(11,78,162,.15);font-weight:700;padding:10px 14px;background:#fff;width:100%"><option value="">🏭 เลือกโรงงาน (จำเป็น)</option><option value="ATH">ATH</option><option value="ATA">ATA</option><option value="TCB">TCB</option><option value="TCS">TCS</option><option value="TCL">TCL</option></select>
+  </div>
   <button class="cta" id="start" type="button">🛡️ เริ่มภารกิจ</button>
 </section></div>
 
@@ -206,31 +219,28 @@ footer{background:var(--dg);color:#fff;text-align:center;padding:18px 5vw;font-s
 /* ===== ตั้งค่า ===== */
 const STATION=1;      /* ฐานที่เท่าไร */
 const API_URL="https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";     /* ใส่ลิงก์ Apps Script เพื่อส่งคะแนนเข้าชีตกลาง (เว้นว่าง = เก็บในเครื่อง) */
-const CLIPS=[ /* src: ไฟล์ .mp4 หรือลิงก์ YouTube (เว้นว่าง = คลิปตัวอย่าง) · t = ข้อความตัวเลือก · s = ข้อความสั้นที่ใช้ต่อประโยคใน Commitment */
- {t:"ความปลอดภัยในการขับ E-Cart",e:"🛺",c:"#FF8A2A",min:"2:00",src:"video/EHS Week 1.mp4",sec:8,
-  lead:"ถ้าฉันเป็นคนขับ E-Cart ฉันจะ...",
-  opts:[{t:"ขับรถตามความเร็วที่กำหนด",s:"ขับรถตามความเร็วที่กำหนด"},
-        {t:"ชะลอความเร็วและมองรอบด้านเมื่อถึงทางแยก",s:"ชะลอเมื่อถึงทางแยก"},
-        {t:"คาดเข็มขัดนิรภัยทุกครั้งก่อนออกรถ",s:"คาดเข็มขัดนิรภัยทุกครั้งก่อนออกรถ"},
-        {t:"หยุดรถทันทีเมื่อพบคนเดินตัดหน้า",s:"หยุดรถทันทีเมื่อพบคนเดินตัดหน้า"},
-        {t:"ใช้โทรศัพท์เมื่อจอดรถในจุดที่ปลอดภัยเท่านั้น",s:"ใช้โทรศัพท์เมื่อจอดรถในจุดที่ปลอดภัยเท่านั้น"}],
+const CLIPS=[ /* src: ไฟล์ .mp4 หรือลิงก์ YouTube (เว้นว่าง = คลิปตัวอย่าง) · q = คำถามของพี่หมี · opts: t = ตัวเลือก, p = คะแนน, w = เหตุผลสำหรับเฉลย, s = ข้อความสั้นที่ใช้ต่อประโยคใน Commitment */
+ {t:"ความปลอดภัยในการขับ E-Cart",n:"E-Cart Safety",e:"🛺",c:"#FF8A2A",min:"2:00",src:"video/EHS Week 1.mp4",sec:8,
+  q:"ถ้าฉันกำลังขับ E-Cart แล้วพบว่ามีคนเดินอยู่บริเวณทางแยก ฉันจะทำอย่างไร?",
+  opts:[{t:"ชะลอความเร็วและหยุดรถเพื่อให้คนเดินผ่านอย่างปลอดภัย",p:10,s:"ขับ E-Cart ด้วยความระมัดระวัง ชะลอและหยุดรถเมื่อพบคนเดินเท้า",w:"ปลอดภัยที่สุด เพราะให้ความสำคัญกับคนเดินเท้าและหยุดรถเมื่อมีความเสี่ยง"},
+        {t:"ลดความเร็วลงและบีบแตรเตือนก่อนขับผ่าน",p:7,s:"ลดความเร็วและบีบแตรเตือนเมื่อพบคนเดินเท้าที่ทางแยก",w:"ยังมีความเสี่ยง เพราะการบีบแตรไม่ได้รับประกันว่าคนเดินจะหยุด"},
+        {t:"ขับผ่านไปอย่างระมัดระวัง เพราะคิดว่าคนเดินเห็นรถแล้ว",p:3,s:"",w:"เป็นการคาดเดาพฤติกรรมของผู้อื่น"},
+        {t:"เร่งความเร็วเพื่อให้ผ่านทางแยกไปได้เร็วขึ้น",p:0,s:"",w:"เพิ่มความเสี่ยงต่อการเกิดอุบัติเหตุ"}],
   tips:["เห็นรถ E-Cart เคลื่อนที่ ให้เพิ่มความระมัดระวังและสังเกตเส้นทางของรถ","ไม่เดินตัดหน้ารถ ไม่วิ่งแซง และไม่เล่นโทรศัพท์ระหว่างเดิน"]},
- {t:"การทำงานในพื้นที่เสียงดัง",e:"🎧",c:"#F25CA8",min:"2:00",src:"video/EHS Week 2.mp4",sec:8,
-  lead:"ถ้าฉันทำงานในพื้นที่เสียงดัง ฉันจะ...",
-  opts:[{t:"สวม Earplug ก่อนเข้าพื้นที่เสียงดัง",s:"สวม Earplug ก่อนเข้าพื้นที่เสียงดัง"},
-        {t:"ใส่ Earplug ให้ถูกวิธีทุกครั้ง",s:"สวม Earplug ให้ถูกวิธีทุกครั้ง"},
-        {t:"ตรวจสอบ PPE ก่อนเริ่มงาน",s:"ตรวจสอบ PPE ก่อนเริ่มงาน"},
-        {t:"ดูแลรักษาการได้ยินของตนเองอย่างสม่ำเสมอ",s:"ดูแลรักษาการได้ยินของตนเองอย่างสม่ำเสมอ"},
-        {t:"เตือนเพื่อนร่วมงานให้สวมอุปกรณ์ป้องกันเมื่อพบความเสี่ยง",s:"เตือนเพื่อนร่วมงานให้สวมอุปกรณ์ป้องกันเมื่อพบความเสี่ยง"}],
+ {t:"การทำงานในพื้นที่เสียงดัง",n:"Hearing Protection",e:"🎧",c:"#F25CA8",min:"2:00",src:"video/EHS Week 2.mp4",sec:8,
+  q:"ถ้าฉันได้รับมอบหมายให้เข้าไปทำงานในพื้นที่ที่มีเสียงดัง ฉันจะทำอย่างไร?",
+  opts:[{t:"สวม Earplug ให้ถูกวิธีก่อนเข้าพื้นที่ และตรวจสอบความพร้อมของอุปกรณ์",p:10,s:"ตรวจสอบอุปกรณ์และสวม Earplug ให้ถูกวิธีก่อนเข้าพื้นที่เสียงดัง",w:"ป้องกันการสัมผัสเสียงดังได้อย่างเหมาะสม"},
+        {t:"สวม Earplug เมื่อเริ่มรู้สึกว่าเสียงดังเกินไป",p:5,s:"",w:"เป็นการป้องกันที่ล่าช้า ควรสวมก่อนสัมผัสเสียงดัง"},
+        {t:"ใช้มือปิดหูชั่วคราวเมื่อต้องอยู่ใกล้เครื่องจักรที่มีเสียงดัง",p:2,s:"",w:"ไม่ใช่วิธีป้องกันการได้ยินที่เหมาะสม"},
+        {t:"ไม่จำเป็นต้องสวม Earplug หากเข้าไปทำงานเพียงไม่นาน",p:0,s:"",w:"ระยะเวลาสัมผัสสั้นไม่ได้หมายความว่าจะไม่มีความเสี่ยง"}],
   tips:["สวม Earplug ทุกครั้งในพื้นที่เสียงดัง เพื่อป้องกันการสูญเสียการได้ยิน","Earplug แบบโฟม ให้บีบให้เล็กลงก่อนใส่","ใส่ให้ถูกวิธี และใช้ทั้งสองข้าง"]},
- {t:"การทำงานกับเครื่องจักร",e:"⚙️",c:"#1E8FFF",min:"2:28",src:"video/EHS Week 3.mp4",sec:150,
-  lead:"ถ้าฉันทำงานกับเครื่องจักร ฉันจะ...",
-  opts:[{t:"ปฏิบัติตามขั้นตอนการทำงานทุกขั้นตอน",s:"ปฏิบัติตามขั้นตอนการทำงานทุกขั้นตอน"},
-        {t:"ไม่ทำงานลัดขั้นตอนเพื่อความรวดเร็ว",s:"ไม่ทำงานลัดขั้นตอนเพื่อความรวดเร็ว"},
-        {t:"หยุดงานและสอบถามเมื่อไม่มั่นใจ",s:"หยุดงานและสอบถามเมื่อไม่มั่นใจ"},
-        {t:"ใช้อุปกรณ์ป้องกันตามที่กำหนด",s:"ใช้อุปกรณ์ป้องกันตามที่กำหนด"},
-        {t:"แก้ไขสภาพไม่ปลอดภัยก่อนเริ่มงาน",s:"แก้ไขสภาพไม่ปลอดภัยก่อนเริ่มงาน"}],
-  tips:["ตรวจสอบให้แน่ใจว่าปล่อยลมหมดแล้ว และยืนยันความพร้อมก่อนเริ่มขั้นตอนถัดไป","อย่าเริ่มดึง Air Bar ทั้งที่เพื่อนร่วมงานยังปฏิบัติงานไม่เสร็จ","ห้ามข้ามขั้นตอน เพราะอาจเกิดความผิดพลาดหรืออุบัติเหตุ"]}
+ {t:"การปฏิบัติตามขั้นตอนการทำงาน",n:"Work Procedure",e:"📋",c:"#1E8FFF",min:"2:28",src:"video/EHS Week 3.mp4",sec:150,
+  q:"ถ้าฉันต้องปฏิบัติงานกับเครื่องจักรที่มีขั้นตอนการทำงานกำหนดไว้อย่างชัดเจน ฉันจะทำอย่างไร?",
+  opts:[{t:"ปฏิบัติตามขั้นตอนการทำงานที่กำหนดไว้อย่างครบถ้วนทุกครั้ง แม้จะเป็นงานที่ทำเป็นประจำ",p:10,s:"ปฏิบัติตามขั้นตอนการทำงานที่กำหนดไว้อย่างครบถ้วน ไม่ข้ามขั้นตอนหรือปรับเปลี่ยนวิธีการทำงานเอง แม้ในสถานการณ์ที่มีงานเร่งด่วน",w:"ถูกต้อง เพราะการทำตามขั้นตอนช่วยควบคุมความเสี่ยงและป้องกันอุบัติเหตุ",f:"เก่งมาก! ไม่ว่างานจะยากหรือง่าย ก็ต้องทำตามขั้นตอนอย่างเคร่งครัดนะ"},
+        {t:"ปฏิบัติตามขั้นตอนหลัก แต่ปรับลดบางขั้นตอนที่คิดว่าไม่จำเป็นเพื่อให้งานเสร็จเร็วขึ้น",p:3,s:"",w:"ไม่เหมาะสม เพราะการตัดขั้นตอนที่คิดว่าไม่จำเป็นอาจทำให้เกิดอันตราย",f:"อย่าลืมนะ! ทุกขั้นตอนมีเหตุผลด้านความปลอดภัย อย่าตัดขั้นตอนเองนะ"},
+        {t:"ใช้ประสบการณ์และความคุ้นเคยในการทำงานแทนขั้นตอนที่กำหนดไว้",p:1,s:"",w:"ประสบการณ์เป็นสิ่งที่ดี แต่ไม่สามารถใช้ทดแทนขั้นตอนการทำงานที่กำหนดไว้ได้",f:"มีประสบการณ์เป็นเรื่องดี แต่ต้องไม่ลืมปฏิบัติตามขั้นตอนที่กำหนดด้วยนะ"},
+        {t:"ข้ามขั้นตอนบางอย่างเมื่อมีงานเร่งด่วน เพื่อให้งานเสร็จทันเวลา",p:0,s:"",w:"การเร่งรีบและข้ามขั้นตอนอาจนำไปสู่อุบัติเหตุร้ายแรงได้",f:"งานเร่งแค่ไหนก็ไม่ควรข้ามขั้นตอน เพราะความปลอดภัยต้องมาก่อนเสมอ!"}],
+  tips:["ทำตามขั้นตอนที่กำหนดทีละขั้น แม้จะเป็นงานที่ทำเป็นประจำ","ตรวจสอบให้แน่ใจว่าปล่อยลมหมดแล้ว และยืนยันความพร้อมก่อนเริ่มขั้นตอนถัดไป","อย่าเริ่มดึง Air Bar ทั้งที่เพื่อนร่วมงานยังปฏิบัติงานไม่เสร็จ","ห้ามข้ามขั้นตอนหรือปรับวิธีทำงานเอง แม้เป็นงานเร่งด่วน"]}
 ];
 const CLOSING="ความปลอดภัยเริ่มต้นจากการตัดสินใจของเราในทุกวัน และ Commitment ของคุณคือก้าวแรกในการสร้าง Safe & Healthy Workplace";
 const $=s=>document.querySelector(s);
@@ -262,16 +272,27 @@ const BEARSVG=`<svg class="bear" viewBox="0 0 100 140" aria-hidden="true">
 
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const qp=new URLSearchParams(location.search);
-const defS=()=>({picks:[[],[],[]],name:"",emp:"",complete:false,signed:false});
-let S=ls.get("sc4",defS());
-if(!S||!Array.isArray(S.picks)||S.picks.length!==3)S=defS();
+let S=ls.get("sc5",{picks:[-1,-1,-1],name:"",emp:"",complete:false});
+if(!S||!Array.isArray(S.picks)||S.picks.length!==3||S.picks.some(p=>typeof p!=="number"))S={picks:[-1,-1,-1],name:(S&&S.name)||"",emp:(S&&S.emp)||"",complete:false};
 if(qp.get("emp")){S.emp=qp.get("emp");S.name=qp.get("name")||S.name}
-const save=()=>ls.set("sc4",S);
-let V={p:"home",i:0},Z={sel:new Set()},timer=null;
-const done=i=>S.picks[i].length>0,all=()=>S.picks.every(p=>p.length>0),say=t=>$("#say").textContent=t;
+const save=()=>ls.set("sc5",S);
+let V={p:"home",i:0},Z={sel:-1,order:[0,1,2,3]},timer=null;
+const done=i=>S.picks[i]>=0,all=()=>S.picks.every(p=>p>=0),say=t=>$("#say").textContent=t;
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-function build(){const it=[];S.picks.forEach((p,i)=>p.forEach(k=>it.push(CLIPS[i].opts[k].s)));if(!it.length)return"";const j=it.length>1?it.slice(0,-1).join(" ")+" และ"+it[it.length-1]:it[0];return"ฉันจะ"+j+" เพื่อความปลอดภัยของตนเองและเพื่อนร่วมงาน"}
-function report(){if(!API_URL)return;fetch(API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"commitment",station:STATION,emp:S.emp,name:S.name,picks:S.picks,text:build(),clips:S.picks.filter(p=>p.length).length,passed:S.complete,t:Date.now()})}).catch(()=>{})}
+/*LOGIC*/
+/* ===== คะแนน / ระดับ / Commitment ===== */
+const bestOf=c=>c.opts.find(o=>o.p===10);
+const pts=i=>CLIPS[i].opts[S.picks[i]].p,total=()=>S.picks.reduce((a,k,i)=>a+(k>=0?pts(i):0),0);
+const LV=t=>t>=26?{n:"Safety Role Model",e:"🏆",d:"มีแนวโน้มตัดสินใจเลือกแนวทางที่ปลอดภัยได้ดีเยี่ยม"}:t>=20?{n:"Safety Mindset",e:"🛡️",d:"มีความตระหนักด้านความปลอดภัย แต่ยังมีบางสถานการณ์ที่ควรปรับปรุง"}:t>=10?{n:"Safety Learner",e:"📘",d:"ควรเรียนรู้และทบทวนวิธีปฏิบัติงานอย่างปลอดภัยเพิ่มเติม"}:{n:"Safety Starter",e:"🌱",d:"ควรทำความเข้าใจหลักการความปลอดภัยและฝึกตัดสินใจในสถานการณ์ต่าง ๆ"};
+const fb=p=>p>=10?"เยี่ยมมาก! นี่แหละคือการตัดสินใจแบบ Safety First":p>=4?"เกือบดีแล้วนะ แต่ยังมีวิธีที่ปลอดภัยกว่านี้อีก":p>=1?"ลองคิดอีกนิดนะ การตัดสินใจแบบนี้อาจมีความเสี่ยง":"ระวังนะ! การกระทำแบบนี้อาจทำให้เกิดอุบัติเหตุได้";
+const FBE=p=>p>=10?"🌟":p>=4?"👍":p>=1?"🤔":"⚠️";
+/* Commitment สร้างจากคำตอบที่เลือกจริง (คะแนน ≥ 7) ถ้าต่ำกว่านั้นใช้แนวทางที่ปลอดภัยแทน พร้อมระบุว่าปรับให้ */
+const UPG=7;
+const upgraded=i=>pts(i)<UPG;
+const cm=i=>{const c=CLIPS[i],o=c.opts[S.picks[i]];return o.p>=UPG?o.s:bestOf(c).s};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function build(){const it=[];S.picks.forEach((k,i)=>{if(k>=0)it.push(cm(i))});if(!it.length)return"";const j=it.length>1?it.slice(0,-1).join(" ")+" และ"+it[it.length-1]:it[0];return"ฉันจะ"+j+" เพื่อความปลอดภัยของตนเองและเพื่อนร่วมงาน"}
+function report(){if(!API_URL)return;const T=total();fetch(API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"commitment",station:STATION,emp:S.emp,plant:S.plant||ls.get("ehs_plant",""),name:S.name,picks:S.picks,scores:S.picks.map((k,i)=>k>=0?pts(i):null),score:T,level:LV(T).n,text:build(),clips:S.picks.filter(p=>p>=0).length,passed:S.complete,t:Date.now()})}).catch(()=>{})}
 function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
 function confetti(){for(let i=0;i<22;i++){const s=document.createElement("span");s.className="cf";s.textContent=["⭐","🎉","💙","✨","🛡️"][i%5];s.style.left=(20+Math.random()*60)+"vw";s.style.top="40vh";document.body.append(s);const a=Math.random()*6.283,r=90+Math.random()*130;s.animate([{transform:"translate(0,0) scale(.5)",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+70}px) rotate(${Math.random()*360}deg) scale(1.2)`,opacity:0}],{duration:1400,easing:"ease-out"}).onfinish=()=>s.remove()}}
 function react(ok){const b=$("#bear");b.classList.remove("cheer","oops");void b.offsetWidth;b.classList.add(ok?"cheer":"oops");setTimeout(()=>b.classList.remove("cheer","oops"),1600)}
@@ -279,26 +300,27 @@ function react(ok){const b=$("#bear");b.classList.remove("cheer","oops");void b.
 {const C=["#F5B800","#E63946","#1E63D6","#F25CA8","#5DB82E","#FF8A2A"];let j=0;
  document.querySelectorAll("[data-w]").forEach(el=>{el.innerHTML=[...el.dataset.w].map((ch,i)=>`<span style="color:${C[(j++)%6]};animation-delay:${i*.06}s">${ch}</span>`).join("")})}
 $("#bear").innerHTML=BEARSVG;
-$("#bear").onclick=()=>{say(["สู้ ๆ นะ! ความปลอดภัยเริ่มที่ตัวเรา 💪","ดูคลิปให้จบ แล้วบอกพี่หมีว่าคุณจะทำอะไร 🎯","Every Action Matters! ✨"][Math.floor(Math.random()*3)]);react(true)};
+$("#bear").onclick=()=>{say(["สู้ ๆ นะ! ความปลอดภัยเริ่มที่ตัวเรา 💪","ดูคลิปให้จบ แล้วบอกพี่หมีว่าคุณจะตัดสินใจอย่างไร 🎯","Every Decision Matters! ✨"][Math.floor(Math.random()*3)]);react(true)};
 
 /* ===== แท็บขั้นตอน ===== */
 function tabs(){
-  $("#tabs").innerHTML=`<button class="tab${V.p==="home"?" on":""}" data-go="home">📍 ภารกิจ</button>`+CLIPS.map((c,i)=>`<button class="tab${(V.p==="clip"||V.p==="ask")&&V.i===i?" on":""}${done(i)?" ok":""}" data-go="clip" data-i="${i}"${i>0&&!done(i-1)?" disabled":""}>${c.e} คลิป ${i+1}${done(i)?" ✅":""}</button>`).join("")+`<button class="tab${V.p==="sum"?" on":""}${S.complete?" ok":""}" data-go="sum"${all()?"":" disabled"}>🌟 Commitment${S.complete?" ✅":""}</button>`;
+  const cur=i=>(V.p==="clip"||V.p==="ask"||V.p==="rev")&&V.i===i;
+  $("#tabs").innerHTML=`<button class="tab${V.p==="home"?" on":""}" data-go="home">📍 ภารกิจ</button>`+CLIPS.map((c,i)=>`<button class="tab${cur(i)?" on":""}${done(i)?" ok":""}" data-go="clip" data-i="${i}"${i>0&&!done(i-1)?" disabled":""}>${c.e} คลิป ${i+1}${done(i)?" ✅":""}</button>`).join("")+`<button class="tab${V.p==="sum"?" on":""}${S.complete?" ok":""}" data-go="sum"${all()?"":" disabled"}>🌟 ผลลัพธ์${S.complete?" ✅":""}</button>`;
 }
 function draw(html){clearInterval(timer);$("#view").innerHTML=html;tabs();scrollTo({top:0,behavior:"smooth"})}
 /* ===== หน้าภารกิจ ===== */
 function home(){
-  const n=S.picks.filter(p=>p.length).length;V={p:"home",i:0};
-  say(S.complete?"ครบแล้ว! ไปดู My Safety Commitment ของคุณ 🌟":`ดูคลิปแล้วเลือก Commitment ของคุณ (${n}/3)`);
-  draw(`<section class="card"><h2><b>📍</b><span>ภารกิจที่ ${STATION} · My Safety Commitment</span></h2><p class="hint">ดูคลิป 3 คลิป หลังจบแต่ละคลิปพี่หมีจะถามว่าคุณจะทำอะไร เลือกข้อที่ตรงกับสิ่งที่จะปฏิบัติจริง</p>
+  const n=S.picks.filter(p=>p>=0).length;V={p:"home",i:0};
+  say(S.complete?"ครบแล้ว! ไปดูคะแนนและ My Safety Commitment ของคุณ 🌟":`ดูคลิปแล้วตัดสินใจกับพี่หมี (${n}/3)`);
+  draw(`<section class="card"><h2><b>📍</b><span>ภารกิจที่ ${STATION} · Safety Decision Challenge</span></h2><p class="hint">ดูคลิปสถานการณ์ 3 คลิป พี่หมีจะถามว่าถ้าเป็นคุณจะตัดสินใจอย่างไร เลือกคำตอบที่จะปฏิบัติจริงเพียง 1 ข้อ แล้วมารวมคะแนนตอนจบ</p>
   <div class="bar"><i style="width:${n/3*100}%"></i></div>
-  <div class="clips">${CLIPS.map((c,i)=>{const d=done(i),lk=i>0&&!done(i-1);return`<button class="clip${d?" ok":""}" style="--c:${c.c}" data-a="clip" data-i="${i}"${lk?" disabled":""}><span class="pin"><b>${i+1}</b></span><span class="ce">${c.e}</span><span class="ct"><b>${c.t}</b><small>${d?`เลือกแล้ว ${S.picks[i].length} ข้อ`:`⏱ ${c.min} น.`}</small></span><span class="st">${d?"✅":lk?"🔒":"▶️"}</span></button>`}).join("")}
-  <button class="clip${S.complete?" ok":""}" style="--c:#F5B800" data-a="sum"${all()?"":" disabled"}><span class="pin"><b>★</b></span><span class="ce">🌟</span><span class="ct"><b>My Safety Commitment</b><small>รวมคำมั่นสัญญาของคุณจาก 3 คลิป</small></span><span class="st">${S.complete?"✅":all()?"▶️":"🔒"}</span></button></div>
+  <div class="clips">${CLIPS.map((c,i)=>{const d=done(i),lk=i>0&&!done(i-1);return`<button class="clip${d?" ok":""}" style="--c:${c.c}" data-a="clip" data-i="${i}"${lk?" disabled":""}><span class="pin"><b>${i+1}</b></span><span class="ce">${c.e}</span><span class="ct"><b>${c.t}</b><small>${d?"ตอบแล้ว":`⏱ ${c.min} น.`}</small></span><span class="st">${d?"✅":lk?"🔒":"▶️"}</span></button>`}).join("")}
+  <button class="clip${S.complete?" ok":""}" style="--c:#F5B800" data-a="sum"${all()?"":" disabled"}><span class="pin"><b>★</b></span><span class="ce">🌟</span><span class="ct"><b>My Safety Commitment</b><small>รวมคะแนนและคำมั่นสัญญาของคุณจาก 3 คลิป</small></span><span class="st">${S.complete?"✅":all()?"▶️":"🔒"}</span></button></div>
   ${S.complete?'<button class="cta" data-a="sum">🌟 ดู My Safety Commitment</button>':""}</section>`);
 }
 /* ===== ดูคลิป ===== */
 function clipView(i){
-  if(i>0&&!done(i-1)){toast(`กรุณาดูคลิปที่ ${i} และเลือก Commitment ก่อนนะ 🔒`);return home()}
+  if(i>0&&!done(i-1)){toast(`กรุณาดูคลิปที่ ${i} และเลือกคำตอบก่อนนะ 🔒`);return home()}
   const c=CLIPS[i],yt=(c.src.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/)||[])[1];let el;V={p:"clip",i};
   if(c.src&&yt)el=`<iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="${c.t}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
   else if(c.src)el=`<video id="vd" controls controlsList="nodownload" playsinline preload="metadata" src="${c.src}"></video>`;
@@ -308,10 +330,10 @@ function clipView(i){
   <div class="tv" id="tv">
     <div class="tvh"><span aria-hidden="true">📺</span><h3>${c.t}</h3><small>⏱ ${c.min} น.</small></div>
     <div class="player" id="pl">${el}</div>
-    ${c.src&&!yt?`<div class="spd" id="spd"><span>⚡ ความเร็ว:</span><button type="button" class="on" data-r="1">1x</button><button type="button" data-r="1.5">1.5x</button><button type="button" data-r="2">2x</button></div>`:""}
+    ${c.src&&!yt?`<div class="spd" id="spd"><span>⚡ ความเร็ว:</span><button type="button" class="on" data-r="1">1x</button><button type="button" class="on2" data-r="1.5">1.5x</button><button type="button" data-r="2">2x</button></div>`.replace('class="on2"',''):""}
   </div>
   ${yt&&c.src?`<p class="yl"><a href="https://youtu.be/${yt}" target="_blank" rel="noopener">ดูคลิปไม่ได้? เปิดดูบน YouTube</a></p>`:""}
-  <div class="bar"><i id="pg"></i></div><button class="cta" id="dn" data-a="ask" data-i="${i}" hidden>ดูจบแล้ว ไปตอบพี่หมี 🐻</button>
+  <div class="bar"><i id="pg"></i></div><button class="cta" id="dn" data-a="${done(i)?"rev":"ask"}" data-i="${i}" hidden>${done(i)?"ดูเฉลยของฉัน 📖":"ดูจบแล้ว ไปตอบพี่หมี 🐻"}</button>
   <div class="tips"><b>💡 จำไว้ง่าย ๆ</b>${c.tips.map(t=>`<p>• ${t}</p>`).join("")}</div></section>`);
   const vd=$("#vd"),tv=$("#tv");
   if(vd){
@@ -351,14 +373,25 @@ function clipView(i){
   else if(c.src&&yt){setTimeout(()=>tv?.classList.add("on"),500);startTimer(c.sec)}
 }
 function startTimer(sec){const t0=Date.now();clearInterval(timer);timer=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/1000/sec),b=$("#pg");if(!b){clearInterval(timer);return}b.style.width=p*100+"%";if(p>=1){clearInterval(timer);$("#dn").hidden=false}},300)}
-/* ===== พี่หมีถาม ===== */
+/* ===== พี่หมีถาม: เลือก 1 ข้อ (สุ่มลำดับตัวเลือก) ===== */
 function ask(i,fresh){
-  const c=CLIPS[i];V={p:"ask",i};if(fresh)Z={sel:new Set(S.picks[i])};
-  say("เลือกข้อที่ตรงกับสิ่งที่คุณจะทำจริงได้เลย เลือกได้หลายข้อ 💪");
-  const html=`<section class="card" style="--c:${c.c}"><small class="mini">คลิป ${i+1}/3 · เลือก Commitment ของคุณ</small><h2><b>${c.e}</b><span>"${c.lead}"</span></h2><p class="hint">เลือกข้อที่ตรงกับสิ่งที่คุณจะปฏิบัติจริงในการทำงาน (เลือกได้หลายข้อ)</p>
-  ${c.opts.map((o,k)=>{const on=Z.sel.has(k);return`<button class="opt${on?" on":""}" data-a="tog" data-k="${k}" aria-pressed="${on}"><em>${on?"✓":""}</em>${o.t}</button>`}).join("")}
-  <button class="cta" data-a="commit"${Z.sel.size?"":" disabled"}>${i<2?"ยืนยัน แล้วไปต่อ ➜":"ยืนยัน ดู My Safety Commitment 🌟"}</button></section>`;
+  const c=CLIPS[i];V={p:"ask",i};if(fresh)Z={sel:-1,order:shuffle([0,1,2,3])};
+  say("เลือกข้อที่คุณจะทำจริง ๆ เพียง 1 ข้อ ตอบตามความจริงนะ 💪");
+  const html=`<section class="card" style="--c:${c.c}${fresh?"":";animation:none"}"><small class="mini">คลิป ${i+1}/3 · Safety Decision</small><h2><b>${c.e}</b><span>"${c.q}"</span></h2><p class="hint">เลือกคำตอบที่คุณจะปฏิบัติจริง เพียง 1 ข้อ</p>
+  ${Z.order.map((k,pos)=>{const on=Z.sel===k;return`<button class="opt${on?" on":""}" data-a="tog" data-k="${k}" aria-pressed="${on}"><em>${on?"✓":"ABCD"[pos]}</em>${c.opts[k].t}</button>`}).join("")}
+  <button class="cta" data-a="commit"${Z.sel>=0?"":" disabled"}>ยืนยันคำตอบ ✔️</button></section>`;
   if(fresh)draw(html);else{$("#view").innerHTML=html;tabs()}
+}
+/* ===== เฉลย + Feedback จากพี่หมี (ยังไม่โชว์คะแนน) ===== */
+function reveal(i){
+  const c=CLIPS[i],k=S.picks[i],p=c.opts[k].p,fm=c.opts[k].f||fb(p);V={p:"rev",i};
+  const ord=c.opts.map((o,j)=>j).sort((a,b)=>c.opts[b].p-c.opts[a].p);
+  say(fm);
+  draw(`<section class="card" style="--c:${c.c}"><small class="mini">เฉลยคลิป ${i+1}/3</small><h2><b>${c.e}</b><span>เฉลย: "${c.q}"</span></h2>
+  <div class="fb"><b>${FBE(p)} พี่หมีบอกว่า</b><br>${esc(fm)}</div>
+  <p class="hint" style="margin-top:12px">เหตุผลของแต่ละคำตอบ (คะแนนจะรวมให้ดูตอนจบ)</p>
+  ${ord.map(j=>{const o=c.opts[j],best=o.p===10,mine=j===k;return`<div class="rvo${best?" best":""}${mine?" mine":""}"><b>${best?"✅ ":""}${esc(o.t)}${mine?'<span class="tg">คำตอบของคุณ</span>':""}${best?'<span class="tg ok">ปลอดภัยที่สุด</span>':""}</b><small>${esc(o.w)}</small></div>`}).join("")}
+  <button class="cta" data-a="next" data-i="${i}">${i<2?`ไปคลิปที่ ${i+2} ➜`:"ดูผลลัพธ์ของฉัน 🌟"}</button></section>`);
 }
 /* ===== My Safety Commitment ===== */
 const CHEER=["สู้ ๆ! 💪","ทำได้แน่นอน! ✨","เก่งมาก! 🌟","เซฟตี้ต้องมาก่อน! 🛡️","ขอบคุณที่ใส่ใจนะ 💙"];
@@ -366,30 +399,32 @@ function floatTxt(e,txt){const d=document.createElement("div");d.className="fl";
 const sumGo=()=>S.signed?sent():sum();
 /* หน้า 1: กล่องข้อความคำมั่นสัญญา -> กดส่ง */
 function sum(){
-  V={p:"sum",i:0};say("ตรวจดูคำมั่นสัญญาของคุณ แล้วกดส่งได้เลย 💌");let d=0;
-  const items=[];S.picks.forEach((l,i)=>l.forEach(k=>items.push(`<button class="pi" style="animation-delay:${.2+(d++)*.12}s" data-a="item"><u>✓</u><span>${esc(CLIPS[i].opts[k].s)}</span></button>`)));
+  V={p:"sum",i:0};say("ตรวจดูคำมั่นสัญญาของคุณ แล้วกดส่งเพื่อดูคะแนนได้เลย 💌");
+  const items=CLIPS.map((c,i)=>`<button class="pi" style="animation-delay:${.2+i*.12}s" data-a="item"><u>✓</u><span>${esc(cm(i))}${upgraded(i)?'<small class="upg">💡 พี่หมีปรับให้ปลอดภัยขึ้นจากที่คุณเลือก</small>':""}</span></button>`);
   draw(`<section class="card center sumcard"><div class="ribbon">MY SAFETY COMMITMENT</div>
   <div class="msg" id="msg"><div class="msg-av">🐻<i>⛑️</i></div><div class="msg-tag">💌 คำมั่นสัญญาของฉัน</div>
    <p class="lead">ฉันจะ...</p>${items.join("")}<p class="why">เพื่อความปลอดภัยของตนเองและเพื่อนร่วมงาน 💙</p></div>
-  <button class="cta pulse" data-a="send">💌 ส่งคำมั่นสัญญา</button>
-  <p style="margin:14px 0 0"><button class="ghost" data-a="home">← แก้ไขคำตอบ</button></p></section>`);
+  <button class="cta pulse" data-a="send">💌 ส่งคำมั่นสัญญา และดูคะแนน</button>
+  <p style="margin:14px 0 0"><button class="ghost" data-a="home">← กลับหน้าภารกิจ</button></p></section>`);
   react(true);
 }
-/* หน้า 2: หลังกดส่ง -> สรุป */
+/* หน้า 2: หลังกดส่ง -> สรุปคะแนน + ระดับ + Commitment */
 function sent(){
-  V={p:"sum",i:0};say("ส่งคำมั่นสัญญาเรียบร้อย! คุณคือ Safety Hero 🦸");
-  const N=S.picks.reduce((a,l)=>a+l.length,0);
+  V={p:"sum",i:0};const T=total(),L=LV(T);say(`ส่งคำมั่นสัญญาเรียบร้อย! คุณคือ ${L.n} ${L.e}`);
   draw(`<section class="card center sumcard"><span class="sp s1">✨</span><span class="sp s2">💙</span><span class="sp s3">⭐</span><span class="sp s4">✨</span>
-  <div class="medal">🏅</div><div class="ribbon">MISSION ${STATION} COMPLETE ✓</div>
+  <div class="medal">${L.e}</div><div class="ribbon">MISSION ${STATION} COMPLETE ✓</div>
   <div class="ttl2">MY SAFETY COMMITMENT</div>${S.name?`<p style="margin:0"><b>${esc(S.name)}</b></p>`:""}
-  <div class="stars">${CLIPS.map((c,i)=>`<b style="animation-delay:${.3+i*.25}s">⭐</b>`).join("")}</div>
-  <div class="pts">🎯 Safety Points <span id="pn">0</span></div>
+  <div class="pts">🎯 YOUR SAFETY SCORE <span id="pn">0</span> / 30</div>
+  <div class="lvl"><b>${L.n}</b><small>${L.d}</small></div>
+  <div class="stars">${CLIPS.map((c,i)=>`<b style="animation-delay:${.3+i*.25}s">${pts(i)>=10?"⭐":"☆"}</b>`).join("")}</div>
+  <div class="ml">${CLIPS.map((c,i)=>`<div class="mr"><i>${c.e}</i><div><b>${c.n}<em class="sc">${pts(i)}/10</em></b><span>💙 ${esc(c.opts[S.picks[i]].t)}</span>${pts(i)<10?`<span class="tipx">💡 วิธีที่ปลอดภัยกว่า: ${esc(bestOf(c).t)}</span>`:""}</div></div>`).join("")}</div>
+  <p class="lead" style="margin-top:18px">MY COMMITMENT</p>
   <div class="cert"><span class="q1">“</span><p>${esc(build())}</p><div class="seal sm"><span><small>SAFETY</small><big>COMMITTED</big>✓</span></div></div>
-  <div class="ml">${CLIPS.map((c,i)=>`<div class="mr"><i>${c.e}</i><div><b>${c.t}</b>${S.picks[i].map(k=>`<span>💙 ${esc(c.opts[k].t)}</span>`).join("")}</div></div>`).join("")}</div>
-  <div class="closing2">${CLOSING}</div><p class="mini" style="margin:10px 0 0">Every Action Matters · Every Decision Matters · Every Life Matters</p>
+  <div class="closing2">${CLOSING}</div><p class="mini" style="margin:10px 0 0"><b>SAFETY IS EVERYONE’S RESPONSIBILITY</b><br>My Decision Today, Our Safe Tomorrow.</p>
+  <p class="mini" style="margin:6px 0 0">ชื่อระดับเป็นชื่อเชิงกิจกรรม ไม่ใช่การประเมินความสามารถในการทำงานจริง</p>
   <button class="cta" data-a="copy">📋 คัดลอกข้อความ</button>
-  <p style="margin:14px 0 0"><button class="ghost" data-a="home">← กลับหน้าภารกิจ</button> <button class="ghost" data-a="reset">เริ่มใหม่</button></p></section>`);
-  const el=$("#pn"),T=N*10,t0=Date.now();timer=setInterval(()=>{const q=Math.min(1,(Date.now()-t0)/1000);el.textContent=Math.round(T*q);if(q>=1)clearInterval(timer)},40);
+  <p style="margin:14px 0 0"><button class="ghost" data-a="home">← กลับหน้าภารกิจ</button> <button class="ghost" data-a="reset">เล่นใหม่</button></p></section>`);
+  const el=$("#pn"),t0=Date.now();timer=setInterval(()=>{const q=Math.min(1,(Date.now()-t0)/1000);el.textContent=Math.round(T*q);if(q>=1)clearInterval(timer)},40);
   react(true);setTimeout(()=>{if(V.p==="sum")confetti()},300);
 }
 document.addEventListener("click",e=>{
@@ -399,19 +434,29 @@ document.addEventListener("click",e=>{
   else if(a==="clip")clipView(i);
   else if(a==="play"){$("#pl").innerHTML='<div class="demo"><div class="big">🐻⛑️</div><p>กำลังเล่นคลิปตัวอย่าง…</p></div>';startTimer(CLIPS[V.i].sec)}
   else if(a==="ask"){react(true);ask(i,true)}
-  else if(a==="tog"){const k=+b.dataset.k;Z.sel.has(k)?Z.sel.delete(k):Z.sel.add(k);ask(V.i,false)}
-  else if(a==="commit"){S.picks[V.i]=[...Z.sel].sort((x,y)=>x-y);S.complete=all();S.signed=false;save();confetti();react(true);report();if(all())sum();else{toast("บันทึก Commitment แล้ว! ปลดล็อกคลิปถัดไป 🔓");home()}}
+  else if(a==="tog"){Z.sel=+b.dataset.k;ask(V.i,false)}
+  else if(a==="commit"){if(Z.sel<0||done(V.i))return;const ci=V.i,p=CLIPS[ci].opts[Z.sel].p;S.picks[ci]=Z.sel;S.complete=all();S.signed=false;save();report();reveal(ci);react(p>=5);if(p>=10)confetti()}
+  else if(a==="rev"){reveal(i)}
+  else if(a==="next"){if(i<2)clipView(i+1);else sumGo()}
   else if(a==="sum")sumGo();
-  else if(a==="item"){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");floatTxt(e,"+10 💙");say(CHEER[Math.floor(Math.random()*CHEER.length)]);react(true)}
+  else if(a==="item"){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");floatTxt(e,"💙");say(CHEER[Math.floor(Math.random()*CHEER.length)]);react(true)}
   else if(a==="send"){b.disabled=true;$("#msg").classList.add("fly");say("กำลังส่งคำมั่นสัญญา... 💌");try{navigator.vibrate&&navigator.vibrate(40)}catch{}setTimeout(()=>{S.signed=true;S.complete=all();save();report();sent()},800)}
-  else if(a==="copy"){try{navigator.clipboard.writeText(build()).then(()=>toast("คัดลอกแล้ว ✅"),()=>toast("คัดลอกไม่สำเร็จ"))}catch{toast("คัดลอกไม่สำเร็จ")}}
-  else if(a==="reset"){S={picks:[[],[],[]],name:S.name,emp:S.emp,complete:false,signed:false};save();home()}
+  else if(a==="copy"){const T=total();try{navigator.clipboard.writeText("My Safety Commitment ("+T+"/30 · "+LV(T).n+")\n"+build()).then(()=>toast("คัดลอกแล้ว ✅"),()=>toast("คัดลอกไม่สำเร็จ"))}catch{toast("คัดลอกไม่สำเร็จ")}}
+  else if(a==="reset"){S={picks:[-1,-1,-1],name:S.name,emp:S.emp,complete:false,signed:false};save();home()}
 });
 /* หน้าแรก -> เข้าภารกิจ */
+const empIn=$("#empInput"),plantIn=$("#plantInput");
+if(empIn&&S.emp)empIn.value=S.emp;
+if(plantIn)plantIn.value=S.plant||localStorage.getItem("ehs_plant")||"";
 function goApp(){$("#landing").hidden=true;$("#app").hidden=false;home()}
-$("#start").onclick=goApp;
+$("#start").onclick=()=>{
+  const v=(empIn?.value||"").trim(),pl=(plantIn?.value||"").trim();
+  if(!v){toast("กรุณากรอกรหัสพนักงานก่อนเริ่มภารกิจ");empIn?.focus();return}
+  if(!pl){toast("กรุณากรอกโรงงานก่อนเริ่มภารกิจ");plantIn?.focus();return}
+  S.emp=v;S.plant=pl;try{localStorage.setItem("ehs_plant",pl)}catch{}save();goApp();
+};
 $("#home").onclick=()=>{clearInterval(timer);$("#app").hidden=true;$("#landing").hidden=false;scrollTo(0,0)};
-if(qp.has("go"))goApp();
+if(qp.has("go")&&S.emp&&S.plant)goApp();
 </script>
 </body>
 </html>
