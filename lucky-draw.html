@@ -63,6 +63,7 @@ button,select{font:inherit;color:inherit}
     <div class="slot" id="slot">
       <small id="slotLabel">พร้อมสุ่มผู้โชคดี</small>
       <div class="emp" id="slotEmp">----</div>
+      <div id="slotName" style="font-size:1.15rem;font-weight:700;color:#17325C;margin-top:4px;min-height:1.5em"></div>
     </div>
     <button class="cta" id="drawBtn" disabled>🎰 สุ่มผู้โชคดี!</button>
     <div>
@@ -172,14 +173,17 @@ function render() {
   $("countText").textContent = `รหัสพนักงานทั้งหมด: ${filtered.length} คน (เหลือสิทธิ์สุ่ม ${pool.length} คน)`;
   $("drawBtn").disabled = rolling || pool.length === 0;
 
+  const nameById = new Map(allParticipants.map(p => [p.empId, p.fullName || ""]));
+
   $("list").innerHTML = filtered.length
-    ? filtered.map(p => `<span class="pill${wonSet.has(p.empId) && $("noDup").checked ? " used" : ""}">${esc(p.empId)}</span>`).join("")
+    ? filtered.map(p => `<span class="pill${wonSet.has(p.empId) && $("noDup").checked ? " used" : ""}">${esc(p.empId)}${p.fullName ? ` <small style="font-weight:500;color:#5A769E">· ${esc(p.fullName)}</small>` : ""}</span>`).join("")
     : `<span style="color:#5A769E">ยังไม่มีข้อมูลรหัสพนักงานในหมวดนี้</span>`;
 
   $("winCard").hidden = winners.length === 0;
-  $("winList").innerHTML = winners.map((w, idx) =>
-    `<div class="wrow"><b>#${winners.length - idx} &nbsp; ${esc(w.empId)}</b><span>${esc(w.time)}</span></div>`
-  ).join("");
+  $("winList").innerHTML = winners.map((w, idx) => {
+    const fn = w.fullName || nameById.get(w.empId) || "";
+    return `<div class="wrow"><b>#${winners.length - idx} &nbsp; ${esc(w.empId)}${fn ? ` <span style="font-weight:600;color:#17325C">· ${esc(fn)}</span>` : ""}</b><span>${esc(w.time)}</span></div>`;
+  }).join("");
 }
 
 async function loadParticipants() {
@@ -215,6 +219,9 @@ $("drawBtn").onclick = () => {
     step++;
     const pick = step < total ? pool[Math.floor(Math.random() * pool.length)] : winner;
     $("slotEmp").textContent = pick.empId;
+    $("slotName").textContent = pick.fullName
+      ? `${pick.fullName}${pick.plant ? " · " + pick.plant : ""}`
+      : (pick.plant ? `🏭 ${pick.plant}` : "");
     beep(320 + step * 18, 0.06, 0.08);
     if (step < total) {
       setTimeout(spin, 45 + Math.pow(step / total, 2.2) * 240);
@@ -225,7 +232,7 @@ $("drawBtn").onclick = () => {
       [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.2, 0.14), i * 90));
       boom();
       const now = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      winners.unshift({ empId: winner.empId, time: now });
+      winners.unshift({ empId: winner.empId, fullName: winner.fullName || "", plant: winner.plant || "", time: now });
       localStorage.setItem("ehs_lucky_winners", JSON.stringify(winners));
       render();
     }
@@ -243,10 +250,15 @@ $("clearWinBtn").onclick = () => {
   $("slot").classList.remove("win");
   $("slotLabel").textContent = "พร้อมสุ่มผู้โชคดี";
   $("slotEmp").textContent = "----";
+  $("slotName").textContent = "";
   render();
 };
 $("copyBtn").onclick = () => {
-  const txt = winners.map((w, i) => `${winners.length - i}. ${w.empId}`).join("\n");
+  const nameById = new Map(allParticipants.map(p => [p.empId, p.fullName || ""]));
+  const txt = winners.map((w, i) => {
+    const fn = w.fullName || nameById.get(w.empId) || "";
+    return `${winners.length - i}. ${w.empId}${fn ? " - " + fn : ""}`;
+  }).join("\n");
   navigator.clipboard?.writeText(txt).then(() => alert("คัดลอกรหัสผู้โชคดีแล้ว"));
 };
 
