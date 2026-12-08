@@ -163,6 +163,14 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
 .prog b{min-width:2.6em}
 .st{transition:translate .2s,rotate .2s}.st:hover{translate:0 -4px;rotate:-.7deg}
 .st.done::after{content:"อ่านแล้ว ✓";position:absolute;right:16px;bottom:16px;border:3px solid var(--c);border-radius:12px;padding:0 10px;font-weight:800;font-size:.85rem;color:var(--c);filter:brightness(.8);rotate:-8deg;animation:stamp .4s cubic-bezier(.3,1.6,.5,1) both}
+.st.played::after{content:"เล่นแล้ว ✅";position:absolute;right:16px;bottom:16px;border:3px solid #16A34A;background:#ECFDF5;border-radius:12px;padding:0 10px;font-weight:800;font-size:.85rem;color:#15803D;rotate:-6deg;animation:stamp .4s cubic-bezier(.3,1.6,.5,1) both}
+.st-badge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700}
+.st-badge.ok{background:#DCFCE7;color:#166534;border:1px solid #86EFAC}
+.st-badge.todo{background:#F1F5F9;color:#475569;border:1px solid #CBD5E1}
+.passport-bar{position:relative;z-index:3;max-width:460px;margin:0 auto 14px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1.5px solid rgba(255,255,255,.35);border-radius:18px;padding:10px 14px;color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:.86rem}
+.passport-bar input{border:2px solid #fff;border-radius:99px;padding:5px 12px;font:inherit;font-weight:700;color:#0F172A;width:170px;text-align:center}
+.passport-bar button{border:none;border-radius:99px;padding:6px 14px;font:inherit;font-weight:800;background:var(--y);color:var(--blue);cursor:pointer}
+.passport-bar button.ghost{background:rgba(255,255,255,.22);color:#fff;font-weight:600;padding:5px 11px;font-size:.78rem}
 @keyframes stamp{from{opacity:0;transform:scale(2.6)}}
 .trophy.win div{animation:jump .8s ease-in-out infinite}
 #cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
@@ -216,12 +224,14 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
     <div class="journey-decor" aria-hidden="true"><i style="left:-7%;top:10%;--d:-.2s">⭐</i><i style="right:-7%;top:24%;--d:-1.4s">🦺</i><i style="left:-6%;bottom:12%;--d:-2.2s">💙</i><i style="right:-6%;bottom:12%;--d:-.8s">⛑️</i><i style="left:47%;top:-42px;--d:-1.7s">✨</i><i style="right:18%;bottom:-38px;--d:-2.8s">🌱</i></div>
     <h2>MY SAFETY JOURNEY</h2>
     <p class="pc">แตะ “ดูกติกา” ที่แต่ละฐานเพื่ออ่านรายละเอียด</p>
-    <div class="prog"><span>อ่านแล้ว</span><div class="bar"><i id="pg"></i></div><b id="pn" aria-live="polite">0/6</b></div>
+    <div class="passport-bar" id="passportBar"></div>
+    <div class="prog"><span id="pgLabel">เล่นแล้ว</span><div class="bar"><i id="pg"></i></div><b id="pn" aria-live="polite">0/6</b></div>
     <div class="stations" id="stations"></div>
     <article class="bonus">
       <span class="bonus-tag">🎁 BONUS MINI-GAME</span>
       <h3>🥊 Beat The Boss</h3>
       <p>คลายเครียดช่วงพัก! เลือกอาวุธคู่ใจ แล้วรัวแตะทำเวลาให้ไวที่สุด</p>
+      <div id="bossStatus"></div>
       <a class="go" href="boss.html">เข้าเล่นมินิเกม →</a>
     </article>
     <div class="trophy"><div>🏆</div><h3>Mission Complete!</h3></div>
@@ -427,12 +437,107 @@ if(!RM){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersectin
   document.querySelectorAll(".how li,.st,.trophy").forEach((t,i)=>{t.classList.add("rv");if(t.matches(".how li"))t.style.transitionDelay=i*.08+"s";io.observe(t)})}
 
 /* ความคืบหน้า: ปิดหน้าต่างกติกาแล้วได้ตราประทับ */
+/* ความคืบหน้า: ดึงสถานะการเล่นจริง 6 ฐานจาก Google Sheets ตามรหัสพนักงาน */
+const PROGRESS_API = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+const STATION_KEYS = [
+  { field: "commitment", label: "ฐาน 1 Commitment" },
+  { field: "quiz", label: "ฐาน 2 Quiz" },
+  { field: "walk", label: "ฐาน 3 Walk" },
+  { field: "kaizen", label: "ฐาน 4 Kaizen" },
+  { field: "green", label: "ฐาน 5 Go Green" },
+  { field: "mind", label: "ฐาน 6 Mind" }
+];
+
+function getSavedEmp() {
+  try { return (localStorage.getItem("ehs_emp") || "").trim(); } catch { return ""; }
+}
+function saveEmp(id) {
+  try { localStorage.setItem("ehs_emp", id.trim()); } catch {}
+}
+
+function renderPassportBar(emp, infoText, editing = false) {
+  const bar = $("#passportBar");
+  if (!bar) return;
+  if (!emp || editing) {
+    bar.innerHTML = `
+      <span>🪪 เช็กว่าเล่นไปกี่ฐานแล้ว:</span>
+      <input id="myEmpIn" type="text" placeholder="กรอกรหัสพนักงาน" value="${esc(emp)}" autocomplete="off">
+      <button type="button" id="myEmpGo">เช็กสถานะ</button>
+    `;
+    const go = () => {
+      const v = ($("#myEmpIn")?.value || "").trim();
+      if (!v) { toast("กรุณากรอกรหัสพนักงานก่อนนะครับ"); $("#myEmpIn")?.focus(); return; }
+      saveEmp(v);
+      loadMyProgress(v);
+    };
+    $("#myEmpGo").onclick = go;
+    $("#myEmpIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+  } else {
+    bar.innerHTML = `
+      <span>🪪 รหัส <b>${esc(emp)}</b>${infoText ? " · " + infoText : ""}</span>
+      <button type="button" class="ghost" id="myEmpRefresh">🔄 อัปเดต</button>
+      <button type="button" class="ghost" id="myEmpChange">เปลี่ยนรหัส</button>
+    `;
+    $("#myEmpRefresh").onclick = () => loadMyProgress(emp);
+    $("#myEmpChange").onclick = () => renderPassportBar(emp, "", true);
+  }
+}
+
+async function loadMyProgress(emp) {
+  const id = (emp || getSavedEmp()).trim();
+  if (!id) { renderPassportBar("", ""); return; }
+  renderPassportBar(id, "กำลังเช็กสถานะ…");
+  try {
+    const res = await fetch(`${PROGRESS_API}?action=list&type=leaderboard&t=${Date.now()}`);
+    const data = await res.json();
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    const me = rows.find(r => String(r.empId || "").trim().toUpperCase() === id.toUpperCase());
+    const cards = document.querySelectorAll(".st");
+    let playedCount = 0;
+
+    ST.forEach((st, idx) => {
+      const card = cards[idx];
+      if (!card) return;
+      const k = STATION_KEYS[idx];
+      const score = me ? (Number(me[k.field]) || 0) : 0;
+      const done = Boolean(me && (score > 0 || (Array.isArray(me.stations) && me.stations.includes(k.label))));
+      if (done) playedCount++;
+      card.classList.toggle("played", done);
+      let badge = card.querySelector(".st-badge");
+      if (!badge) {
+        badge = document.createElement("div");
+        card.querySelector(".meta")?.after(badge);
+      }
+      badge.className = "st-badge " + (done ? "ok" : "todo");
+      badge.textContent = done
+        ? (score > 0 ? `✅ เล่นแล้ว · ${score} คะแนน` : "✅ เล่นแล้ว")
+        : "⏳ ยังไม่ได้เล่น";
+    });
+
+    const bossEl = $("#bossStatus");
+    if (bossEl) {
+      const bossScore = me ? (Number(me.bossRaw) || 0) : 0;
+      const bossDone = Boolean(me && (bossScore > 0 || (Array.isArray(me.stations) && me.stations.includes("Beat The Boss"))));
+      bossEl.innerHTML = `<span class="st-badge ${bossDone ? "ok" : "todo"}" style="margin-bottom:10px">${bossDone ? `✅ เล่นแล้ว · สถิติ ${bossScore.toLocaleString()} คะแนน` : "⏳ ยังไม่ได้เล่น"}</span>`;
+    }
+
+    $("#pg").style.width = (playedCount / ST.length * 100) + "%";
+    $("#pn").textContent = playedCount + "/" + ST.length;
+    if (playedCount === ST.length) $(".trophy")?.classList.add("win");
+    renderPassportBar(id, `เล่นแล้ว <b>${playedCount}/6</b> ฐาน · รวม <b>${me ? Number(me.totalScore || 0).toLocaleString() : 0}</b> คะแนน`);
+  } catch (e) {
+    renderPassportBar(id, "โหลดสถานะไม่สำเร็จ");
+  }
+}
+
+loadMyProgress();
+
 const seen=new Set();let cur=null;
 dlg.addEventListener("close",()=>{
   if(cur===null)return;const i=cur;cur=null;if(seen.has(i))return;
   seen.add(i);document.querySelectorAll(".st")[i].classList.add("done");
-  const n=seen.size;$("#pg").style.width=n/ST.length*100+"%";$("#pn").textContent=n+"/"+ST.length;
-  if(n===ST.length){$(".trophy").classList.add("win");setTimeout(()=>{boom(innerWidth/2,innerHeight/2,180);toast("🏆 Mission Complete! อ่านกติกาครบทั้ง 6 ฐานแล้ว")},300)}
+  if(!getSavedEmp()){const n=seen.size;$("#pg").style.width=n/ST.length*100+"%";$("#pn").textContent=n+"/"+ST.length;}
+  if(seen.size===ST.length&&!getSavedEmp()){$(".trophy").classList.add("win");setTimeout(()=>{boom(innerWidth/2,innerHeight/2,180);toast("🏆 Mission Complete! อ่านกติกาครบทั้ง 6 ฐานแล้ว")},300)}
   else{const r=document.querySelectorAll(".go")[i].getBoundingClientRect();boom(r.left+r.width/2,r.top,35)}
 });
 </script>
