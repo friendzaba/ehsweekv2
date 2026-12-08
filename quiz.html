@@ -10,7 +10,7 @@ body::before{content:"";position:fixed;inset:0;background:linear-gradient(var(--
 button,input{font:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:10px 16px;font-weight:600;color:var(--ink);background:var(--card);box-shadow:0 3px 0 var(--line),0 0 0 2px var(--line) inset;transition:transform .12s}
 button:active{transform:scale(.95)}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 5vw;background:#fff;position:sticky;top:0;z-index:25;box-shadow:0 2px 12px rgba(11,78,162,.12)}
-.logo{font-weight:800;font-size:1.5rem;color:var(--blue);border-bottom:4px solid var(--blue);line-height:1;cursor:pointer}
+.logo{font-weight:800;font-size:1.5rem;color:var(--blue);line-height:1;cursor:pointer}
 .top .r{display:flex;gap:8px;align-items:center}.top small{color:var(--blue)}.top button{padding:6px 14px;border-radius:99px}#sn.off{opacity:.5}
 @media(max-width:470px){#hash{display:none}}
 #menu{position:fixed;right:5vw;top:calc(62px + env(safe-area-inset-top,0px));width:min(280px,90vw);background:var(--card);border-radius:20px;padding:12px;z-index:27;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:fu .2s}
@@ -81,7 +81,7 @@ details summary{font-weight:800;cursor:pointer;color:var(--c);font-size:1.1rem}
 .back-home{font-size:.82rem;font-weight:600;color:var(--blue);text-decoration:none;background:#EAF4FF;padding:4px 10px;border-radius:99px;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style></head><body>
-<header class="top"><div class="logo" id="logo">Autoliv</div><div class="r"><a href="index.html" class="back-home">← หน้าหลัก</a><small id="hash">#AUTOLIVEHSWEEK2026</small><button id="sn" aria-label="เปิด/ปิดเสียง">🔊</button><button id="mb">☰ เมนู</button></div></header>
+<header class="top"><div class="logo" id="logo"><img src="logo/Autoliv%20logo%20blue%2072%20dpi.png" alt="Autoliv" style="height:44px;width:auto;display:block"></div><div class="r"><a href="index.html" class="back-home">← หน้าหลัก</a><small id="hash">#AUTOLIVEHSWEEK2026</small><button id="sn" aria-label="เปิด/ปิดเสียง">🔊</button><button id="mb">☰ เมนู</button></div></header>
 <div id="mbk" hidden></div>
 <div id="menu" hidden><button id="mc">▶ เล่นต่อ</button><button id="ml">🏆 ตารางคะแนน</button><button id="mr" data-l="🔄 เริ่มเกมใหม่">🔄 เริ่มเกมใหม่</button><button id="mh" data-l="🏠 กลับหน้าหลัก">🏠 กลับหน้าหลัก</button><button id="bm">🎵 เพลง</button><button id="bs">🔊 เสียง</button></div>
 <section id="home"><div class="hero"><i class="cl" style="left:4%;top:8%">☁️</i><i class="cl" style="right:5%;top:20%;animation-delay:2s">☁️</i><i class="cl" style="left:8%;top:62%;animation-delay:3s;font-size:2.2rem">☁️</i>
