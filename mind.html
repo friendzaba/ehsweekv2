@@ -244,6 +244,7 @@ footer{position:relative;z-index:1;background:var(--blue);color:#fff;text-align:
     <div class="orb big" aria-hidden="true"><span class="bear">🐻</span><i class="hat">⛑️</i><u class="bdg">💜</u></div>
     <div id="empWrap" style="margin-top:14px;display:grid;gap:8px">
       <input type="text" id="emp" inputmode="numeric" autocomplete="off" placeholder="👤 รหัสพนักงาน" aria-label="รหัสพนักงาน (จำเป็น)">
+      <input type="text" id="fullName" autocomplete="name" placeholder="📝 ชื่อ - นามสกุล (จำเป็น)" aria-label="ชื่อ - นามสกุล (จำเป็น)">
       <select id="plant" aria-label="โรงงาน (จำเป็น)" style="width:100%;border:3px solid #DCC8FA;border-radius:18px;padding:13px 18px;background:#fff;font-size:1.15rem;text-align:center;text-align-last:center;font-weight:600"><option value="">🏭 เลือกโรงงาน (จำเป็น)</option><option value="ATH">ATH</option><option value="ATA">ATA</option><option value="TCB">TCB</option><option value="TCS">TCS</option><option value="TCL">TCL</option></select>
       <p class="hint">ใช้ยืนยันการเข้าร่วมเท่านั้น</p>
       <p id="err0" class="err" role="alert"></p>
@@ -430,14 +431,16 @@ function shake(id,msg,errId){
   const s=$(id);s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");
 }
 $("#emp").value=ls.get("mind_emp","");
-if(window.EHSPlayer)EHSPlayer.bind($("#emp"),$("#plant"),$("#empWrap"));
+if(window.EHSPlayer)EHSPlayer.bind($("#emp"),$("#plant"),$("#empWrap"),$("#fullName"));
 $("#emp").addEventListener("input",()=>$("#err0").textContent="");
+$("#fullName").addEventListener("input",()=>$("#err0").textContent="");
 $("#plant").addEventListener("change",()=>$("#err0").textContent="");
 $("#emp").addEventListener("keydown",e=>{if(e.key==="Enter")$("#start").click()});
 $("#start").onclick=()=>{
   if(!$("#emp").value.trim())return shake("#s0","ใส่รหัสพนักงานก่อนนะ 👤","#err0");
+  if(!$("#fullName").value.trim())return shake("#s0","ใส่ชื่อ - นามสกุลก่อนนะ 📝","#err0");
   if(!$("#plant").value.trim())return shake("#s0","เลือกโรงงานก่อนนะ 🏭","#err0");
-  if(window.EHSPlayer)EHSPlayer.save($("#emp").value.trim(),$("#plant").value.trim());
+  if(window.EHSPlayer)EHSPlayer.save($("#emp").value.trim(),$("#plant").value.trim(),$("#fullName").value.trim());
   go(1);
 };
 $("#back").onclick=()=>go(0);
@@ -743,7 +746,7 @@ $("#send").onclick=async()=>{
   const thanks=$("#thx").value.trim();
   /* คะแนนลับ (ไม่แสดงให้ผู้ใช้เห็น): ทำแบบประเมินความรู้สึก +5, พิมพ์คำขอบคุณ (ส่วนไม่บังคับ) +5 เพิ่ม
      แนะนำให้ฝั่งหลังบ้านคำนวณซ้ำจาก mood/thanksMessage และนับครั้งเดียวต่อรหัสพนักงาน */
-  const p={time:new Date().toISOString(),employeeId:$("#emp").value.trim(),plant:$("#plant").value.trim(),mood,thanksMessage:thanks,points:5+(thanks?5:0)};
+  const p={time:new Date().toISOString(),employeeId:$("#emp").value.trim(),fullName:$("#fullName").value.trim(),plant:$("#plant").value.trim(),mood,thanksMessage:thanks,points:5+(thanks?5:0)};
   if(!SUBMIT_URL)console.info("[test mode] payload",p);
   try{
     if(SUBMIT_URL){

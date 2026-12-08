@@ -157,7 +157,7 @@ function render() {
 
   let list = allRows.filter(r => {
     if (pl !== "ALL" && r.plant !== pl && !(r.plants || []).includes(pl)) return false;
-    if (q && !String(r.empId).toLowerCase().includes(q)) return false;
+    if (q && !String(r.empId).toLowerCase().includes(q) && !String(r.fullName || "").toLowerCase().includes(q)) return false;
     if (!isAll) return (r[sortKey] || 0) > 0;
     return (r.totalScore || 0) > 0 || (r.stationsCount || 0) > 0;
   });
@@ -181,6 +181,7 @@ function render() {
     <div class="pod${i === 0 ? " p1" : ""}">
       <div class="rk">${["🥇", "🥈", "🥉"][i]}</div>
       <div class="eid">${esc(r.empId)}</div>
+      ${r.fullName ? `<div style="font-size:.82rem;color:#5A769E;font-weight:600;margin-bottom:4px">${esc(r.fullName)}</div>` : ""}
       <span class="pl">🏭 ${esc(r.plant || "-")}</span>
       <div class="sc">${Number(r[sortKey] || 0).toLocaleString()} คะแนน</div>
       <small style="color:#5A769E">${isAll ? `เล่นแล้ว ${r.stationsCount}/6 ฐาน` : `${meta.title} · รวม ${Number(r.totalScore || 0).toLocaleString()}`}</small>
@@ -207,7 +208,7 @@ function render() {
       return `
       <tr>
         <td>${["🥇", "🥈", "🥉"][rank] || (rank + 1)}</td>
-        <td><b>${esc(r.empId)}</b></td>
+        <td><b>${esc(r.empId)}</b>${r.fullName ? `<div style="font-size:.76rem;color:#5A769E;font-weight:500">${esc(r.fullName)}</div>` : ""}</td>
         <td><span class="badge">${esc(r.plant || "-")}</span></td>
         <td class="num">${fmtCell(r.commitment)}</td>
         <td class="num">${fmtCell(r.quiz)}</td>
@@ -234,7 +235,7 @@ function render() {
       return `
       <tr>
         <td>${["🥇", "🥈", "🥉"][rank] || (rank + 1)}</td>
-        <td><b>${esc(r.empId)}</b></td>
+        <td><b>${esc(r.empId)}</b>${r.fullName ? `<div style="font-size:.76rem;color:#5A769E;font-weight:500">${esc(r.fullName)}</div>` : ""}</td>
         <td><span class="badge">${esc(r.plant || "-")}</span></td>
         <td class="num focus-col">${Number(r[sortKey] || 0).toLocaleString()}</td>
         <td class="num">${r.stationsCount}/6 ฐาน</td>

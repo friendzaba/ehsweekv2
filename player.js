@@ -1,30 +1,35 @@
 /**
- * Shared EHS Week 2026 Player Identity (ehs_emp + ehs_plant)
- * กรอกรหัสพนักงานและโรงงานแค่ฐานแรก แล้วแสดงเป็นป้ายชื่อในฐานถัดไป (กดเปลี่ยนได้)
+ * Shared EHS Week 2026 Player Identity (ehs_emp + ehs_name + ehs_plant)
+ * กรอกรหัสพนักงาน ชื่อ-นามสกุล และโรงงานแค่ฐานแรก แล้วแสดงเป็นป้ายชื่อในฐานถัดไป (กดเปลี่ยนได้)
  */
 (function () {
   const K_EMP = "ehs_emp";
+  const K_NAME = "ehs_name";
   const K_PLANT = "ehs_plant";
   const get = (k) => { try { return (localStorage.getItem(k) || "").trim(); } catch { return ""; } };
   const set = (k, v) => { try { localStorage.setItem(k, String(v || "").trim()); } catch {} };
 
-  function save(emp, plant) {
+  function save(emp, plant, fullName) {
     if (emp) set(K_EMP, emp);
     if (plant) set(K_PLANT, plant);
+    if (fullName) set(K_NAME, fullName);
   }
 
-  function bind(empEl, plantEl, wrapEl) {
+  function bind(empEl, plantEl, wrapEl, nameEl) {
     if (!empEl || !plantEl) return;
     const savedEmp = get(K_EMP);
+    const savedName = get(K_NAME);
     const savedPlant = get(K_PLANT);
     if (savedEmp && !empEl.value) empEl.value = savedEmp;
+    if (nameEl && savedName && !nameEl.value) nameEl.value = savedName;
     if (savedPlant && !plantEl.value) {
       plantEl.value = savedPlant;
     }
 
-    const sync = () => save(empEl.value, plantEl.value);
+    const sync = () => save(empEl.value, plantEl.value, nameEl ? nameEl.value : "");
     empEl.addEventListener("change", sync);
     plantEl.addEventListener("change", sync);
+    if (nameEl) nameEl.addEventListener("change", sync);
 
     const targetWrap = wrapEl || empEl.parentElement;
     if (!targetWrap) return;
@@ -42,9 +47,10 @@
 
     const renderBadge = () => {
       const e = (empEl.value || "").trim();
+      const n = nameEl ? (nameEl.value || "").trim() : get(K_NAME);
       const p = (plantEl.value || "").trim();
-      if (e && p) {
-        txt.textContent = `👤 ${e} · 🏭 ${p}`;
+      if (e && p && (!nameEl || n)) {
+        txt.textContent = `👤 ${e}${n ? " · " + n : ""} · 🏭 ${p}`;
         targetWrap.style.display = "none";
         badge.style.display = "flex";
       } else {

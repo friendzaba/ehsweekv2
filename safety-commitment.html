@@ -203,6 +203,7 @@ footer{background:var(--dg);color:#fff;text-align:center;padding:18px 5vw;font-s
   <div class="heroBear" aria-hidden="true">🐻<i>⛑️</i></div>
   <div id="empWrap" style="max-width:300px;margin:0 auto 14px;display:grid;gap:8px">
     <input type="text" id="empInput" inputmode="numeric" autocomplete="off" placeholder="👤 กรอกรหัสพนักงาน (จำเป็น)" aria-label="รหัสพนักงาน" style="text-align:center;border-radius:99px;border:3px solid #fff;box-shadow:0 4px 12px rgba(11,78,162,.15);font-weight:700">
+    <input type="text" id="nameInput" autocomplete="name" placeholder="📝 กรอกชื่อ - นามสกุล (จำเป็น)" aria-label="ชื่อ - นามสกุล" style="text-align:center;border-radius:99px;border:3px solid #fff;box-shadow:0 4px 12px rgba(11,78,162,.15);font-weight:700">
     <select id="plantInput" aria-label="โรงงาน" style="text-align:center;text-align-last:center;border-radius:99px;border:3px solid #fff;box-shadow:0 4px 12px rgba(11,78,162,.15);font-weight:700;padding:10px 14px;background:#fff;width:100%"><option value="">🏭 เลือกโรงงาน (จำเป็น)</option><option value="ATH">ATH</option><option value="ATA">ATA</option><option value="TCB">TCB</option><option value="TCS">TCS</option><option value="TCL">TCL</option></select>
   </div>
   <p style="max-width:340px;margin:0 auto 12px;font-size:.82rem;color:#0B4EA2;background:rgba(255,255,255,.85);border:1.5px solid #BFE0FF;border-radius:12px;padding:7px 12px">📌 <b>กติกา:</b> ระบบบันทึกคะแนน<b>เฉพาะการเล่นรอบแรก</b>ของรหัสพนักงานเท่านั้น</p>
@@ -447,16 +448,18 @@ document.addEventListener("click",e=>{
   else if(a==="reset"){S={picks:[-1,-1,-1],name:S.name,emp:S.emp,complete:false,signed:false};save();home()}
 });
 /* หน้าแรก -> เข้าภารกิจ */
-const empIn=$("#empInput"),plantIn=$("#plantInput");
+const empIn=$("#empInput"),nameIn=$("#nameInput"),plantIn=$("#plantInput");
 if(empIn&&S.emp)empIn.value=S.emp;
+if(nameIn&&S.name)nameIn.value=S.name;
 if(plantIn&&S.plant)plantIn.value=S.plant;
-if(window.EHSPlayer)EHSPlayer.bind(empIn,plantIn,$("#empWrap"));
+if(window.EHSPlayer)EHSPlayer.bind(empIn,plantIn,$("#empWrap"),nameIn);
 function goApp(){$("#landing").hidden=true;$("#app").hidden=false;home()}
 $("#start").onclick=()=>{
-  const v=(empIn?.value||"").trim(),pl=(plantIn?.value||"").trim();
+  const v=(empIn?.value||"").trim(),fn=(nameIn?.value||"").trim(),pl=(plantIn?.value||"").trim();
   if(!v){toast("กรุณากรอกรหัสพนักงานก่อนเริ่มภารกิจ");empIn?.focus();return}
+  if(!fn){toast("กรุณากรอกชื่อ - นามสกุลก่อนเริ่มภารกิจ");nameIn?.focus();return}
   if(!pl){toast("กรุณาเลือกโรงงานก่อนเริ่มภารกิจ");plantIn?.focus();return}
-  S.emp=v;S.plant=pl;if(window.EHSPlayer)EHSPlayer.save(v,pl);save();goApp();
+  S.emp=v;S.name=fn;S.plant=pl;if(window.EHSPlayer)EHSPlayer.save(v,pl,fn);save();goApp();
 };
 $("#home").onclick=()=>{clearInterval(timer);$("#app").hidden=true;$("#landing").hidden=false;scrollTo(0,0)};
 if(qp.has("go")&&S.emp&&S.plant)goApp();

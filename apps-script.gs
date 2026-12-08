@@ -89,6 +89,7 @@ function collectData_() {
     if (!people[empId]) {
       people[empId] = {
         empId: empId,
+        fullName: "",
         plant: "",
         plants: new Set(),
         stations: new Set(),
@@ -114,15 +115,15 @@ function collectData_() {
   }
 
   const sources = [
-    { sheet: "SafetyCommitment", empCol: 2, plantName: "plant", label: "ฐาน 1 Commitment", scoreField: "commitment" },
-    { sheet: "SafetyQuiz", empCol: 1, plantName: "plant", label: "ฐาน 2 Quiz", scoreCol: 2, scoreField: "quiz" },
-    { sheet: "SafetyWalk", empCol: 1, plantName: "plant", label: "ฐาน 3 Walk", scoreCol: 2, scoreField: "walk" },
-    { sheet: "KaizenIdeas", empCol: 3, plantName: "plant", plantFallback: 4, label: "ฐาน 4 Kaizen" },
+    { sheet: "SafetyCommitment", empCol: 2, nameCol: 3, plantName: "plant", label: "ฐาน 1 Commitment", scoreField: "commitment" },
+    { sheet: "SafetyQuiz", empCol: 1, nameHeader: "fullName", plantName: "plant", label: "ฐาน 2 Quiz", scoreCol: 2, scoreField: "quiz" },
+    { sheet: "SafetyWalk", empCol: 1, nameHeader: "fullName", plantName: "plant", label: "ฐาน 3 Walk", scoreCol: 2, scoreField: "walk" },
+    { sheet: "KaizenIdeas", empCol: 3, nameCol: 2, plantName: "plant", plantFallback: 4, label: "ฐาน 4 Kaizen" },
     { sheet: "KaizenLikes", empCol: 1, label: "ฐาน 4 Kaizen" },
-    { sheet: "Ideas", empCol: 3, plantName: "plant", label: "ฐาน 5 Go Green" },
+    { sheet: "Ideas", empCol: 3, nameCol: 2, plantName: "plant", label: "ฐาน 5 Go Green" },
     { sheet: "Likes", empCol: 1, label: "ฐาน 5 Go Green" },
-    { sheet: "SafetyMind", empCol: 1, plantName: "plant", label: "ฐาน 6 Mind" },
-    { sheet: "BossRecords", empCol: 1, plantName: "department", plantFallback: 3, label: "Beat The Boss", scoreCol: 4, scoreField: "boss" }
+    { sheet: "SafetyMind", empCol: 1, nameHeader: "fullName", plantName: "plant", label: "ฐาน 6 Mind" },
+    { sheet: "BossRecords", empCol: 1, nameCol: 2, plantName: "department", plantFallback: 3, label: "Beat The Boss", scoreCol: 4, scoreField: "boss" }
   ];
 
   // นับคะแนนฐาน 4 (ส่งผลงาน 100 + โบนัสโหวตละ 10), ฐาน 5 (ส่งผลงาน 100 + โบนัสถูกใจละ 10), ฐาน 6 (เล่นครบ 100)
@@ -188,12 +189,17 @@ function collectData_() {
     const rows = sh.getDataRange().getValues();
     if (rows.length < 2) return;
     const plIdx = src.plantName ? headerIndex_(rows, src.plantName, src.plantFallback ?? -1) : -1;
+    const nmIdx = src.nameHeader ? headerIndex_(rows, src.nameHeader, -1) : (src.nameCol ?? -1);
     const scIdx = src.scoreField === "commitment" ? headerIndex_(rows, "score", -1) : (src.scoreCol ?? -1);
 
     for (let i = 1; i < rows.length; i++) {
       const empId = String(rows[i][src.empCol] || "").trim();
       if (!empId || empId === "-" || empId === "ผู้ท้าชิง") continue;
       const p = ensurePerson(empId);
+      if (nmIdx >= 0 && !p.fullName) {
+        const fn = String(rows[i][nmIdx] || "").trim();
+        if (fn && fn !== "-" && fn !== empId && fn !== "ผู้ท้าชิง") p.fullName = fn;
+      }
       p.stations.add(src.label);
       if (src.scoreField !== "boss") p.mainStations.add(src.label);
       if (plIdx >= 0) addPlant(p, rows[i][plIdx]);
@@ -249,6 +255,7 @@ function doGet(e) {
       const p = data.people[id];
       return {
         empId: id,
+        fullName: p.fullName || "",
         plant: p.plant,
         plants: Array.from(p.plants),
         stations: Array.from(p.stations)
@@ -272,6 +279,7 @@ function doGet(e) {
       const totalScore = c1 + c2 + c3 + c4 + c5 + c6;
       return {
         empId: p.empId,
+        fullName: p.fullName || "",
         plant: p.plant || "-",
         plants: Array.from(p.plants),
         commitment: c1,
@@ -561,7 +569,7 @@ function doPost(e) {
         Number(r.ok) || 0,
         Number(r.ms) || 0,
         new Date()
-      ], { plant: String(r.plant || "") });
+      ], { plant: String(r.plant || ""), fullName: String(r.fullName || "") });
       return jsonOut_({ ok: true });
     }
 
@@ -576,7 +584,7 @@ function doPost(e) {
         Number(data.maxCombo) || 0,
         Number(data.wrongs) || 0,
         new Date()
-      ], { plant: String(data.plant || "") });
+      ], { plant: String(data.plant || ""), fullName: String(data.fullName || "") });
       return jsonOut_({ ok: true });
     }
 
@@ -643,7 +651,7 @@ function doPost(e) {
         Number(data.mood) || 0,
         String(data.thanksMessage || ""),
         new Date()
-      ], { plant: String(data.plant || "") });
+      ], { plant: String(data.plant || ""), fullName: String(data.fullName || "") });
       return jsonOut_({ ok: true });
     }
 
