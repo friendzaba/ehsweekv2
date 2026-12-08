@@ -318,6 +318,47 @@ function doGet(e) {
     return jsonOut_({ rows: list });
   }
 
+  // Beat The Boss: โหลดอันดับคะแนนของทุกคนเรียงตามลำดับ (ยึดสถิติที่ดีที่สุดของแต่ละคน)
+  if (type === "boss") {
+    const sheet = getOrCreateSheet_("BossRecords", [
+      "time", "empId", "fullName", "department", "score", "timeSec", "taps", "tps", "weapon", "createdAt"
+    ]);
+    const rows = sheet.getDataRange().getValues();
+    const best = {};
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const empId = String(r[1] || "").trim();
+      const fullName = String(r[2] || "").trim();
+      const key = (empId || fullName).toUpperCase();
+      if (!key) continue;
+      const timeSec = parseFloat(r[5]) || 0;
+      const score = Number(r[4]) || 0;
+      const item = {
+        empId: empId || fullName,
+        name: fullName || empId,
+        plant: String(r[3] || "").trim(),
+        score: score,
+        timeSec: timeSec,
+        taps: Number(r[6]) || 0,
+        tps: Number(r[7]) || 0,
+        weapon: String(r[8] || "").trim()
+      };
+      const prev = best[key];
+      const isBetter = !prev ||
+        (item.score > prev.score) ||
+        (item.score === prev.score && item.timeSec > 0 && (prev.timeSec <= 0 || item.timeSec < prev.timeSec));
+      if (isBetter) {
+        best[key] = item;
+      }
+    }
+    const list = Object.values(best).sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.timeSec > 0 && b.timeSec > 0) return a.timeSec - b.timeSec;
+      return b.taps - a.taps;
+    });
+    return jsonOut_({ rows: list });
+  }
+
   // Kaizen: โหลดรายการจาก KaizenIdeas / KaizenLikes
   if (type === "kaizen") {
     const ideasSheet = getOrCreateSheet_("KaizenIdeas", [

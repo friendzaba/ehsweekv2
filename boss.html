@@ -184,12 +184,30 @@ function BeatTheBossContent() {
   const [hits, setHits] = useState([]);
   const [saving, setSaving] = useState(false);
   const [records, setRecords] = useState([]);
+  const [globalRecords, setGlobalRecords] = useState([]);
+  const [loadingBoard, setLoadingBoard] = useState(true);
   const startTimeRef = useRef(null);
   const lastTapRef = useRef(0);
   const hitIdRef = useRef(0);
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
+  const fetchLeaderboard = async () => {
+    setLoadingBoard(true);
+    try {
+      const res = await fetch(`${SUBMIT_URL}?type=boss&t=${Date.now()}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.rows)) {
+          setGlobalRecords(data.rows);
+        }
+      }
+    } catch (e) {
+    } finally {
+      setLoadingBoard(false);
+    }
+  };
   useEffect(() => {
+    fetchLeaderboard();
     const frame = requestAnimationFrame(() => {
       setMuted(isSoundMuted());
       const savedName = localStorage.getItem("safetyday_boss_player") || localStorage.getItem("safetyday_emp_name") || "";
@@ -323,6 +341,31 @@ function BeatTheBossContent() {
     }
     setSaving(true);
     const speedScore = Math.max(100, Math.round(3e3 - finalMs / 10));
+    const timeSecNum = Number((finalMs / 1e3).toFixed(3));
+    setGlobalRecords((prev) => {
+      const key = (newRecord.empId || displayName).trim().toUpperCase();
+      const idx = prev.findIndex((x) => (x.empId || x.name || "").trim().toUpperCase() === key);
+      const entry = {
+        empId: newRecord.empId,
+        name: displayName,
+        plant: newRecord.dept !== "-" ? newRecord.dept : "",
+        score: speedScore,
+        timeSec: timeSecNum,
+        taps: finalTaps,
+        tps,
+        weapon: weapon.name
+      };
+      const next = [...prev];
+      if (idx >= 0) {
+        const cur = next[idx];
+        if (entry.score > cur.score || (entry.score === cur.score && entry.timeSec < cur.timeSec)) {
+          next[idx] = entry;
+        }
+      } else {
+        next.push(entry);
+      }
+      return next.sort((a, b) => (b.score - a.score) || (a.timeSec - b.timeSec));
+    });
     try {
       await fetch(SUBMIT_URL, {
         method: "POST",
@@ -337,13 +380,14 @@ function BeatTheBossContent() {
           station_id: "BOSS",
           score: speedScore,
           form: {
-            time_sec: (finalMs / 1e3).toFixed(3),
+            time_sec: timeSecNum.toFixed(3),
             taps: finalTaps,
             tps,
             weapon: weapon.name
           }
         })
       });
+      setTimeout(fetchLeaderboard, 1200);
     } catch (e) {
     } finally {
       setSaving(false);
@@ -520,6 +564,66 @@ function BeatTheBossContent() {
       ""
     ), /* @__PURE__ */ React.createElement("rect", { x: "52", y: "80", width: "32", height: "24", rx: "6", fill: "#1e3a8a", stroke: "#0f172a", strokeWidth: "3" }), /* @__PURE__ */ React.createElement("rect", { x: "96", y: "80", width: "32", height: "24", rx: "6", fill: "#1e3a8a", stroke: "#0f172a", strokeWidth: "3" }), /* @__PURE__ */ React.createElement("rect", { x: "48", y: "100", width: "38", height: "12", rx: "6", fill: "#1e293b" }), /* @__PURE__ */ React.createElement("rect", { x: "94", y: "100", width: "38", height: "12", rx: "6", fill: "#1e293b" }))
   );
+  const boardList = globalRecords.length > 0
+    ? globalRecords
+    : records.map((r) => ({
+        empId: r.empId,
+        name: r.name,
+        plant: r.dept && r.dept !== "-" ? r.dept : "",
+        score: Math.max(100, Math.round(3e3 - r.timeMs / 10)),
+        timeSec: Number((r.timeMs / 1e3).toFixed(3))
+      }));
+  const renderLeaderboard = (dark) => {
+    const meKey = playerName.trim().toUpperCase();
+    return /* @__PURE__ */ React.createElement(
+      "div",
+      { className: dark ? "bg-white/5 border border-white/10 rounded-2xl p-4" : "bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left" },
+      /* @__PURE__ */ React.createElement(
+        "div",
+        { className: "flex items-center justify-between mb-2" },
+        /* @__PURE__ */ React.createElement(
+          "h2",
+          { className: dark ? "text-xs font-extrabold text-amber-300 flex items-center gap-1.5" : "text-xs font-extrabold text-slate-700 flex items-center gap-1.5" },
+          /* @__PURE__ */ React.createElement(Trophy, { className: dark ? "w-4 h-4" : "w-4 h-4 text-amber-500" }),
+          " \u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A\u0E04\u0E30\u0E41\u0E19\u0E19\u0E17\u0E38\u0E01\u0E04\u0E19",
+          boardList.length > 0 && /* @__PURE__ */ React.createElement("span", { className: dark ? "text-[11px] font-bold text-slate-300" : "text-[11px] font-bold text-slate-500" }, `(${boardList.length} \u0E04\u0E19)`)
+        ),
+        loadingBoard && /* @__PURE__ */ React.createElement("span", { className: "text-[10px] text-slate-400" }, "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14...")
+      ),
+      boardList.length === 0
+        ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-400 text-center py-3" }, loadingBoard ? "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A..." : "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1C\u0E39\u0E49\u0E40\u0E25\u0E48\u0E19")
+        : /* @__PURE__ */ React.createElement(
+            "div",
+            { className: "space-y-1.5 max-h-72 overflow-y-auto pr-1" },
+            boardList.map((r, i) => {
+              const isMe = meKey && ((r.empId || "").trim().toUpperCase() === meKey || (r.name || "").trim().toUpperCase() === meKey);
+              const rankColor = i === 0 ? "text-amber-400" : i === 1 ? "text-slate-300" : i === 2 ? "text-amber-600" : (dark ? "text-slate-400" : "text-slate-500");
+              return /* @__PURE__ */ React.createElement(
+                "div",
+                {
+                  key: `${r.empId || r.name}-${i}`,
+                  className: dark
+                    ? `flex items-center justify-between text-xs px-3 py-2 rounded-xl ${isMe ? "bg-amber-500/20 border border-amber-400/50" : "bg-black/25"}`
+                    : `flex items-center justify-between text-xs px-3 py-2 rounded-xl border ${isMe ? "bg-amber-50 border-amber-300" : "bg-white border-slate-100"}`
+                },
+                /* @__PURE__ */ React.createElement(
+                  "span",
+                  { className: dark ? "font-bold text-white truncate mr-2" : "font-bold text-slate-800 truncate mr-2" },
+                  /* @__PURE__ */ React.createElement("strong", { className: `${rankColor} mr-1.5` }, "#", i + 1),
+                  r.name || r.empId,
+                  r.plant ? /* @__PURE__ */ React.createElement("span", { className: dark ? "ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300" : "ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" }, r.plant) : null
+                ),
+                /* @__PURE__ */ React.createElement(
+                  "span",
+                  { className: "font-mono font-bold shrink-0 flex items-center gap-2" },
+                  /* @__PURE__ */ React.createElement("span", { className: dark ? "text-amber-300" : "text-rose-600" }, r.score, " \u0E04\u0E30\u0E41\u0E19\u0E19"),
+                  /* @__PURE__ */ React.createElement("span", { className: dark ? "text-emerald-400 text-[11px]" : "text-emerald-600 text-[11px]" }, Number(r.timeSec || 0).toFixed(3), " \u0E27\u0E34")
+                )
+              );
+            })
+          )
+    );
+  };
   return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen bg-gradient-to-b from-slate-950 via-rose-950 to-slate-950 text-white p-4 flex flex-col items-center" }, /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex items-center justify-between mb-4 pt-1" }, /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -599,15 +703,7 @@ function BeatTheBossContent() {
       className: "w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 font-black text-base shadow-xl active:scale-95 transition"
     },
     "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E31\u0E1A\u0E40\u0E27\u0E25\u0E32! \u0E25\u0E38\u0E22\u0E40\u0E25\u0E22 \u{1F525}"
-  )), records.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-white/5 border border-white/10 rounded-2xl p-4" }, /* @__PURE__ */ React.createElement("h2", { className: "text-xs font-extrabold text-amber-300 flex items-center gap-1.5 mb-2" }, /* @__PURE__ */ React.createElement(Trophy, { className: "w-4 h-4" }), " \u0E2A\u0E16\u0E34\u0E15\u0E34\u0E40\u0E23\u0E47\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E43\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E19\u0E35\u0E49"), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, records.slice(0, 5).map((r, i) => /* @__PURE__ */ React.createElement(
-    "div",
-    {
-      key: `${r.empId}-${i}`,
-      className: "flex items-center justify-between text-xs bg-black/25 px-3 py-2 rounded-xl"
-    },
-    /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", { className: "text-amber-400 mr-1.5" }, "#", i + 1), r.name),
-    /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-emerald-400" }, (r.timeMs / 1e3).toFixed(3), " \u0E27\u0E34")
-  ))))), step === "COUNTDOWN" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex-1 flex flex-col items-center justify-center gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "opacity-75 scale-90" }, renderBossAvatar("w-36 h-36")), /* @__PURE__ */ React.createElement(
+  )), renderLeaderboard(true)), step === "COUNTDOWN" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex-1 flex flex-col items-center justify-center gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "opacity-75 scale-90" }, renderBossAvatar("w-36 h-36")), /* @__PURE__ */ React.createElement(
     "div",
     {
       key: countdownNum,
@@ -680,15 +776,7 @@ function BeatTheBossContent() {
       className: `w-full py-3 rounded-2xl font-black text-sm transition shadow-lg ${ultCharge >= 20 ? "bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white animate-bounce" : "bg-white/10 text-slate-300 border border-white/15"}`
     },
     ultCharge >= 20 ? "💥 อัลติ! ปาใบลาพักร้อน (-350 HP)" : `⚡ สะสมพลังอัลติ (${ultCharge}/20)`
-  ), /* @__PURE__ */ React.createElement("p", { className: "text-center text-xs text-rose-200 font-bold animate-pulse" }, weapon.emoji, " \u0E41\u0E15\u0E30\u0E15\u0E31\u0E27\u0E1A\u0E2D\u0E2A\u0E23\u0E31\u0E27\u0E46 \u0E43\u0E2B\u0E49 HP \u0E2B\u0E21\u0E14\u0E44\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14! (\u0E01\u0E14\u0E04\u0E23\u0E1A 25 \u0E17\u0E35\u0E15\u0E34\u0E14 FEVER \u{1F525})"))), step === "RESULT" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement(ConfettiBurst, { active: true }), /* @__PURE__ */ React.createElement("div", { className: "bg-white text-slate-900 rounded-3xl p-6 shadow-2xl text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "w-16 h-16 bg-amber-100 text-amber-500 rounded-2xl flex items-center justify-center mx-auto" }, /* @__PURE__ */ React.createElement(Sparkles, { className: "w-9 h-9" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-extrabold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full" }, "\u0E19\u0E47\u0E2D\u0E01\u0E40\u0E2D\u0E32\u0E17\u0E4C\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08!"), /* @__PURE__ */ React.createElement("h2", { className: "text-4xl font-black text-slate-900 mt-2 font-mono" }, (elapsedMs / 1e3).toFixed(3), " \u0E27\u0E34"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "\u0E01\u0E14\u0E44\u0E1B\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 ", taps, " \u0E04\u0E23\u0E31\u0E49\u0E07 (\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22", " ", elapsedMs > 0 ? (taps / (elapsedMs / 1e3)).toFixed(1) : taps, " \u0E04\u0E23\u0E31\u0E49\u0E07/\u0E27\u0E34\u0E19\u0E32\u0E17\u0E35)")), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-extrabold text-slate-700 flex items-center gap-1.5 mb-2" }, /* @__PURE__ */ React.createElement(Trophy, { className: "w-4 h-4 text-amber-500" }), " \u0E15\u0E32\u0E23\u0E32\u0E07\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E40\u0E27\u0E25\u0E32 (Top 5)"), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, records.slice(0, 5).map((r, i) => /* @__PURE__ */ React.createElement(
-    "div",
-    {
-      key: `${r.empId}-${i}`,
-      className: "flex items-center justify-between text-xs bg-white px-3 py-2 rounded-xl border border-slate-100"
-    },
-    /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("span", { className: "text-amber-600 mr-1.5" }, "#", i + 1), r.name),
-    /* @__PURE__ */ React.createElement("span", { className: "font-mono font-black text-emerald-600" }, (r.timeMs / 1e3).toFixed(3), " \u0E27\u0E34")
-  )))), saving && /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-400" }, "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E40\u0E02\u0E49\u0E32\u0E23\u0E30\u0E1A\u0E1A..."), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2.5 pt-1" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-center text-xs text-rose-200 font-bold animate-pulse" }, weapon.emoji, " \u0E41\u0E15\u0E30\u0E15\u0E31\u0E27\u0E1A\u0E2D\u0E2A\u0E23\u0E31\u0E27\u0E46 \u0E43\u0E2B\u0E49 HP \u0E2B\u0E21\u0E14\u0E44\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14! (\u0E01\u0E14\u0E04\u0E23\u0E1A 25 \u0E17\u0E35\u0E15\u0E34\u0E14 FEVER \u{1F525})"))), step === "RESULT" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement(ConfettiBurst, { active: true }), /* @__PURE__ */ React.createElement("div", { className: "bg-white text-slate-900 rounded-3xl p-6 shadow-2xl text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "w-16 h-16 bg-amber-100 text-amber-500 rounded-2xl flex items-center justify-center mx-auto" }, /* @__PURE__ */ React.createElement(Sparkles, { className: "w-9 h-9" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-extrabold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full" }, "\u0E19\u0E47\u0E2D\u0E01\u0E40\u0E2D\u0E32\u0E17\u0E4C\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08!"), /* @__PURE__ */ React.createElement("h2", { className: "text-4xl font-black text-slate-900 mt-2 font-mono" }, (elapsedMs / 1e3).toFixed(3), " \u0E27\u0E34"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "\u0E01\u0E14\u0E44\u0E1B\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 ", taps, " \u0E04\u0E23\u0E31\u0E49\u0E07 (\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22", " ", elapsedMs > 0 ? (taps / (elapsedMs / 1e3)).toFixed(1) : taps, " \u0E04\u0E23\u0E31\u0E49\u0E07/\u0E27\u0E34\u0E19\u0E32\u0E17\u0E35)")), renderLeaderboard(false), saving && /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-400" }, "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E40\u0E02\u0E49\u0E32\u0E23\u0E30\u0E1A\u0E1A..."), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2.5 pt-1" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
