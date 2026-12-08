@@ -194,7 +194,7 @@ function collectData_() {
 
     for (let i = 1; i < rows.length; i++) {
       const empId = String(rows[i][src.empCol] || "").trim();
-      if (!empId || empId === "-" || empId === "ผู้ท้าชิง") continue;
+      if (!empId || empId === "-" || empId === "ผู้ท้าชิง" || /^d[a-z0-9]{12,}$/i.test(empId)) continue;
       const p = ensurePerson(empId);
       if (nmIdx >= 0 && !p.fullName) {
         const fn = String(rows[i][nmIdx] || "").trim();
