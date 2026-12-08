@@ -36,10 +36,21 @@ select,input[type=search]{border:2px solid #BBD7FA;border-radius:12px;padding:6p
 table{width:100%;border-collapse:collapse;min-width:620px}
 th,td{padding:10px 8px;text-align:left;border-bottom:1.5px solid #E6F0FC}
 th{font-size:.82rem;color:#5A769E;font-weight:700;white-space:nowrap}
+th small{display:block;font-size:.7rem;font-weight:500;color:#8A9BB5}
 td{font-size:.94rem;font-weight:600}
 td.num,th.num{text-align:right}
 .badge{display:inline-block;background:#EAF4FF;color:var(--blue);border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:700}
 .tot{color:var(--blue);font-weight:800;font-size:1.05rem}
+.zero{color:#C3D2E6;font-weight:500}
+th.focus-col,td.focus-col{background:#EFF6FF;color:var(--blue);font-weight:800}
+td.focus-col{font-size:1.05rem}
+.search-box{display:inline-flex;gap:6px;align-items:center}
+.pager{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:16px;padding-top:12px;border-top:1.5px solid #E6F0FC}
+.pg-btn{border:2px solid #BBD7FA;background:#fff;color:var(--blue);border-radius:10px;padding:5px 11px;font-size:.84rem;font-weight:700;cursor:pointer;min-width:36px}
+.pg-btn:hover:not(:disabled){background:#EAF4FF}
+.pg-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pg-btn:disabled{opacity:.45;cursor:not-allowed}
+.pg-info{font-size:.82rem;color:#5A769E;font-weight:700;margin:0 6px}
 </style>
 </head>
 <body>
@@ -65,42 +76,46 @@ td.num,th.num{text-align:right}
           <option value="ALL">🏭 ทุกโรงงาน</option>
         </select>
         <select id="sortBy">
-          <option value="totalScore">🏆 คะแนนรวมทุกฐาน</option>
+          <option value="totalScore">🏆 คะแนนรวม (6 ฐานหลัก)</option>
           <option value="commitment">💙 ฐาน 1 Commitment</option>
           <option value="quiz">❓ ฐาน 2 Quiz</option>
           <option value="walk">🔍 ฐาน 3 Walk</option>
           <option value="kaizen">💡 ฐาน 4 Kaizen</option>
           <option value="green">🌱 ฐาน 5 Go Green</option>
           <option value="mind">💜 ฐาน 6 Mind</option>
-          <option value="boss">🥊 Beat The Boss</option>
+          <option value="bossRaw">🥊 Beat The Boss (แยกต่างหาก)</option>
         </select>
-        <input type="search" id="searchEmp" placeholder="ค้นหารหัสพนักงาน…" aria-label="ค้นหารหัสพนักงาน">
+        <div class="search-box">
+          <input type="search" id="searchEmp" placeholder="ค้นหารหัสพนักงาน…" aria-label="ค้นหารหัสพนักงาน">
+          <button class="btn-sm" id="searchBtn" type="button">🔍 ค้นหา</button>
+        </div>
         <button class="btn-sm" id="reloadBtn" type="button">🔄 รีเฟรช</button>
       </div>
     </div>
 
-    <p style="margin:0 0 10px;font-size:.82rem;color:#5A769E">เกณฑ์คะแนนรวม: ฐาน 1–3 เต็ม 100 · ฐาน 4–5 ส่ง 100 (+โบนัสโหวตละ 5 สูงสุด +50) · ฐาน 6 ครบ 100 · Boss โบนัส 0–50</p>
+    <p id="ruleNote" style="margin:0 0 10px;font-size:.82rem;color:#5A769E">เกณฑ์คะแนนรวม (6 ฐานหลัก): ฐาน 1–3 เต็ม 100 · ฐาน 4–5 ส่ง 100 (+โบนัสโหวตละ 5 สูงสุด +50) · ฐาน 6 ครบ 100 · Beat The Boss แยกต่างหากไม่นับรวม</p>
     <div class="tbl-wrap">
       <table>
         <thead>
-          <tr>
+          <tr id="theadRow">
             <th>#</th>
             <th>รหัสพนักงาน</th>
             <th>โรงงาน</th>
-            <th class="num">ฐาน 1</th>
-            <th class="num">ฐาน 2</th>
-            <th class="num">ฐาน 3</th>
-            <th class="num">ฐาน 4</th>
-            <th class="num">ฐาน 5</th>
-            <th class="num">ฐาน 6</th>
-            <th class="num">Boss</th>
+            <th class="num">ฐาน 1<small>Commitment</small></th>
+            <th class="num">ฐาน 2<small>Quiz</small></th>
+            <th class="num">ฐาน 3<small>Walk</small></th>
+            <th class="num">ฐาน 4<small>Kaizen</small></th>
+            <th class="num">ฐาน 5<small>Go Green</small></th>
+            <th class="num">ฐาน 6<small>Mind</small></th>
             <th class="num">เล่นแล้ว</th>
-            <th class="num">คะแนนรวม</th>
+            <th class="num">คะแนนรวม 6 ฐาน</th>
+            <th class="num">Boss (แยก)</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
+    <div id="pager" class="pager" hidden></div>
   </section>
 </main>
 
@@ -110,21 +125,55 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let allRows = [];
+const PAGE_SIZE = 10;
+let currentPage = 1;
+
+const STATION_META = {
+  totalScore: {
+    title: "คะแนนรวม 6 ฐาน",
+    rule: "เกณฑ์คะแนนรวม (6 ฐานหลัก): ฐาน 1–3 เต็ม 100 · ฐาน 4–5 ส่ง 100 (+โบนัสโหวตละ 5 สูงสุด +50) · ฐาน 6 ครบ 100 · Beat The Boss แยกต่างหากไม่นับรวม"
+  },
+  commitment: { title: "ฐาน 1 Commitment", max: "เต็ม 100", rule: "💙 ฐาน 1 Safety Commitment: แสดงเฉพาะผู้ที่มีคะแนนฐานนี้ (เทียบเต็ม 100 คะแนน · ยึดรอบแรก)" },
+  quiz:       { title: "ฐาน 2 Quiz",       max: "เต็ม 100", rule: "❓ ฐาน 2 Safety Quiz: แสดงเฉพาะผู้ที่มีคะแนนฐานนี้ (เทียบเต็ม 100 คะแนน · ยึดรอบแรก)" },
+  walk:       { title: "ฐาน 3 Walk",       max: "เต็ม 100", rule: "🔍 ฐาน 3 Safety Walk: แสดงเฉพาะผู้ที่มีคะแนนฐานนี้ (เทียบเต็ม 100 คะแนน · ยึดรอบแรก)" },
+  kaizen:     { title: "ฐาน 4 Kaizen",     max: "เต็ม 150", rule: "💡 ฐาน 4 Safety Kaizen: ส่งไอเดีย 100 + โบนัสโหวตละ 5 สูงสุด +50 (เต็ม 150 คะแนน)" },
+  green:      { title: "ฐาน 5 Go Green",   max: "เต็ม 150", rule: "🌱 ฐาน 5 Safety Go Green: ส่งไอเดีย 100 + โบนัสถูกใจละ 5 สูงสุด +50 (เต็ม 150 คะแนน)" },
+  mind:       { title: "ฐาน 6 Mind",       max: "เต็ม 100", rule: "💜 ฐาน 6 Safety Mind: ร่วมกิจกรรมบนกำแพงกำลังใจ รับ 100 คะแนน" },
+  bossRaw:    { title: "Beat The Boss",    max: "คะแนนความเร็ว", rule: "🥊 Beat The Boss (แยกต่างหาก): วัดจากความเร็วในการปราบบอส ยิ่งไวคะแนนยิ่งสูง (เล่นซ้ำได้ ยึดสถิติที่ดีที่สุด)" }
+};
+
+function fmtCell(v) {
+  return v > 0 ? Number(v).toLocaleString() : `<span class="zero">-</span>`;
+}
 
 function render() {
   const pl = $("plantFilter").value;
   const sortKey = $("sortBy").value;
   const q = $("searchEmp").value.trim().toLowerCase();
+  const meta = STATION_META[sortKey] || STATION_META.totalScore;
+  const isAll = sortKey === "totalScore";
+
+  $("ruleNote").textContent = meta.rule;
 
   let list = allRows.filter(r => {
     if (pl !== "ALL" && r.plant !== pl && !(r.plants || []).includes(pl)) return false;
     if (q && !String(r.empId).toLowerCase().includes(q)) return false;
-    return true;
+    if (!isAll) return (r[sortKey] || 0) > 0;
+    return (r.totalScore || 0) > 0 || (r.stationsCount || 0) > 0;
   });
 
   list.sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0) || b.totalScore - a.totalScore || b.stationsCount - a.stationsCount);
 
-  $("countText").textContent = `แสดง ${list.length} รหัสพนักงาน`;
+  const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  currentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIdx = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = list.slice(startIdx, startIdx + PAGE_SIZE);
+  const showFrom = list.length ? startIdx + 1 : 0;
+  const showTo = startIdx + pageRows.length;
+
+  $("countText").textContent = isAll
+    ? `แสดง ${showFrom}–${showTo} จาก ${list.length} รหัสพนักงาน`
+    : `${meta.title} · แสดง ${showFrom}–${showTo} จาก ${list.length} คน`;
 
   const top3 = list.slice(0, 3);
   $("podium").hidden = top3.length === 0;
@@ -134,26 +183,101 @@ function render() {
       <div class="eid">${esc(r.empId)}</div>
       <span class="pl">🏭 ${esc(r.plant || "-")}</span>
       <div class="sc">${Number(r[sortKey] || 0).toLocaleString()} คะแนน</div>
-      <small style="color:#5A769E">เล่นแล้ว ${r.stationsCount} กิจกรรม</small>
+      <small style="color:#5A769E">${isAll ? `เล่นแล้ว ${r.stationsCount}/6 ฐาน` : `${meta.title} · รวม ${Number(r.totalScore || 0).toLocaleString()}`}</small>
     </div>
   `).join("");
 
-  $("tbody").innerHTML = list.length ? list.map((r, i) => `
-    <tr>
-      <td>${["🥇", "🥈", "🥉"][i] || (i + 1)}</td>
-      <td><b>${esc(r.empId)}</b></td>
-      <td><span class="badge">${esc(r.plant || "-")}</span></td>
-      <td class="num">${r.commitment || 0}</td>
-      <td class="num">${r.quiz || 0}</td>
-      <td class="num">${r.walk || 0}</td>
-      <td class="num">${r.kaizen || 0}</td>
-      <td class="num">${r.green || 0}</td>
-      <td class="num">${r.mind || 0}</td>
-      <td class="num">${r.boss || 0}</td>
-      <td class="num">${r.stationsCount} ฐาน</td>
-      <td class="num tot">${Number(r.totalScore || 0).toLocaleString()}</td>
-    </tr>
-  `).join("") : `<tr><td colspan="12" style="text-align:center;padding:20px;color:#5A769E">ไม่พบข้อมูลคะแนน</td></tr>`;
+  if (isAll) {
+    $("theadRow").innerHTML = `
+      <th>#</th>
+      <th>รหัสพนักงาน</th>
+      <th>โรงงาน</th>
+      <th class="num">ฐาน 1<small>Commitment</small></th>
+      <th class="num">ฐาน 2<small>Quiz</small></th>
+      <th class="num">ฐาน 3<small>Walk</small></th>
+      <th class="num">ฐาน 4<small>Kaizen</small></th>
+      <th class="num">ฐาน 5<small>Go Green</small></th>
+      <th class="num">ฐาน 6<small>Mind</small></th>
+      <th class="num">เล่นแล้ว</th>
+      <th class="num">คะแนนรวม 6 ฐาน</th>
+      <th class="num">Boss (แยก)</th>
+    `;
+    $("tbody").innerHTML = pageRows.length ? pageRows.map((r, i) => {
+      const rank = startIdx + i;
+      return `
+      <tr>
+        <td>${["🥇", "🥈", "🥉"][rank] || (rank + 1)}</td>
+        <td><b>${esc(r.empId)}</b></td>
+        <td><span class="badge">${esc(r.plant || "-")}</span></td>
+        <td class="num">${fmtCell(r.commitment)}</td>
+        <td class="num">${fmtCell(r.quiz)}</td>
+        <td class="num">${fmtCell(r.walk)}</td>
+        <td class="num">${fmtCell(r.kaizen)}</td>
+        <td class="num">${fmtCell(r.green)}</td>
+        <td class="num">${fmtCell(r.mind)}</td>
+        <td class="num">${r.stationsCount}/6 ฐาน</td>
+        <td class="num tot">${Number(r.totalScore || 0).toLocaleString()}</td>
+        <td class="num" style="color:#8A9BB5">${r.bossRaw ? Number(r.bossRaw).toLocaleString() : "-"}</td>
+      </tr>
+    `; }).join("") : `<tr><td colspan="12" style="text-align:center;padding:20px;color:#5A769E">ไม่พบข้อมูลคะแนน</td></tr>`;
+  } else {
+    $("theadRow").innerHTML = `
+      <th>#</th>
+      <th>รหัสพนักงาน</th>
+      <th>โรงงาน</th>
+      <th class="num focus-col">คะแนน ${esc(meta.title)}<small>${esc(meta.max)}</small></th>
+      <th class="num">เล่นแล้ว<small>6 ฐานหลัก</small></th>
+      <th class="num">คะแนนรวม<small>6 ฐานหลัก</small></th>
+    `;
+    $("tbody").innerHTML = pageRows.length ? pageRows.map((r, i) => {
+      const rank = startIdx + i;
+      return `
+      <tr>
+        <td>${["🥇", "🥈", "🥉"][rank] || (rank + 1)}</td>
+        <td><b>${esc(r.empId)}</b></td>
+        <td><span class="badge">${esc(r.plant || "-")}</span></td>
+        <td class="num focus-col">${Number(r[sortKey] || 0).toLocaleString()}</td>
+        <td class="num">${r.stationsCount}/6 ฐาน</td>
+        <td class="num">${Number(r.totalScore || 0).toLocaleString()}</td>
+      </tr>
+    `; }).join("") : `<tr><td colspan="6" style="text-align:center;padding:20px;color:#5A769E">ยังไม่มีผู้มีคะแนนใน ${esc(meta.title)}</td></tr>`;
+  }
+
+  renderPager(list.length, totalPages);
+}
+
+function renderPager(totalItems, totalPages) {
+  const pager = $("pager");
+  if (totalItems <= PAGE_SIZE) {
+    pager.hidden = true;
+    pager.innerHTML = "";
+    return;
+  }
+  pager.hidden = false;
+  const pages = [];
+  for (let p = 1; p <= totalPages; p++) {
+    if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+      pages.push(p);
+    } else if (pages[pages.length - 1] !== "…") {
+      pages.push("…");
+    }
+  }
+  pager.innerHTML = `
+    <button class="pg-btn" type="button" data-p="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>◀ ก่อนหน้า</button>
+    ${pages.map(p => p === "…"
+      ? `<span class="pg-info">…</span>`
+      : `<button class="pg-btn${p === currentPage ? " active" : ""}" type="button" data-p="${p}">${p}</button>`
+    ).join("")}
+    <button class="pg-btn" type="button" data-p="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>ถัดไป ▶</button>
+    <span class="pg-info">หน้า ${currentPage}/${totalPages}</span>
+  `;
+  pager.querySelectorAll("button[data-p]").forEach(btn => {
+    btn.onclick = () => {
+      currentPage = Number(btn.dataset.p) || 1;
+      render();
+      document.querySelector(".card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  });
 }
 
 async function loadLeaderboard() {
@@ -174,9 +298,16 @@ async function loadLeaderboard() {
   render();
 }
 
-$("plantFilter").onchange = render;
-$("sortBy").onchange = render;
-$("searchEmp").oninput = render;
+function applyFilters() {
+  currentPage = 1;
+  render();
+}
+
+$("plantFilter").onchange = applyFilters;
+$("sortBy").onchange = applyFilters;
+$("searchEmp").oninput = applyFilters;
+$("searchEmp").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); applyFilters(); } };
+$("searchBtn").onclick = applyFilters;
 $("reloadBtn").onclick = loadLeaderboard;
 
 loadLeaderboard();
