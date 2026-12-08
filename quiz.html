@@ -174,18 +174,18 @@ $("opts").onclick=e=>{const b=e.target.closest(".op");if(b&&!lock)fin(+b.dataset
 $("l5").onclick=()=>{if(lock||!h5)return;h5=0;const w=[...document.querySelectorAll(".op")].filter(b=>!O[b.dataset.i].ok);sh(w).slice(0,2).forEach(b=>b.classList.add("gone"));$("l5").disabled=true;$("l5").textContent="✂️ 50:50 (0)";S(500,.2,"triangle")};
 $("lt").onclick=()=>{if(lock||!ht)return;ht=0;left+=5000;$("lt").disabled=true;$("lt").textContent="⏰ +5 วิ (0)";S(800,.2,"triangle");fx("+5 วิ",$("sec"));paint()};
 function fin(i){if(lock)return;lock=1;clearInterval(tm);const q=Q[qi],ok=i>=0&&O[i].ok;totMs+=MT-left;let pts=0;
-document.querySelectorAll(".op").forEach(b=>{const k=+b.dataset.i;if(O[k].ok)b.classList.add("ok");else if(k==i)b.classList.add("bad");b.style.pointerEvents="none"});
+document.querySelectorAll(".op").forEach(b=>{const k=+b.dataset.i;if(ok&&O[k].ok)b.classList.add("ok");else if(!ok&&k==i)b.classList.add("bad");b.style.pointerEvents="none"});
 if(ok){streak++;maxS=Math.max(maxS,streak);okN++;pts=100+Math.round(Math.min(1,left/MT)*50)+Math.min(streak-1,5)*10;sc+=pts;cnt($("sc"),sc,600);fx("+"+pts,document.querySelector(".op.ok"));J([72,76,79,84].slice(0,2+Math.min(streak,2)));if(streak>=3)cf(25)}
 else{streak=0;J([55,50],"sawtooth",.08)}
 rs.push({ok,pts,i:qi});$("stk").className=streak>1?"on":"";$("stk").textContent="🔥 x"+streak;
-const m=ok?["เยี่ยมไปเลย!","ถูกต้อง!","เก่งมาก!","สุดยอด!"]:i<0?["หมดเวลา!"]:["เกือบแล้ว!","ไม่เป็นไรนะ","ข้อหน้าเอาใหม่!"];
-$("fm").innerHTML="🐻<i>⛑️</i><u>"+(ok?"🎉":i<0?"⏰":"💪")+"</u>";$("fh").textContent=m[Math.floor(Math.random()*m.length)]+(ok?" +"+pts:"");$("fp").textContent=q[3];$("nx").textContent=qi<9?"ข้อต่อไป ▶":"ดูผลสรุป 🏁";$("fb").hidden=false;setTimeout(()=>$("fb").scrollIntoView({behavior:"smooth",block:"nearest"}),150)}
+const m=ok?["เยี่ยมไปเลย!","ถูกต้อง!","เก่งมาก!","สุดยอด!"]:i<0?["หมดเวลา!"]:["ยังไม่ถูก!","ไม่เป็นไรนะ","ข้อหน้าเอาใหม่!"];
+$("fm").innerHTML="🐻<i>⛑️</i><u>"+(ok?"🎉":i<0?"⏰":"💪")+"</u>";$("fh").textContent=m[Math.floor(Math.random()*m.length)]+(ok?" +"+pts:"");$("fp").textContent=ok?q[3]:"ไม่แสดงเฉลยเพื่อป้องกันการส่งต่อคำตอบ";$("nx").textContent=qi<9?"ข้อต่อไป ▶":"ดูผลสรุป 🏁";$("fb").hidden=false;setTimeout(()=>$("fb").scrollIntoView({behavior:"smooth",block:"nearest"}),150)}
 $("nx").onclick=()=>{if(qi<9){qi++;load();window.scrollTo({top:0,behavior:"smooth"})}else finish()};
 function finish(){mode=0;show("res");const r=okN==10?["🏆","Safety Champion","🎉","เต็ม 10 ข้อ! คุณคือแชมป์ความปลอดภัยตัวจริง พี่หมีภูมิใจสุดๆ!"]:okN>=8?["🦸","Safety Hero","👍","เก่งมาก! ความรู้แน่นสุดๆ อีกนิดก็เต็มแล้วนะ"]:okN>=6?["⭐","Safety Star","💪","ดีเลย! ลองทบทวนข้อที่พลาดแล้วมาท้าอีกรอบนะ"]:["🌱","Safety Starter","🔍","ไม่เป็นไร! อ่านเฉลยด้านล่างแล้วลองใหม่ รับรองเก่งขึ้นแน่!"];
 $("medal").textContent=r[0];$("rank").textContent=r[1];$("rb").innerHTML="🐻<i>⛑️</i><u>"+r[2]+"</u>";$("rm").textContent=r[3];$("rp").textContent="";
 const st=okN>=9?3:okN>=7?2:okN>=5?1:0;[...$("stars").children].forEach((e,i)=>{e.className="";if(i<st)setTimeout(()=>{e.className="on";S(523*Math.pow(1.26,i),.35,"square",.12)},900+i*450)});
 cnt($("ts"),sc,1500);cnt($("tc"),okN,1000);$("tk").textContent="x"+maxS;$("tt").textContent=(totMs/1000).toFixed(1);
-$("rv").innerHTML=rs.map(x=>{const q=Q[x.i];return`<div class="li"><div>${x.ok?"✅":"❌"}</div><div><b>${x.i+1}. ${esc(q[0])}</b><em>คำตอบ: ${esc(q[1][q[2]])}</em><em>${esc(q[3])}</em></div></div>`}).join("");
+$("rv").innerHTML=rs.map(x=>{const q=Q[x.i];return`<div class="li"><div>${x.ok?"✅":"❌"}</div><div><b>${x.i+1}. ${esc(q[0])}</b><em>${x.ok?"ตอบถูก (+"+x.pts+" คะแนน)":"ตอบผิด (ซ่อนเฉลยเพื่อป้องกันการโกง)"}</em></div></div>`}).join("");
 if(okN>=6){cf();setTimeout(()=>J(okN==10?[72,72,76,79,84,88,91]:[72,76,79,84]),400)}else J([67,64,60,64],"triangle");if(okN==10){setTimeout(cf,800);setTimeout(cf,1600)}
 save()}
 $("again").onclick=()=>{J([72,76,79,84]);start()};

@@ -224,10 +224,10 @@ else{combo=0;wrongs++;$("combo").className="";left-=2000;t0=t0;fx(x,y,"✖ -2 �
 function cf(){const c=["#E63946","#FFC928","#2BB673","#4DA3FF","#fff"];for(let i=0;i<50;i++){const d=document.createElement("i");d.className="cf";d.style.left=Math.random()*100+"vw";d.style.background=c[i%5];d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}}
 function end(){if(!run)return;run=0;mode=0;lend=1;clearInterval(tm);const n=found.size,all=n==10;let bonus=0;if(all){if(left>=15000)fast=1;bonus=Math.max(0,Math.ceil(left/1000))*10;sc+=bonus;cf();jingle([72,76,79,84,88])}else jingle([59,56,52,47],"triangle");
 $("sc").textContent=sc;tot+=n;per.push([L[lv].t,n,bonus,L[lv].p.map((p,i)=>i).filter(i=>!found.has(i)),lv]);const d=L[lv];
-$("mkl").innerHTML="";d.p.forEach((p,i)=>mk(p[0],p[1],found.has(i)?"ok":"miss",i+1));
+$("mkl").innerHTML="";d.p.forEach((p,i)=>{if(found.has(i))mk(p[0],p[1],"ok","✓")});
 $("rt").textContent=all?"🎉 ยอดเยี่ยม! พบครบทุกจุด":(left<=0?"⏰ หมดเวลา":"จบด่าน");
-$("rs").textContent="พบ "+n+"/10 จุด"+(bonus?" · โบนัสเวลา +"+bonus:"")+" · เลขบนภาพตรงกับเฉลยด้านล่าง"+(n<10?" (วงประสีเหลือง = จุดที่พลาด)":"");
-$("rl").innerHTML=d.p.map((p,i)=>"<div class='li'><div>"+(found.has(i)?"✅":"⚠️")+"</div><div><b>"+(i+1)+". "+p[2]+"</b><em>"+p[3]+"</em></div></div>").join("");
+$("rs").textContent="พบ "+n+"/10 จุด"+(bonus?" · โบนัสเวลา +"+bonus:"")+(n<10?" (ซ่อนเฉลยจุดที่พลาดเพื่อป้องกันการโกง)":"");
+$("rl").innerHTML=d.p.map((p,i)=>found.has(i)?"<div class='li'><div>✅</div><div><b>"+p[2]+"</b><em>"+p[3]+"</em></div></div>":"").join("");
 $("nx").textContent=lv<2?"ด่านต่อไป ▶":"ดูผลสรุป 🏁";$("hint").disabled=$("frz").disabled=true;setTimeout(()=>{$("res").hidden=false;$("res").scrollIntoView({behavior:"smooth",block:"nearest"})},all?900:500)}
 $("nx").onclick=()=>{if(lv<2){lv++;load();window.scrollTo({top:0,behavior:"smooth"})}else fin()};
 init();
@@ -266,8 +266,7 @@ setTimeout(()=>document.querySelectorAll("#per u").forEach(u=>u.style.width=u.da
 const B=[["🎯","แม่นยำ","จิ้มพลาด ≤ 3 ครั้ง",wrongs<=3],["🔥","คอมโบเทพ","คอมโบ x6 ขึ้นไป",maxC>=6],["⚡","ว่องไว","เคลียร์ด่านเหลือ ≥ 15 วิ",fast],["🛡️","ไม่พึ่งตัวช่วย","ไม่ใช้ใบ้/หยุดเวลา",!used],["🏆","ครบ 30 จุด","เก่งที่สุด!",tot==30],["🌟","สถิติใหม่","คะแนนสูงสุดของคุณ",nr]];
 $("bd").innerHTML=B.map(x=>"<div class='bd'><i>"+x[0]+"</i><b>"+x[1]+"</b><br><small>"+x[2]+"</small></div>").join("");$("bc").textContent="("+B.filter(x=>x[3]).length+"/6)";
 let k=0;B.forEach((x,i)=>{if(x[3]){k++;setTimeout(()=>{$("bd").children[i].classList.add("on");S(700+i*90,.2,"triangle",.14)},1800+k*350)}});
-const ms=[];per.forEach(p=>p[3].forEach(i=>ms.push(L[p[4]].p[i])));$("rv").hidden=!ms.length;$("rv").open=false;
-$("rvs").textContent="📖 ทบทวนจุดเสี่ยงที่พลาด ("+ms.length+")";$("rvl").innerHTML=ms.map(p=>"<div class='li'><div>⚠️</div><div><b>"+p[2]+"</b><em>"+p[3]+"</em></div></div>").join("");
+$("rv").hidden=true;
 if(off){cf();setTimeout(()=>jingle(hero?[72,72,76,79,84,88,91]:[72,76,79,84]),400)}else jingle([67,64,60,64],"triangle");if(hero){setTimeout(cf,800);setTimeout(cf,1600)}
 }
 $("rb").onclick=()=>{const e=$("rb");e.classList.remove("jump");void e.offsetWidth;e.classList.add("jump");S(440,.1,"square");setTimeout(()=>S(660,.15,"square"),100)};

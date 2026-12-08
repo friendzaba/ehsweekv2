@@ -92,6 +92,7 @@ function collectData_() {
         plant: "",
         plants: new Set(),
         stations: new Set(),
+        mainStations: new Set(),
         commitment: 0,
         quiz: 0,
         walk: 0,
@@ -194,12 +195,19 @@ function collectData_() {
       if (!empId || empId === "-" || empId === "ผู้ท้าชิง") continue;
       const p = ensurePerson(empId);
       p.stations.add(src.label);
+      if (src.scoreField !== "boss") p.mainStations.add(src.label);
       if (plIdx >= 0) addPlant(p, rows[i][plIdx]);
       if (src.scoreField) {
         let val = 0;
         if (scIdx >= 0) val = Number(rows[i][scIdx]) || 0;
         else if (src.scoreField === "commitment") val = (Number(rows[i][4]) || 0) * 10;
-        if (val > p[src.scoreField]) p[src.scoreField] = val;
+        // ยึดคะแนนรอบแรกสุด (First Attempt Only) ยกเว้น Beat The Boss ที่เล่นซ้ำได้
+        if (src.scoreField === "boss") {
+          if (val > p.boss) p.boss = val;
+        } else if (!p[src.scoreField + "_set"]) {
+          p[src.scoreField] = val;
+          p[src.scoreField + "_set"] = true;
+        }
       }
     }
   });
@@ -249,7 +257,7 @@ function doGet(e) {
     return jsonOut_({ participants: participants, plants: data.plants, total: participants.length });
   }
 
-  // Overall Leaderboard: รวมคะแนนสูงสุดทุกฐาน (ปรับสเกลให้สมดุลฐานละ ~100, Boss โบนัส 0-50)
+  // Overall Leaderboard: รวมคะแนน 6 ฐานหลัก (แยก Beat The Boss ไม่นำมารวม)
   if (type === "leaderboard") {
     const data = collectData_();
     const scale = (val, maxRaw, maxOut) => val > 0 ? Math.min(maxOut, Math.max(10, Math.round((val / maxRaw) * maxOut))) : 0;
@@ -260,8 +268,8 @@ function doGet(e) {
       const c4 = p.kaizen;
       const c5 = p.green;
       const c6 = p.mind;
-      const cb = scale(p.boss, 3000, 50);
-      const totalScore = c1 + c2 + c3 + c4 + c5 + c6 + cb;
+      const cb = scale(p.boss, 3000, 100);
+      const totalScore = c1 + c2 + c3 + c4 + c5 + c6;
       return {
         empId: p.empId,
         plant: p.plant || "-",
@@ -273,8 +281,9 @@ function doGet(e) {
         green: c5,
         mind: c6,
         boss: cb,
+        bossRaw: p.boss,
         totalScore: totalScore,
-        stationsCount: p.stations.size,
+        stationsCount: p.mainStations.size,
         stations: Array.from(p.stations)
       };
     }).sort((a, b) => b.totalScore - a.totalScore || b.stationsCount - a.stationsCount);
@@ -299,7 +308,7 @@ function doGet(e) {
         ms: Number(r[4]) || 0
       };
       const prev = best[nm];
-      if (!prev || item.score > prev.score || (item.score === prev.score && item.ms < prev.ms)) {
+      if (!prev) {
         best[nm] = item;
       }
     }
