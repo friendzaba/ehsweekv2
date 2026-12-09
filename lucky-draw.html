@@ -82,6 +82,7 @@ button,select{font:inherit;color:inherit}
         </select>
         <select id="filter">
           <option value="ALL">ทุกฐานรวมกัน</option>
+          <option value="ALL_6">🏆 ครบทั้ง 6 ฐานหลัก</option>
           <option value="ฐาน 1 Commitment">ฐาน 1 Commitment</option>
           <option value="ฐาน 2 Quiz">ฐาน 2 Quiz</option>
           <option value="ฐาน 3 Walk">ฐาน 3 Walk</option>
@@ -149,11 +150,13 @@ function boom() {
   })();
 }
 
+const MAIN_STATIONS = ["ฐาน 1 Commitment", "ฐาน 2 Quiz", "ฐาน 3 Walk", "ฐาน 4 Kaizen", "ฐาน 5 Go Green", "ฐาน 6 Mind"];
 function getFiltered() {
   const f = $("filter").value;
   const pl = $("plantFilter").value;
   return allParticipants.filter(p => {
     if (pl !== "ALL" && p.plant !== pl && !(p.plants || []).includes(pl)) return false;
+    if (f === "ALL_6") return MAIN_STATIONS.every(s => (p.stations || []).includes(s));
     if (f !== "ALL" && !(p.stations || []).includes(f)) return false;
     return true;
   });

@@ -171,6 +171,11 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
 .passport-bar input{border:2px solid #fff;border-radius:99px;padding:5px 12px;font:inherit;font-weight:700;color:#0F172A;width:170px;text-align:center}
 .passport-bar button{border:none;border-radius:99px;padding:6px 14px;font:inherit;font-weight:800;background:var(--y);color:var(--blue);cursor:pointer}
 .passport-bar button.ghost{background:rgba(255,255,255,.22);color:#fff;font-weight:600;padding:5px 11px;font-size:.78rem}
+.mission-pass{position:relative;z-index:3;max-width:520px;margin:22px auto 0;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:3px solid #F59E0B;border-radius:24px;padding:18px 20px;text-align:center;color:#78350F;box-shadow:0 10px 28px rgba(180,83,9,.22)}
+.mission-pass .mp-tag{display:inline-block;background:#16A34A;color:#fff;font-size:.78rem;font-weight:800;padding:3px 12px;border-radius:99px;margin-bottom:8px}
+.mission-pass h3{margin:2px 0 6px;font-size:1.2rem;color:#92400E}
+.mission-pass .mp-info{font-weight:800;font-size:1rem;color:#0F172A;background:#fff;border:1.5px solid #FDE68A;border-radius:14px;padding:8px 12px;margin:8px 0}
+.mission-pass .mp-btn{margin-top:8px;border:none;border-radius:99px;padding:9px 20px;font:inherit;font-weight:800;background:#0B4EA2;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(11,78,162,.25)}
 @keyframes stamp{from{opacity:0;transform:scale(2.6)}}
 .trophy.win div{animation:jump .8s ease-in-out infinite}
 #cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
@@ -234,6 +239,7 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
       <div id="bossStatus"></div>
       <a class="go" href="boss.html">เข้าเล่นมินิเกม →</a>
     </article>
+    <div id="missionPass" class="mission-pass" hidden></div>
     <div class="trophy"><div>🏆</div><h3>Mission Complete!</h3></div>
   </section>
   <p class="note">📢 ผลการพิจารณาของคณะกรรมการถือเป็นที่สิ้นสุด</p>
@@ -523,11 +529,90 @@ async function loadMyProgress(emp) {
 
     $("#pg").style.width = (playedCount / ST.length * 100) + "%";
     $("#pn").textContent = playedCount + "/" + ST.length;
-    if (playedCount === ST.length) $(".trophy")?.classList.add("win");
+    const passEl = $("#missionPass");
+    if (playedCount === ST.length) {
+      $(".trophy")?.classList.add("win");
+      const fullName = (me?.fullName || localStorage.getItem("ehs_name") || "").trim();
+      const plant = (me?.plant && me.plant !== "-" ? me.plant : (localStorage.getItem("ehs_plant") || "-"));
+      const totalScore = Number(me?.totalScore || 0);
+      if (passEl) {
+        passEl.hidden = false;
+        passEl.innerHTML = `
+          <span class="mp-tag">✅ MISSION COMPLETE PASS · 6/6 ฐาน</span>
+          <h3>🎫 บัตรยืนยันภารกิจสำเร็จ!</h3>
+          <div class="mp-info">👤 ${esc(id)}${fullName ? " · " + esc(fullName) : ""} · 🏭 ${esc(plant)}<br><span style="color:#0B4EA2">คะแนนรวม 6 ฐาน: ${totalScore.toLocaleString()} คะแนน</span></div>
+          <p style="margin:4px 0 8px;font-size:.84rem"></p>
+          <button type="button" class="mp-btn" id="certBtn">📜 ดาวน์โหลดเกียรติบัตร (PNG)</button>
+        `;
+        $("#certBtn").onclick = () => downloadCertificate({ empId: id, fullName, plant, totalScore });
+      }
+    } else if (passEl) {
+      passEl.hidden = true;
+      passEl.innerHTML = "";
+    }
     renderPassportBar(id, `เล่นแล้ว <b>${playedCount}/6</b> ฐาน · รวม <b>${me ? Number(me.totalScore || 0).toLocaleString() : 0}</b> คะแนน`);
   } catch (e) {
     renderPassportBar(id, "โหลดสถานะไม่สำเร็จ");
   }
+}
+
+function downloadCertificate({ empId, fullName, plant, totalScore }) {
+  const c = document.createElement("canvas");
+  c.width = 1200;
+  c.height = 840;
+  const g = c.getContext("2d");
+
+  const grad = g.createLinearGradient(0, 0, 1200, 840);
+  grad.addColorStop(0, "#EFF6FF");
+  grad.addColorStop(1, "#FFFFFF");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 1200, 840);
+
+  g.strokeStyle = "#0B4EA2";
+  g.lineWidth = 14;
+  g.strokeRect(28, 28, 1144, 784);
+  g.strokeStyle = "#F59E0B";
+  g.lineWidth = 4;
+  g.strokeRect(48, 48, 1104, 744);
+
+  g.textAlign = "center";
+  g.fillStyle = "#0B4EA2";
+  g.font = "800 32px Prompt, sans-serif";
+  g.fillText("AUTOLIV · EHS WEEK 2026", 600, 125);
+
+  g.fillStyle = "#D97706";
+  g.font = "800 54px Prompt, sans-serif";
+  g.fillText("CERTIFICATE OF COMPLETION", 600, 195);
+
+  g.fillStyle = "#475569";
+  g.font = "600 26px Prompt, sans-serif";
+  g.fillText("ขอมอบเกียรติบัตรฉบับนี้เพื่อแสดงว่า", 600, 270);
+
+  g.fillStyle = "#0F172A";
+  g.font = "800 52px Prompt, sans-serif";
+  g.fillText(fullName || empId, 600, 360);
+
+  g.fillStyle = "#0B4EA2";
+  g.font = "700 28px Prompt, sans-serif";
+  g.fillText(`รหัสพนักงาน: ${empId}   ·   โรงงาน: ${plant}`, 600, 420);
+
+  g.fillStyle = "#15803D";
+  g.font = "700 30px Prompt, sans-serif";
+  g.fillText("ได้เข้าร่วมกิจกรรมครบทั้ง 6 ฐานความปลอดภัย (6/6 Stations)", 600, 505);
+
+  g.fillStyle = "#B45309";
+  g.font = "800 32px Prompt, sans-serif";
+  g.fillText(`คะแนนรวม 6 ฐาน: ${Number(totalScore || 0).toLocaleString()} คะแนน`, 600, 565);
+
+  g.fillStyle = "#64748B";
+  g.font = "600 22px Prompt, sans-serif";
+  g.fillText("“SAFETY IS EVERYONE’S RESPONSIBILITY” · #AUTOLIVEHSWEEK2026", 600, 710);
+
+  const a = document.createElement("a");
+  a.href = c.toDataURL("image/png");
+  a.download = `EHS-Week-2026-Certificate-${empId}.png`;
+  a.click();
+  toast("📜 ดาวน์โหลดเกียรติบัตรเรียบร้อยแล้ว!");
 }
 
 loadMyProgress();
