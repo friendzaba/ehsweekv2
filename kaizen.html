@@ -407,6 +407,12 @@ footer{background:var(--blue);color:#fff;text-align:center;padding:24px 5vw;font
         <li><b>3</b>ส่งแนวคิดผ่านระบบ</li>
       </ol>
     </section>
+    <div id="empWrap" style="max-width:320px;margin:16px auto 10px;display:grid;gap:8px">
+      <input type="text" id="landEmp" inputmode="numeric" autocomplete="off" placeholder="👤 กรอกรหัสพนักงาน (จำเป็น)" aria-label="รหัสพนักงาน" style="text-align:center;border-radius:99px;border:3px solid #FED7AA;padding:10px 14px;font:inherit;font-weight:700;background:#fff">
+      <input type="text" id="landName" autocomplete="name" placeholder="📝 กรอกชื่อ - นามสกุล (จำเป็น)" aria-label="ชื่อ - นามสกุล" style="text-align:center;border-radius:99px;border:3px solid #FED7AA;padding:10px 14px;font:inherit;font-weight:700;background:#fff">
+      <select id="landPlant" aria-label="โรงงาน" style="text-align:center;text-align-last:center;border-radius:99px;border:3px solid #FED7AA;padding:10px 14px;font:inherit;font-weight:700;background:#fff;width:100%"><option value="">🏭 เลือกโรงงาน (จำเป็น)</option><option value="ATH">ATH</option><option value="ATA">ATA</option><option value="TCB">TCB</option><option value="TCS">TCS</option><option value="TCL">TCL</option></select>
+    </div>
+    <p id="landErr" style="color:#B91C1C;font-weight:700;font-size:.85rem;text-align:center;margin:0 0 8px;min-height:1.2em"></p>
     <button class="cta" id="go" type="button">▶ เริ่มทำภารกิจ</button>
   </main>
 </div>
@@ -534,6 +540,7 @@ footer{background:var(--blue);color:#fff;text-align:center;padding:24px 5vw;font
   Autoliv — Saving More Lives
 </footer>
 
+<script src="player.js"></script>
 <script>
 /* ===== ตั้งค่า ===== */
 // ใส่ URL ของ Google Apps Script (Web app) ถ้าเว้นว่างจะเป็นโหมดทดสอบ (เก็บในเครื่องเท่านั้น)
@@ -908,6 +915,7 @@ document.addEventListener("click",e=>{if(e.target.closest("button:not(.mute),.sl
 /* ===== เลือกหน้า: (ว่าง)=หน้าแรก  #play=ภารกิจ  #judge=กรรมการ ===== */
 async function route(){
   const h=location.hash;
+  if(h==="#play"&&!me().emp){location.hash="";return}
   $("#v-intro").hidden=h==="#play"||h==="#judge";
   $("#v-game").hidden=h!=="#play";
   $("#v-judge").hidden=h!=="#judge";
@@ -916,7 +924,22 @@ async function route(){
   if(h==="#play"){$("#demo").hidden=!!SUBMIT_URL;await refresh();drawBoard(true)}
   window.scrollTo(0,0);
 }
-$("#go").onclick=()=>{actx();sfx("bear");location.hash="#play"};
+const landEmp=$("#landEmp"),landName=$("#landName"),landPlant=$("#landPlant"),landErr=$("#landErr");
+{const m0=me();if(landEmp&&m0.emp&&!landEmp.value)landEmp.value=m0.emp;if(landName&&m0.name&&!landName.value)landName.value=m0.name;if(landPlant&&m0.plant&&!landPlant.value)landPlant.value=m0.plant;}
+if(window.EHSPlayer)EHSPlayer.bind(landEmp,landPlant,$("#empWrap"),landName);
+$("#go").onclick=()=>{
+  const ev=(landEmp?.value||"").trim(),nv=(landName?.value||"").trim(),pv=(landPlant?.value||"").trim();
+  if(!ev){if(landErr)landErr.textContent="กรุณากรอกรหัสพนักงานก่อนเข้าภารกิจ";landEmp?.focus();return}
+  if(!nv){if(landErr)landErr.textContent="กรุณากรอกชื่อ - นามสกุลก่อนเข้าภารกิจ";landName?.focus();return}
+  if(!pv){if(landErr)landErr.textContent="กรุณาเลือกโรงงานก่อนเข้าภารกิจ";landPlant?.focus();return}
+  if(landErr)landErr.textContent="";
+  ls.set("kz_me",{name:nv,emp:ev,plant:pv});
+  if(window.EHSPlayer)EHSPlayer.save(ev,pv,nv);
+  if($("#emp"))$("#emp").value=ev;
+  if($("#name"))$("#name").value=nv;
+  if($("#plant"))$("#plant").value=pv;
+  actx();sfx("bear");location.hash="#play";
+};
 $("#toIntro").onclick=()=>{location.hash=""};
 $("#ctaBear").src=STK.bear1;
 /* ===== Kaizen intro: หมีสงสัย → ตอบ + เด้งขึ้นเมื่อเลื่อนมาถึง ===== */
