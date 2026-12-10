@@ -614,7 +614,7 @@ const store=SUBMIT_URL?{
 };
 let IDEAS=[];
 const norm=x=>({...x,t:x.t||Date.parse(x.time)||0,stickers:x.stickers||[],avatar:STK[x.avatar]?x.avatar:"bear0",frame:x.frame||FRAMES[1],pattern:x.pattern||"none",pcolor:x.pcolor||"",
-  votes:x.likes??(x.likedBy?x.likedBy.length:(x.votes||0)),voted:x.liked??(x.likedBy||[]).includes(me().emp)});
+  votes:x.likes??(x.likedBy?x.likedBy.length:(x.votes||0)),voted:x.liked??(x.likedBy||[]).includes(me().emp),voters:Array.isArray(x.voters)?x.voters:[]});
 async function refresh(){try{IDEAS=(await store.load()).map(norm)}catch(e){console.warn(e);toast("โหลดไอเดียไม่สำเร็จ")}}
 const isMine=x=>!!me().emp&&x.employeeId===me().emp;
 const used=()=>IDEAS.filter(x=>x.voted).length;
@@ -687,11 +687,14 @@ function drawView(){
   if(mine)vote='<p class="note-hint">นี่คือไอเดียของคุณเอง — โหวตให้ตัวเองไม่ได้</p>';
   else if(!hasEmp)vote='<div class="row"><input type="text" id="vEmp" inputmode="numeric" placeholder="รหัสพนักงาน" aria-label="รหัสพนักงาน"><button class="ghost" id="vEmpOk" type="button">ยืนยันเพื่อโหวต</button></div><p class="note-hint">กรอกรหัสพนักงานเพื่อใช้สิทธิ์โหวต 3 ครั้ง</p>';
   else vote=`<button class="cta${x.voted?" off":""}" id="vBtn" type="button">${x.voted?"✓ โหวตแล้ว (แตะเพื่อยกเลิก)":"⭐ โหวตไอเดียนี้"}</button><p class="note-hint">สิทธิ์โหวตเหลือ ${left}/${MAXV} ครั้ง · โหวตของตัวเองไม่ได้</p>`;
+  const vList=(x.voters||[]);
+  const vHTML=vList.length?vList.map(v=>`<span style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #FED7AA;border-radius:99px;padding:2px 9px;font-size:.78rem;color:#7C2D12">👤 ${esc(v.emp||"")}${v.emp&&v.name?" · ":""}${esc(v.name||"")}</span>`).join(" "):'<span style="color:#9A3412;font-size:.8rem">ยังไม่มีรายชื่อผู้โหวต</span>';
   $("#vInfo").innerHTML=`<h3><img src="${STK[x.avatar]}" alt=""><span>${esc(x.name)}<small>${esc(x.plant)}</small></span></h3>
    ${x.title?`<div class="vtitle">${esc(x.title)}</div>`:""}<dl><dt>⚠️ จุดปัญหา</dt><dd>${esc(x.problem)}${x.problemImg?`<img src="${esc(x.problemImg)}" alt="รูปจุดปัญหา">`:""}</dd>
    
    <dt>💡 จุดไคเซ็น</dt><dd>${esc(x.idea)}${x.ideaImg?`<img src="${esc(x.ideaImg)}" alt="รูปจุดไคเซ็น">`:""}</dd>${x.result?`<dt>🏆 ผลลัพธ์</dt><dd>${esc(x.result)}</dd>`:""}</dl>${tags?`<div class="tags">${tags}</div>`:""}
-   <div class="vvote"><div class="chip">⭐ ${x.votes} โหวต</div>${vote}</div>`;
+   <div class="vvote"><div class="chip">⭐ ${x.votes} โหวต</div>${vote}</div>
+   <details style="margin-top:10px;text-align:left;background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:12px;padding:8px 12px"><summary style="cursor:pointer;font-weight:700;font-size:.84rem;color:#9A3412">👥 ดูรายชื่อผู้โหวต (${vList.length||x.votes} คน)</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${vHTML}</div></details>`;
   const b=$("#vBtn");if(b)b.onclick=()=>toggleVote(x.id);
   const ok=$("#vEmpOk");if(ok)ok.onclick=()=>{const v=$("#vEmp").value.trim();if(!v){$("#vEmp").focus();return}const m=me();m.emp=v;ls.set("kz_me",m);IDEAS.forEach(i=>{if(!SUBMIT_URL)i.voted=(i.likedBy||[]).includes(v)});drawView();drawBoard()};
 }

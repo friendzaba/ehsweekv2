@@ -539,8 +539,11 @@ function drawBoard(){
 /* ===== รายละเอียดไอเดีย + โหวต ===== */
 function drawIdea(){
   const x=ideas.find(i=>i.id===curIdea);if(!x)return;
+  const vList=Array.isArray(x.voters)?x.voters:[];
+  const vHTML=vList.length?vList.map(v=>`<span style="display:inline-flex;align-items:center;gap:4px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:99px;padding:2px 9px;font-size:.78rem;color:#166534">👤 ${esc(v.emp||"")}${v.emp&&v.name?" · ":""}${esc(v.name||"")}</span>`).join(" "):'<span style="color:#5A769E;font-size:.8rem">ยังไม่มีรายชื่อผู้ถูกใจ</span>';
   $("#ideaBody").innerHTML=`${mini(x.shape,x.color,x.center)}<p>${esc(x.text)}</p><div class="by">ส่งโดย ${esc(x.name)} · ${esc(x.emp)}</div>
-    <button class="lk${x.liked?" on":""}" type="button" data-like="${esc(x.id)}" aria-pressed="${!!x.liked}">❤ ${x.likes}</button>`;
+    <button class="lk${x.liked?" on":""}" type="button" data-like="${esc(x.id)}" aria-pressed="${!!x.liked}">❤ ${x.likes}</button>
+    <details style="margin-top:12px;text-align:left;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:12px;padding:8px 12px"><summary style="cursor:pointer;font-weight:700;font-size:.84rem;color:#1E293B">👥 ดูรายชื่อผู้ถูกใจ (${vList.length||x.likes} คน)</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${vHTML}</div></details>`;
 }
 function openIdea(id){curIdea=id;drawIdea();const d=$("#dIdea");if(!d.open)d.showModal()}
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}

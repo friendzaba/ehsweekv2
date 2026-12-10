@@ -126,7 +126,7 @@ function collectData_() {
     { sheet: "BossRecords", empCol: 1, nameCol: 2, plantName: "department", plantFallback: 3, label: "Beat The Boss", scoreCol: 4, scoreField: "boss" }
   ];
 
-  // นับคะแนนฐาน 4 (ส่งผลงาน 100 + โบนัสโหวตละ 10), ฐาน 5 (ส่งผลงาน 100 + โบนัสถูกใจละ 10), ฐาน 6 (เล่นครบ 100)
+  // นับคะแนนฐาน 4 (ส่งผลงาน 100 + โบนัสโหวตละ 5), ฐาน 5 (ส่งผลงาน 100 + โบนัสถูกใจละ 5), ฐาน 6 (เล่นครบ 100)
   const kzSh = ss.getSheetByName("KaizenIdeas");
   const kzLikeSh = ss.getSheetByName("KaizenLikes");
   const kzLikes = kzLikeSh ? buildLikeMap_(kzLikeSh) : {};
@@ -144,8 +144,7 @@ function collectData_() {
     Object.keys(kzLikes).forEach(id => {
       const owner = kzOwner[id];
       if (owner && people[owner]) {
-        const bonus = Math.min(50, kzLikes[id].size * 5);
-        people[owner].kaizen = Math.min(150, people[owner].kaizen + bonus);
+        people[owner].kaizen += kzLikes[id].size * 5;
       }
     });
   }
@@ -167,8 +166,7 @@ function collectData_() {
     Object.keys(ggLikes).forEach(id => {
       const owner = ggOwner[id];
       if (owner && people[owner]) {
-        const bonus = Math.min(50, ggLikes[id].size * 5);
-        people[owner].green = Math.min(150, people[owner].green + bonus);
+        people[owner].green += ggLikes[id].size * 5;
       }
     });
   }
@@ -369,6 +367,12 @@ function doGet(e) {
 
   // Kaizen: โหลดรายการจาก KaizenIdeas / KaizenLikes
   if (type === "kaizen") {
+    const peopleMap = collectData_().people;
+    const mapVoters = (set) => !set ? [] : Array.from(set).map(v => {
+      const id = String(v || "").trim();
+      const isDev = /^d[a-z0-9]{12,}$/i.test(id);
+      return { emp: isDev ? "" : id, name: isDev ? "ผู้เยี่ยมชม" : ((peopleMap[id] && peopleMap[id].fullName) || "") };
+    });
     const ideasSheet = getOrCreateSheet_("KaizenIdeas", [
       "id", "time", "name", "employeeId", "plant", "title", "problem", "idea", "result",
       "problemImg", "ideaImg", "avatar", "frame", "pattern", "pcolor", "stickers", "status", "createdAt"
@@ -405,13 +409,20 @@ function doGet(e) {
         stickers: stickers,
         status: String(r[16] || "Review"),
         likes: voters ? voters.size : 0,
-        liked: emp && voters ? voters.has(String(emp)) : false
+        liked: emp && voters ? voters.has(String(emp)) : false,
+        voters: mapVoters(voters)
       });
     }
     return jsonOut_({ ideas: ideas });
   }
 
   // Safety Go Green: โหลดรายการจาก Ideas / Likes
+  const peopleMap = collectData_().people;
+  const mapVoters = (set) => !set ? [] : Array.from(set).map(v => {
+    const id = String(v || "").trim();
+    const isDev = /^d[a-z0-9]{12,}$/i.test(id);
+    return { emp: isDev ? "" : id, name: isDev ? "ผู้เยี่ยมชม" : ((peopleMap[id] && peopleMap[id].fullName) || "") };
+  });
   const ideasSheet = getOrCreateSheet_("Ideas", [
     "id", "text", "name", "emp", "shape", "color", "center", "uid", "t", "createdAt", "plant"
   ]);
@@ -438,7 +449,8 @@ function doGet(e) {
       uid: String(r[7] || ""),
       t: Number(r[8]) || 0,
       likes: voters ? voters.size : 0,
-      liked: emp && voters ? voters.has(String(emp)) : false
+      liked: emp && voters ? voters.has(String(emp)) : false,
+      voters: mapVoters(voters)
     });
   }
 
