@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--blue:#0B4EA2;--y:#FFC928}
 *{box-sizing:border-box}
@@ -60,6 +61,15 @@ body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:#
 .tm small{display:block;font-size:.72rem;color:#94A3B8;font-family:'Prompt',sans-serif}
 .sc{font-size:1.45rem;font-weight:900;color:#FDE047;text-align:right;min-width:110px}
 .sc small{display:block;font-size:.72rem;color:#CBD5E1;font-weight:600}
+.hp-wrap{margin-top:6px;display:flex;align-items:center;gap:8px}
+.hp-bar{flex:1;height:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:99px;overflow:hidden;min-width:130px}
+.hp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#EF4444,#F97316,#FBBF24);transition:width .35s ease}
+.hp-bar.ko i{width:0!important}
+.hp-txt{font-size:.76rem;font-weight:800;color:#FDE68A;white-space:nowrap;font-family:ui-monospace,monospace}
+.hp-txt.ko{color:#4ADE80}
+.btn.start{background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:0;padding:8px 18px;font-size:.9rem;box-shadow:0 4px 14px rgba(16,185,129,.4)}
+.btn.start:disabled{opacity:.6;cursor:not-allowed}
+.srow.playing{border-color:rgba(248,113,113,.45);background:rgba(30,41,59,.72)}
 .empty{text-align:center;padding:56px 20px;color:#94A3B8;font-size:1.05rem}
 </style>
 </head>
@@ -104,7 +114,11 @@ body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:#
   <section class="panel">
     <div class="board-head">
       <h2>🏆 อันดับคะแนนสด</h2>
-      <span class="live-dot"><i></i> อัปเดตอัตโนมัติทุก 2 วิ</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn start" id="hostStartBtn" type="button">🚀 เริ่มเกมพร้อมกัน!</button>
+        <button class="btn" id="hostResetBtn" type="button" hidden>⏸️ กลับไปรอผู้เล่น</button>
+        <span class="live-dot" id="liveBadge"><i></i> กำลังเชื่อมต่อ Realtime…</span>
+      </div>
     </div>
     <div class="scores" id="scoreBoard">
       <div class="empty">รอผู้เข้าแข่งขันสแกน QR Code เพื่อเริ่มรอบนี้…</div>
@@ -114,6 +128,8 @@ body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:#
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+const SUPABASE_URL = "https://ieractvkuvdzipxuetg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8JAVo0FwTF1YlTRR1bQSIw_dxNd4VKH";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -125,6 +141,12 @@ const qp = new URLSearchParams(location.search);
 let room = (qp.get("room") || genRoom()).trim().toUpperCase();
 let cap = Math.max(1, parseInt(qp.get("cap") || "10", 10) || 10);
 let prevScoreCount = 0;
+let roomStatus = "WAITING";
+
+const livePlayers = new Map();
+const liveScores = new Map();
+let sbClient = null;
+let sbChannel = null;
 
 $("roomIn").value = room;
 $("capIn").value = cap;
@@ -167,6 +189,138 @@ function playDing() {
   } catch {}
 }
 
+function renderArena() {
+  const players = Array.from(livePlayers.values());
+  const rows = Array.from(liveScores.values()).sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.timeSec > 0 && b.timeSec > 0) return a.timeSec - b.timeSec;
+    return (b.taps || 0) - (a.taps || 0);
+  });
+
+  $("hostStartBtn").hidden = roomStatus === "STARTED";
+  $("hostResetBtn").hidden = roomStatus !== "STARTED";
+  const finishedSet = new Set(rows.map(r => String(r.empId || "").trim().toUpperCase()));
+
+  $("capCount").textContent = `${players.length} / ${cap} คน`;
+  $("playersList").innerHTML = players.length
+    ? players.map((p, i) => {
+        const done = finishedSet.has(String(p.empId || "").trim().toUpperCase());
+        const maxHp = Number(p.maxHp) || 3000;
+        const curHp = done ? 0 : Math.max(0, Number(p.hp ?? maxHp));
+        return `<div class="pitem"><span><b>${i + 1}. ${esc(p.name || p.empId)}</b> <small style="color:#94A3B8">(${esc(p.empId)}${p.plant ? " · " + esc(p.plant) : ""})</small></span><span class="${done ? "st-ok" : "st-wait"}">${done ? "✅ KO!" : (roomStatus === "STARTED" ? `❤️ ${curHp}/${maxHp}` : "⏳ พร้อม")}</span></div>`;
+      }).join("")
+    : `<div style="color:#94A3B8;font-size:.82rem;padding:12px 0">ยังไม่มีผู้เล่นสแกนเข้าห้อง</div>`;
+
+  if (rows.length > prevScoreCount && prevScoreCount > 0) playDing();
+  prevScoreCount = rows.length;
+
+  const finishedHTML = rows.map((r, i) => {
+    const rankCls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
+    const medal = ["🥇", "🥈", "🥉"][i] || `#${i + 1}`;
+    const pInfo = livePlayers.get(String(r.empId || "").trim().toUpperCase());
+    const maxHp = Number(pInfo?.maxHp) || 3000;
+    return `
+      <div class="srow ${rankCls}">
+        <div class="rk">${medal}</div>
+        <div class="who">
+          <b>${esc(r.name || r.empId)}</b>
+          <small>รหัส ${esc(r.empId)}${r.plant ? ` · 🏭 ${esc(r.plant)}` : ""}${r.weapon ? ` · ${esc(r.weapon)}` : ""}</small>
+          <div class="hp-wrap"><div class="hp-bar ko"><i style="width:0%"></i></div><span class="hp-txt ko">💥 KO! (0 / ${maxHp.toLocaleString()})</span></div>
+        </div>
+        <div class="tm">${Number(r.timeSec || 0).toFixed(3)} วิ<small>${Number(r.tps || 0).toFixed(1)} ครั้ง/วิ</small></div>
+        <div class="sc">${Number(r.score || 0).toLocaleString()}<small>คะแนน</small></div>
+      </div>
+    `;
+  });
+
+  const activePlayers = players
+    .filter(p => !finishedSet.has(String(p.empId || "").trim().toUpperCase()))
+    .sort((a, b) => (Number(a.hp ?? a.maxHp ?? 3000)) - (Number(b.hp ?? b.maxHp ?? 3000)));
+
+  const activeHTML = activePlayers.map((p) => {
+    const maxHp = Number(p.maxHp) || 3000;
+    const curHp = Math.max(0, Math.min(maxHp, Number(p.hp ?? maxHp)));
+    const pct = Math.round((curHp / maxHp) * 100);
+    return `
+      <div class="srow playing">
+        <div class="rk" style="font-size:1.1rem;color:${roomStatus === "STARTED" ? "#F87171" : "#FBBF24"}">${roomStatus === "STARTED" ? "⚔️" : "⏳"}</div>
+        <div class="who">
+          <b>${esc(p.name || p.empId)}</b>
+          <small>รหัส ${esc(p.empId)}${p.plant ? ` · 🏭 ${esc(p.plant)}` : ""} · ${roomStatus === "STARTED" ? "กำลังตีบอส…" : "เข้าห้องแล้ว รอกดเริ่ม"}</small>
+          <div class="hp-wrap"><div class="hp-bar"><i style="width:${pct}%"></i></div><span class="hp-txt">❤️ HP ${curHp.toLocaleString()} / ${maxHp.toLocaleString()} (${pct}%)</span></div>
+        </div>
+        <div class="tm" style="color:#FBBF24;font-size:.95rem">${roomStatus === "STARTED" ? "กำลังแข่ง" : "พร้อมแข่ง"}<small>3,000 HP</small></div>
+        <div class="sc" style="color:#94A3B8;font-size:1.05rem">—<small>${roomStatus === "STARTED" ? "รอจบ" : "รอเริ่ม"}</small></div>
+      </div>
+    `;
+  });
+
+  const allCards = [...finishedHTML, ...activeHTML];
+  $("scoreBoard").innerHTML = allCards.length
+    ? allCards.join("")
+    : `<div class="empty">รอผู้เข้าแข่งขันสแกน QR Code เพื่อเริ่มรอบนี้…</div>`;
+}
+
+function connectRealtime() {
+  if (!window.supabase || !room) return;
+  if (!sbClient) sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  if (sbChannel) {
+    sbClient.removeChannel(sbChannel);
+    sbChannel = null;
+  }
+  const ch = sbClient.channel("arena-" + room, {
+    config: { broadcast: { self: false }, presence: { key: "HOST" } }
+  });
+  ch.on("presence", { event: "sync" }, () => {
+    const st = ch.presenceState();
+    let changed = false;
+    Object.keys(st).forEach((k) => {
+      if (k === "HOST") return;
+      const arr = st[k];
+      if (!arr || !arr[0]) return;
+      const p = arr[0];
+      const key = String(p.empId || k).trim().toUpperCase();
+      if (!livePlayers.has(key)) {
+        livePlayers.set(key, p);
+        changed = true;
+      }
+    });
+    if (changed) {
+      renderArena();
+      ch.send({ type: "broadcast", event: "state", payload: { status: roomStatus, cap } }).catch(() => {});
+    }
+  });
+  ch.on("broadcast", { event: "hp" }, ({ payload }) => {
+    if (!payload || !payload.empId) return;
+    const key = String(payload.empId).trim().toUpperCase();
+    const cur = livePlayers.get(key) || { empId: payload.empId, name: payload.name || payload.empId, plant: payload.plant || "" };
+    cur.hp = Number(payload.hp);
+    cur.maxHp = Number(payload.maxHp) || 3000;
+    if (payload.name) cur.name = payload.name;
+    if (payload.plant) cur.plant = payload.plant;
+    livePlayers.set(key, cur);
+    renderArena();
+  });
+  ch.on("broadcast", { event: "finish" }, ({ payload }) => {
+    if (!payload || !payload.empId) return;
+    const key = String(payload.empId).trim().toUpperCase();
+    const cur = livePlayers.get(key) || { empId: payload.empId, name: payload.name || payload.empId, plant: payload.plant || "" };
+    cur.hp = 0;
+    cur.maxHp = 3000;
+    livePlayers.set(key, cur);
+    const prev = liveScores.get(key);
+    if (!prev || payload.score > prev.score || (payload.score === prev.score && payload.timeSec < prev.timeSec)) {
+      liveScores.set(key, payload);
+    }
+    renderArena();
+  });
+  ch.subscribe((st) => {
+    const b = $("liveBadge");
+    if (b) b.innerHTML = st === "SUBSCRIBED" ? "<i></i> ⚡ Realtime WebSocket (&lt;0.1 วิ)" : "<i></i> กำลังเชื่อมต่อ Realtime…";
+  });
+  sbChannel = ch;
+}
+
 async function pollArena() {
   if (!room) return;
   try {
@@ -175,63 +329,58 @@ async function pollArena() {
     const data = await res.json();
     const players = Array.isArray(data.players) ? data.players : [];
     const rows = Array.isArray(data.rows) ? data.rows : [];
-    const finishedSet = new Set(rows.map(r => String(r.empId || "").trim().toUpperCase()));
-
-    $("capCount").textContent = `${players.length} / ${cap} คน`;
-    $("playersList").innerHTML = players.length
-      ? players.map((p, i) => {
-          const done = finishedSet.has(String(p.empId || "").trim().toUpperCase());
-          return `<div class="pitem"><span><b>${i + 1}. ${esc(p.name || p.empId)}</b> <small style="color:#94A3B8">(${esc(p.empId)}${p.plant ? " · " + esc(p.plant) : ""})</small></span><span class="${done ? "st-ok" : "st-wait"}">${done ? "✅ จบแล้ว" : "⚔️ กำลังเล่น"}</span></div>`;
-        }).join("")
-      : `<div style="color:#94A3B8;font-size:.82rem;padding:12px 0">ยังไม่มีผู้เล่นสแกนเข้าห้อง</div>`;
-
-    if (rows.length > prevScoreCount && prevScoreCount > 0) playDing();
-    prevScoreCount = rows.length;
-
-    $("scoreBoard").innerHTML = rows.length
-      ? rows.map((r, i) => {
-          const rankCls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
-          const medal = ["🥇", "🥈", "🥉"][i] || `#${i + 1}`;
-          return `
-            <div class="srow ${rankCls}">
-              <div class="rk">${medal}</div>
-              <div class="who">
-                <b>${esc(r.name || r.empId)}</b>
-                <small>รหัส ${esc(r.empId)}${r.plant ? ` · 🏭 ${esc(r.plant)}` : ""}${r.weapon ? ` · ${esc(r.weapon)}` : ""}</small>
-              </div>
-              <div class="tm">${Number(r.timeSec || 0).toFixed(3)} วิ<small>${Number(r.tps || 0).toFixed(1)} ครั้ง/วิ</small></div>
-              <div class="sc">${Number(r.score || 0).toLocaleString()}<small>คะแนน</small></div>
-            </div>
-          `;
-        }).join("")
-      : `<div class="empty">รอผู้เข้าแข่งขันตีบอสจบ คะแนนจะเด้งขึ้นจอทันที!</div>`;
+    if (data.status === "STARTED") roomStatus = "STARTED";
+    players.forEach(p => {
+      const key = String(p.empId || "").trim().toUpperCase();
+      if (!key) return;
+      const cur = livePlayers.get(key);
+      if (!cur) livePlayers.set(key, p);
+      else if (cur.hp === undefined) cur.hp = p.hp;
+    });
+    rows.forEach(r => {
+      const key = String(r.empId || "").trim().toUpperCase();
+      if (!key) return;
+      const prev = liveScores.get(key);
+      if (!prev || r.score > prev.score || (r.score === prev.score && r.timeSec < prev.timeSec)) {
+        liveScores.set(key, r);
+      }
+    });
+    renderArena();
   } catch (e) {}
 }
 
 $("roomIn").oninput = () => {
   room = ($("roomIn").value || "").trim().toUpperCase();
   prevScoreCount = 0;
+  roomStatus = "WAITING";
+  livePlayers.clear();
+  liveScores.clear();
   updateQR();
+  connectRealtime();
   pollArena();
 };
 $("capIn").oninput = () => {
   cap = Math.max(1, parseInt($("capIn").value || "10", 10) || 10);
   updateQR();
-  pollArena();
+  renderArena();
 };
 document.querySelectorAll(".cap-chip").forEach(b => {
   b.onclick = () => {
     cap = Number(b.dataset.cap) || 10;
     $("capIn").value = cap;
     updateQR();
-    pollArena();
+    renderArena();
   };
 });
 $("newRoomBtn").onclick = () => {
   room = genRoom();
   $("roomIn").value = room;
   prevScoreCount = 0;
+  roomStatus = "WAITING";
+  livePlayers.clear();
+  liveScores.clear();
   updateQR();
+  connectRealtime();
   pollArena();
 };
 $("refreshBtn").onclick = pollArena;
@@ -245,9 +394,33 @@ $("fsBtn").onclick = () => {
   } catch {}
 };
 
+async function setRoomStatus(status) {
+  $("hostStartBtn").disabled = true;
+  try {
+    roomStatus = status;
+    renderArena();
+    if (sbChannel) {
+      sbChannel.send({ type: "broadcast", event: "state", payload: { status, cap } }).catch(() => {});
+    }
+    if (status === "STARTED") playDing();
+    await fetch(API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "arena_start", room, status })
+    });
+  } catch (e) {
+  } finally {
+    $("hostStartBtn").disabled = false;
+  }
+}
+$("hostStartBtn").onclick = () => setRoomStatus("STARTED");
+$("hostResetBtn").onclick = () => setRoomStatus("WAITING");
+
 updateQR();
+connectRealtime();
 pollArena();
-setInterval(() => { if (!document.hidden) pollArena(); }, 2000);
+setInterval(() => { if (!document.hidden) pollArena(); }, 6000);
 </script>
 </body>
 </html>

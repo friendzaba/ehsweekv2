@@ -10,6 +10,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   body { font-family: 'Prompt', 'Noto Sans Thai', system-ui, sans-serif; margin: 0; }
   @keyframes idle-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -35,6 +36,8 @@
 <script>
 const { useEffect, useRef, useState } = React;
 const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+const SUPABASE_URL = "https://ieractvkuvdzipxuetg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8JAVo0FwTF1YlTRR1bQSIw_dxNd4VKH";
 const Icon = ({ d, className = "w-5 h-5", ...p }) => /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", className, ...p }, Array.isArray(d) ? d.map((path, idx) => /* @__PURE__ */ React.createElement("path", { key: idx, d: path })) : /* @__PURE__ */ React.createElement("path", { d }));
 const ArrowLeft = (p) => /* @__PURE__ */ React.createElement(Icon, { d: ["M19 12H5", "M12 19l-7-7 7-7"], ...p });
 const Camera = (p) => /* @__PURE__ */ React.createElement(Icon, { d: ["M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z", "M12 13m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"], ...p });
@@ -269,6 +272,107 @@ function BeatTheBossContent() {
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   }, [step, feverUntil]);
+  const hpRef = useRef(MAX_HP);
+  const lastSentHpRef = useRef(MAX_HP);
+  const lastBcAtRef = useRef(0);
+  const stepRef = useRef(step);
+  const sbChRef = useRef(null);
+  useEffect(() => { hpRef.current = hp; }, [hp]);
+  useEffect(() => { stepRef.current = step; }, [step]);
+
+  useEffect(() => {
+    if (!ARENA_ROOM || !window.supabase) return;
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const ch = client.channel("arena-" + ARENA_ROOM, { config: { broadcast: { self: false } } });
+    ch.on("broadcast", { event: "state" }, ({ payload }) => {
+      if (payload && payload.status === "STARTED" && stepRef.current === "WAITING") {
+        setCountdownNum(3);
+        startTimeRef.current = null;
+        lastTapRef.current = 0;
+        setStep("COUNTDOWN");
+      }
+    });
+    ch.on("presence", { event: "sync" }, () => {
+      const state = ch.presenceState();
+      const list = [];
+      Object.keys(state).forEach((k) => {
+        if (k === "HOST") return;
+        const arr = state[k];
+        if (arr && arr[0]) list.push(arr[0]);
+      });
+      if (list.length) setArenaPlayers(list);
+    });
+    ch.subscribe();
+    sbChRef.current = ch;
+    return () => {
+      sbChRef.current = null;
+      client.removeChannel(ch);
+    };
+  }, [ARENA_ROOM]);
+
+  useEffect(() => {
+    if (!ARENA_ROOM || step !== "PLAYING" || !sbChRef.current) return;
+    const now = performance.now();
+    if (hp > 0 && now - lastBcAtRef.current < 120) return;
+    lastBcAtRef.current = now;
+    const emp = playerName.trim();
+    if (!emp) return;
+    sbChRef.current.send({
+      type: "broadcast",
+      event: "hp",
+      payload: {
+        empId: emp,
+        name: fullName.trim() || emp,
+        plant: plantName.trim(),
+        hp: hp,
+        maxHp: MAX_HP
+      }
+    }).catch(() => {});
+  }, [ARENA_ROOM, step, hp, playerName, fullName, plantName]);
+
+  useEffect(() => {
+    if (!ARENA_ROOM || step !== "PLAYING") return;
+    lastSentHpRef.current = hpRef.current;
+    const iv = setInterval(() => {
+      const emp = playerName.trim();
+      if (!emp || hpRef.current === lastSentHpRef.current) return;
+      lastSentHpRef.current = hpRef.current;
+      fetch(SUBMIT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "arena_hp",
+          room: ARENA_ROOM,
+          emp_id: emp,
+          hp: hpRef.current,
+          max_hp: MAX_HP
+        })
+      }).catch(() => {});
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [ARENA_ROOM, step, playerName]);
+  useEffect(() => {
+    if (!ARENA_ROOM || step !== "WAITING") return;
+    let active = true;
+    const checkStart = async () => {
+      try {
+        const res = await fetch(`${SUBMIT_URL}?type=arena&room=${encodeURIComponent(ARENA_ROOM)}&t=${Date.now()}`);
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        if (Array.isArray(data.players)) setArenaPlayers(data.players);
+        if (data.status === "STARTED") {
+          setCountdownNum(3);
+          startTimeRef.current = null;
+          lastTapRef.current = 0;
+          setStep("COUNTDOWN");
+        }
+      } catch (e) {}
+    };
+    checkStart();
+    const iv = setInterval(checkStart, 1200);
+    return () => { active = false; clearInterval(iv); };
+  }, [ARENA_ROOM, step]);
   const handlePhotoChange = (e) => {
     var _a;
     const file = (_a = e.target.files) == null ? void 0 : _a[0];
@@ -303,6 +407,7 @@ function BeatTheBossContent() {
     const fnTrim = fullName.trim();
     const plTrim = plantName.trim();
     try { localStorage.setItem("ehs_emp", empTrim); localStorage.setItem("ehs_name", fnTrim); localStorage.setItem("ehs_plant", plTrim); } catch {}
+    let roomStarted = !ARENA_ROOM;
     if (ARENA_ROOM) {
       setJoining(true);
       try {
@@ -311,12 +416,22 @@ function BeatTheBossContent() {
           const data = await res.json();
           const pls = Array.isArray(data.players) ? data.players : [];
           setArenaPlayers(pls);
+          roomStarted = data.status === "STARTED";
           const alreadyIn = pls.some((x) => String(x.empId || "").trim().toUpperCase() === empTrim.toUpperCase());
           if (!alreadyIn && pls.length >= ARENA_CAP) {
             setJoining(false);
             alert(`ห้อง ${ARENA_ROOM} เต็มแล้ว (${pls.length}/${ARENA_CAP} คน)`);
             return;
           }
+        }
+        if (sbChRef.current) {
+          sbChRef.current.track({
+            empId: empTrim,
+            name: fnTrim,
+            plant: plTrim,
+            hp: MAX_HP,
+            maxHp: MAX_HP
+          }).catch(() => {});
         }
         await fetch(SUBMIT_URL, {
           method: "POST",
@@ -328,7 +443,8 @@ function BeatTheBossContent() {
             cap: ARENA_CAP,
             emp_id: empTrim,
             full_name: fnTrim,
-            plant: plTrim
+            plant: plTrim,
+            max_hp: MAX_HP
           })
         });
       } catch (e) {
@@ -348,7 +464,7 @@ function BeatTheBossContent() {
     setCountdownNum(3);
     startTimeRef.current = null;
     lastTapRef.current = 0;
-    setStep("COUNTDOWN");
+    setStep(roomStarted ? "COUNTDOWN" : "WAITING");
   };
   const resetToSetup = () => {
     setHp(MAX_HP);
@@ -395,6 +511,22 @@ function BeatTheBossContent() {
     setSaving(true);
     const speedScore = Math.max(100, Math.round(3e3 - finalMs / 10));
     const timeSecNum = Number((finalMs / 1e3).toFixed(3));
+    if (ARENA_ROOM && sbChRef.current) {
+      sbChRef.current.send({
+        type: "broadcast",
+        event: "finish",
+        payload: {
+          empId: newRecord.empId,
+          name: displayName,
+          plant: newRecord.dept !== "-" ? newRecord.dept : "",
+          score: speedScore,
+          timeSec: timeSecNum,
+          taps: finalTaps,
+          tps,
+          weapon: weapon.name
+        }
+      }).catch(() => {});
+    }
     setGlobalRecords((prev) => {
       const key = (newRecord.empId || displayName).trim().toUpperCase();
       const idx = prev.findIndex((x) => (x.empId || x.name || "").trim().toUpperCase() === key);
@@ -766,8 +898,8 @@ function BeatTheBossContent() {
       onClick: startGame,
       className: "w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 font-black text-base shadow-xl active:scale-95 transition disabled:opacity-60"
     },
-    joining ? "กำลังเช็กห้องแข่ง..." : "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E31\u0E1A\u0E40\u0E27\u0E25\u0E32! \u0E25\u0E38\u0E22\u0E40\u0E25\u0E22 \u{1F525}"
-  ), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-200/90" }, "\u{1F4CC} \u0E40\u0E01\u0E21\u0E19\u0E35\u0E49\u0E40\u0E25\u0E48\u0E19\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49\u0E44\u0E21\u0E48\u0E08\u0E33\u0E01\u0E31\u0E14 \u0E22\u0E36\u0E14\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13 (\u0E41\u0E22\u0E01\u0E08\u0E32\u0E01 6 \u0E10\u0E32\u0E19\u0E2B\u0E25\u0E31\u0E01)")), renderLeaderboard(true)), step === "COUNTDOWN" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex-1 flex flex-col items-center justify-center gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "opacity-75 scale-90" }, renderBossAvatar("w-36 h-36")), /* @__PURE__ */ React.createElement(
+    joining ? "กำลังเข้าห้อง..." : (ARENA_ROOM ? "เข้าร่วมห้อง · รอผู้จัดเริ่มเกม ⏳" : "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E31\u0E1A\u0E40\u0E27\u0E25\u0E32! \u0E25\u0E38\u0E22\u0E40\u0E25\u0E22 \u{1F525}")
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-200/90" }, "\u{1F4CC} \u0E40\u0E01\u0E21\u0E19\u0E35\u0E49\u0E40\u0E25\u0E48\u0E19\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49\u0E44\u0E21\u0E48\u0E08\u0E33\u0E01\u0E31\u0E14 \u0E22\u0E36\u0E14\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13 (\u0E41\u0E22\u0E01\u0E08\u0E32\u0E01 6 \u0E10\u0E32\u0E19\u0E2B\u0E25\u0E31\u0E01)")), renderLeaderboard(true)), step === "WAITING" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex-1 flex flex-col items-center justify-center gap-5 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 w-full space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-center" }, renderBossAvatar("w-32 h-32", true)), /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/50 text-amber-200 px-3.5 py-1 rounded-full text-xs font-extrabold animate-pulse" }, `⏳ ห้อง ${ARENA_ROOM} · ผู้เล่น ${arenaPlayers.length}/${ARENA_CAP} คน`), /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-black text-white" }, "รอผู้จัดกดเริ่มเกมบนจอใหญ่…"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300" }, "เตรียมนิ้วให้พร้อม! ทันทีที่ผู้จัดกดเริ่ม เกมจะนับถอยหลัง 3..2..1 พร้อมกันทุกคน"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: resetToSetup, className: "px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200" }, "← ยกเลิก / เปลี่ยนอาวุธ"))), step === "COUNTDOWN" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex-1 flex flex-col items-center justify-center gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "opacity-75 scale-90" }, renderBossAvatar("w-36 h-36")), /* @__PURE__ */ React.createElement(
     "div",
     {
       key: countdownNum,

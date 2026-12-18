@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เวทีมอบรางวัล | EHS Week 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0B4EA2;--ink:#17325C;--bg:#EAF4FF;--y:#FFC928}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+body.in-stage{overflow:hidden;height:100vh}
+#stage::-webkit-scrollbar{display:none}
+#stage{scrollbar-width:none;-ms-overflow-style:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:#fff;box-shadow:0 2px 12px rgba(11,78,162,.12)}
+.back-home{margin-left:auto;margin-right:12px;font-size:.88rem;font-weight:600;color:var(--blue);text-decoration:none;background:#EAF4FF;padding:4px 12px;border-radius:99px}
+.top small{color:var(--blue);font-weight:600}
+.wrap{max-width:980px;margin:24px auto 48px;padding:0 4vw}
+.card{background:#fff;border:3px solid #BBD7FA;border-radius:24px;padding:20px 22px;box-shadow:0 8px 0 rgba(11,78,162,.08);margin-bottom:18px}
+h1{margin:0 0 4px;color:var(--blue);font-size:1.55rem}
+.sub{margin:0 0 14px;color:#5A769E;font-size:.92rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label.lbl{display:block;font-size:.8rem;font-weight:700;color:#48658F;margin-bottom:4px}
+input,select{width:100%;border:2px solid #BBD7FA;border-radius:12px;padding:8px 12px;font:inherit;font-weight:600;color:var(--ink);background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+.witem{background:#F8FBFF;border:2px solid #D6E7FC;border-radius:18px;padding:14px;margin-bottom:12px}
+.witem-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.witem-head b{color:var(--blue);font-size:.95rem}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pre-btn{border:1.5px solid #BBD7FA;background:#fff;color:var(--blue);border-radius:99px;padding:3px 10px;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
+.pre-btn:hover{background:#EAF4FF}
+.btn{border:0;border-radius:99px;padding:10px 20px;font:inherit;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:linear-gradient(135deg,#0B4EA2,#1E63D6);color:#fff;box-shadow:0 4px 0 #073570}
+.btn-gold{background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#78350F;box-shadow:0 4px 0 #B45309;font-size:1.05rem;padding:12px 28px}
+.btn-sm{border:1.5px solid #BBD7FA;background:#EAF4FF;color:var(--blue);border-radius:99px;padding:5px 12px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.btn-del{border:1.5px solid #FECACA;background:#FEF2F2;color:#B91C1C}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+
+/* ===== ฉากหลังถ่ายรูป (Gala Stage + Live Preview) ===== */
+.stage-surface{position:relative;overflow:hidden}
+.stage-surface::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(ellipse 70% 55% at 50% 45%,rgba(37,99,235,.42) 0%,transparent 70%),
+  radial-gradient(circle at 12% 8%,rgba(253,224,71,.22) 0%,transparent 38%),
+  radial-gradient(circle at 88% 8%,rgba(253,224,71,.22) 0%,transparent 38%),
+  radial-gradient(circle at 10% 92%,rgba(251,191,36,.16) 0%,transparent 35%),
+  radial-gradient(circle at 90% 92%,rgba(251,191,36,.16) 0%,transparent 35%),
+  radial-gradient(2px 2px at 18% 24%,rgba(255,248,200,.85) 50%,transparent 100%),
+  radial-gradient(2px 2px at 26% 68%,rgba(255,248,200,.7) 50%,transparent 100%),
+  radial-gradient(2.5px 2.5px at 78% 22%,rgba(255,248,200,.9) 50%,transparent 100%),
+  radial-gradient(2px 2px at 84% 64%,rgba(255,248,200,.75) 50%,transparent 100%),
+  radial-gradient(1.8px 1.8px at 66% 18%,rgba(255,248,200,.7) 50%,transparent 100%),
+  radial-gradient(1.8px 1.8px at 34% 16%,rgba(255,248,200,.7) 50%,transparent 100%),
+  radial-gradient(2px 2px at 72% 80%,rgba(255,248,200,.65) 50%,transparent 100%),
+  radial-gradient(2px 2px at 22% 82%,rgba(255,248,200,.65) 50%,transparent 100%);
+  pointer-events:none;z-index:1}
+.stage-surface.theme-blue{background:radial-gradient(circle at 50% 42%,#103D82 0%,#072352 55%,#03112B 100%);color:#fff}
+.stage-surface.theme-gold{background:radial-gradient(circle at 50% 42%,#FFFDF5 0%,#FEF3C7 55%,#FDE68A 100%);color:#17325C}
+.stage-surface.theme-dark{background:radial-gradient(circle at 50% 42%,#1E293B 0%,#0B1120 58%,#020617 100%);color:#fff}
+.stage-waves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.88}
+#stage[hidden]{display:none}
+#stage{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(20px,3vh,38px) clamp(20px,4vw,56px);overflow-y:auto;text-align:center}
+.preview-frame{border-radius:22px;padding:26px 22px;text-align:center;border:3px solid #BBD7FA;box-shadow:0 8px 24px rgba(11,78,162,.12);display:flex;flex-direction:column;align-items:center;gap:14px;overflow:hidden}
+.preview-frame .stage-logo img{height:28px}
+.preview-frame .stage-title{font-size:clamp(1.2rem,2.4vw,1.8rem)}
+.preview-frame .stage-sub{font-size:.9rem}
+.preview-frame .stage-cards{padding:28px 0 8px;gap:16px}
+.preview-frame .aw-card{padding:34px 14px 16px;border-radius:18px}
+.preview-frame .aw-crest{width:64px;height:64px;top:-32px}
+.preview-frame .aw-rank{font-size:.86rem;padding:4px 16px}
+.preview-frame .aw-name{font-size:1.15rem}
+.preview-frame .aw-pill{font-size:.76rem;padding:2px 10px}
+.preview-frame .aw-corner{width:26px;height:26px}
+.color-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px;padding-top:12px;border-top:1.5px solid #E6F0FC}
+.color-pick{display:flex;align-items:center;gap:8px;background:#F8FBFF;border:1.5px solid #D6E7FC;border-radius:12px;padding:6px 10px}
+.color-pick input[type="color"]{width:34px;height:30px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer;flex:0 0 auto}
+.color-pick span{font-size:.8rem;font-weight:700;color:#48658F}
+.stage-top{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px}
+.stage-logo{background:#fff;padding:8px 26px;border-radius:99px;box-shadow:0 8px 26px rgba(0,0,0,.28)}
+.stage-logo img{height:40px;width:auto;display:block}
+.stage-title{margin:8px 0 0;font-size:clamp(1.7rem,3.6vw,3.1rem);font-weight:900;letter-spacing:.6px;line-height:1.15;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.theme-gold .stage-title{color:#0B4EA2;text-shadow:0 2px 10px rgba(255,255,255,.8)}
+.stage-sub{margin:0;font-size:clamp(.95rem,1.5vw,1.3rem);font-weight:600;opacity:.95}
+.theme-gold .stage-sub{color:#92400E}
+
+.stage-cards{position:relative;z-index:2;width:100%;max-width:1280px;margin:auto;padding:46px 0 14px;display:grid;gap:clamp(22px,2.5vw,32px);justify-content:center;align-items:stretch}
+.stage-cards.c1{grid-template-columns:minmax(300px,660px)}
+.stage-cards.c2{grid-template-columns:repeat(2,minmax(270px,1fr));max-width:1060px}
+.stage-cards.c3{grid-template-columns:repeat(3,minmax(240px,1fr))}
+.stage-cards.c4{grid-template-columns:repeat(2,minmax(270px,1fr));max-width:1060px}
+.stage-cards.cmany{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+@media(max-width:760px){.stage-cards.c2,.stage-cards.c3,.stage-cards.c4{grid-template-columns:1fr}}
+
+.aw-card{position:relative;background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%);color:#0F172A;border-radius:26px;padding:clamp(46px,6vh,64px) clamp(20px,2.6vw,34px) clamp(22px,3vh,32px);border:4px solid #E5B84B;box-shadow:0 22px 55px rgba(0,0,0,.42),0 0 34px rgba(251,191,36,.24),inset 0 0 0 6px #fff,inset 0 0 0 8px rgba(217,164,6,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-top:16px}
+.aw-card.tier-2{border-color:#CBD5E1;box-shadow:0 22px 55px rgba(0,0,0,.38),0 0 28px rgba(226,232,240,.25),inset 0 0 0 6px #fff,inset 0 0 0 8px rgba(148,163,184,.45)}
+.aw-card.tier-3{border-color:#D97706;box-shadow:0 22px 55px rgba(0,0,0,.38),0 0 28px rgba(217,119,6,.24),inset 0 0 0 6px #fff,inset 0 0 0 8px rgba(217,119,6,.42)}
+.aw-crest{position:absolute;top:-50px;left:50%;transform:translateX(-50%);width:104px;height:104px;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.32))}
+.c1 .aw-crest{width:124px;height:124px;top:-60px}
+.c1 .aw-card{padding-top:clamp(58px,7.5vh,76px)}
+.aw-corner{position:absolute;width:36px;height:36px;opacity:.75;pointer-events:none}
+.aw-corner.tl{top:12px;left:12px}
+.aw-corner.tr{top:12px;right:12px;transform:scaleX(-1)}
+.aw-corner.bl{bottom:12px;left:12px;transform:scaleY(-1)}
+.aw-corner.br{bottom:12px;right:12px;transform:scale(-1)}
+.aw-rank{display:inline-block;background:linear-gradient(180deg,#FDE047 0%,#EAB308 48%,#B45309 100%);color:#FFFFFF;text-shadow:0 1px 3px rgba(120,53,15,.55);font-weight:900;font-size:clamp(1.02rem,1.85vw,1.42rem);padding:6px 26px;border-radius:99px;box-shadow:0 4px 14px rgba(180,83,9,.38),inset 0 1px 1px rgba(255,255,255,.75)}
+.tier-2 .aw-rank{background:linear-gradient(180deg,#F8FAFC 0%,#94A3B8 55%,#475569 100%);text-shadow:0 1px 3px rgba(15,23,42,.5)}
+.tier-3 .aw-rank{background:linear-gradient(180deg,#FDBA74 0%,#D97706 55%,#92400E 100%);text-shadow:0 1px 3px rgba(69,26,3,.5)}
+.aw-name{font-size:clamp(1.45rem,2.7vw,2.35rem);font-weight:900;color:#0B4EA2;line-height:1.2;margin-top:4px;word-break:break-word}
+.aw-meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:4px}
+.aw-pill{background:#EAF4FF;color:#17325C;border:1.5px solid #BBD7FA;border-radius:99px;padding:4px 14px;font-weight:800;font-size:clamp(.88rem,1.3vw,1.08rem)}
+.c1 .aw-card{padding:clamp(28px,4.5vh,48px) 36px;border-width:5px}
+.c1 .aw-medal{font-size:clamp(3.6rem,6vw,5.2rem)}
+.c1 .aw-rank{font-size:clamp(1.3rem,2.5vw,1.9rem);padding:7px 26px}
+.c1 .aw-name{font-size:clamp(1.8rem,3.6vw,3rem)}
+.c1 .aw-pill{font-size:clamp(1rem,1.6vw,1.25rem)}
+
+.stage-foot{position:relative;z-index:2;font-size:clamp(.82rem,1.2vw,1rem);font-weight:700;opacity:.88;letter-spacing:.6px}
+.theme-gold .stage-foot{color:#92400E}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:110}
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <header class="top">
+    <div class="logo"><img src="logo/Autoliv%20logo%20blue%2072%20dpi.png" alt="Autoliv" style="height:44px;width:auto;display:block"></div>
+    <a href="index.html" class="back-home">← หน้าหลัก</a>
+    <small>#AUTOLIVEHSWEEK2026</small>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h1>📸 เวทีมอบรางวัล · ฉากหลังถ่ายรูป</h1>
+      <p class="sub">เลือกรหัสพนักงานและใส่อันดับรางวัลได้หลายคนพร้อมกัน แล้วกดขึ้นฉากเต็มจอเพื่อเปิดบนทีวีหรือโปรเจกเตอร์สำหรับถ่ายรูป</p>
+
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="eventTitle">หัวข้อบนฉาก</label>
+          <input id="eventTitle" type="text" value="พิธีมอบรางวัล EHSWEEK 2026">
+        </div>
+        <div>
+          <label class="lbl" for="eventSub">ข้อความรอง</label>
+          <input id="eventSub" type="text" value="Safety is Everyone’s Responsibility">
+        </div>
+        <div>
+          <label class="lbl" for="themeSel">ธีมพื้นหลังฉาก</label>
+          <select id="themeSel">
+            <option value="theme-blue">🔵 น้ำเงิน Autoliv (ทางการ)</option>
+            <option value="theme-gold">🏆 ทอง-น้ำเงิน (แชมเปี้ยน)</option>
+            <option value="theme-dark">🌙 พื้นเข้มหรูหรา (ไฟเวที)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:end;padding-bottom:6px">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;cursor:pointer">
+            <input id="useConfetti" type="checkbox" checked style="width:18px;height:18px"> 🎉 เปิดเอฟเฟกต์คอนเฟตติตอนขึ้นฉาก
+          </label>
+        </div>
+      </div>
+
+      <div class="color-row">
+        <label class="color-pick"><input id="titleColor" type="color" value="#FFFFFF"><span>สีหัวข้อบนฉาก</span></label>
+        <label class="color-pick"><input id="subColor" type="color" value="#E2E8F0"><span>สีข้อความรอง</span></label>
+        <label class="color-pick"><input id="nameColor" type="color" value="#0B4EA2"><span>สีชื่อผู้รับรางวัล</span></label>
+        <label class="color-pick"><input id="rankColor" type="color" value="#FFFFFF"><span>สีข้อความอันดับ</span></label>
+        <div style="display:flex;align-items:center">
+          <button type="button" class="btn-sm" id="resetColorsBtn">🔄 รีเซ็ตสีตามธีม</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="witem-head" style="margin-bottom:12px">
+        <div>
+          <b style="font-size:1.05rem;color:var(--blue)">🏆 รายชื่อผู้รับรางวัลบนเวที</b>
+          <div id="syncStatus" style="font-size:.8rem;color:#5A769E">กำลังโหลดรายชื่อพนักงานจาก Google Sheets…</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-sm" id="reloadBtn">🔄 โหลดรายชื่อใหม่</button>
+          <button type="button" class="btn-sm" id="addWinnerBtn">➕ เพิ่มผู้รับรางวัล</button>
+        </div>
+      </div>
+
+      <datalist id="empList"></datalist>
+      <div id="winnersWrap"></div>
+
+      <div class="actions">
+        <span style="font-size:.82rem;color:#5A769E">* พิมพ์รหัสพนักงานเพื่อดึงชื่อ-โรงงานอัตโนมัติ หรือกรอกเองได้</span>
+        <button type="button" class="btn btn-gold" id="launchBtn">📸 ขึ้นฉากถ่ายรูป (เต็มจอ)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="witem-head" style="margin-bottom:10px">
+        <b style="font-size:1.05rem;color:var(--blue)">👁️ ตัวอย่างผลลัพธ์บนฉาก (Live Preview)</b>
+        <span style="font-size:.8rem;color:#5A769E">อัปเดตอัตโนมัติเมื่อเปลี่ยนสี ข้อความ หรือรายชื่อ</span>
+      </div>
+      <div id="previewStage" class="stage-surface theme-blue preview-frame"></div>
+    </section>
+  </main>
+</div>
+
+<section id="stage" class="stage-surface theme-blue" hidden>
+  <svg class="stage-waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE047" stop-opacity=".65"/><stop offset="50%" stop-color="#D97706" stop-opacity=".35"/><stop offset="100%" stop-color="#FDE047" stop-opacity=".7"/></linearGradient>
+    </defs>
+    <path d="M-40,120 C190,260 220,590 -40,790" fill="none" stroke="url(#gw)" stroke-width="3"/>
+    <path d="M180,-30 C240,340 40,650 320,930" fill="none" stroke="url(#gw)" stroke-width="2.2"/>
+    <path d="M-30,720 C180,760 270,840 380,930" fill="none" stroke="url(#gw)" stroke-width="2"/>
+    <path d="M1640,120 C1410,260 1380,590 1640,790" fill="none" stroke="url(#gw)" stroke-width="3"/>
+    <path d="M1420,-30 C1360,340 1560,650 1280,930" fill="none" stroke="url(#gw)" stroke-width="2.2"/>
+    <path d="M1630,720 C1420,760 1330,840 1220,930" fill="none" stroke="url(#gw)" stroke-width="2"/>
+  </svg>
+  <div class="stage-top">
+    <div class="stage-logo"><img src="logo/Autoliv%20logo%20blue%2072%20dpi.png" alt="Autoliv"></div>
+    <h1 class="stage-title" id="stTitle"></h1>
+    <p class="stage-sub" id="stSub"></p>
+  </div>
+  <div class="stage-cards" id="stCards"></div>
+  <div class="stage-foot" id="stFoot">#AUTOLIVEHSWEEK2026 &nbsp;·&nbsp; AUTOLIV SAVING MORE LIVES</div>
+</section>
+
+<canvas id="cf" aria-hidden="true"></canvas>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const RANK_PRESETS = [
+  "🥇 รางวัลชนะเลิศ อันดับ 1",
+  "🥈 รางวัลรองชนะเลิศ อันดับ 2",
+  "🥉 รางวัลรองชนะเลิศ อันดับ 3",
+  "🏆 รางวัลชมเชย",
+  "🌟 รางวัลพิเศษ"
+];
+
+let directory = [];
+let winners = [
+  { empId: "", fullName: "", plant: "", rank: RANK_PRESETS[0] }
+];
+
+function findEmp(empId) {
+  const key = String(empId || "").trim().toUpperCase();
+  if (!key) return null;
+  return directory.find(d => String(d.empId || "").trim().toUpperCase() === key) || null;
+}
+
+async function loadDirectory() {
+  $("syncStatus").textContent = "กำลังโหลดรายชื่อพนักงานจาก Google Sheets…";
+  try {
+    const r = await fetch(`${API_URL}?action=list&type=leaderboard&t=${Date.now()}`);
+    const d = await r.json();
+    directory = Array.isArray(d.rows) ? d.rows : [];
+    $("empList").innerHTML = directory.map(p =>
+      `<option value="${esc(p.empId)}">${esc(p.fullName ? `${p.empId} · ${p.fullName} (${p.plant || "-"})` : `${p.empId} (${p.plant || "-"})`)}</option>`
+    ).join("");
+    $("syncStatus").textContent = `พร้อมเลือกจากรายชื่อในระบบ ${directory.length} คน`;
+  } catch (e) {
+    $("syncStatus").textContent = "โหลดรายชื่อไม่สำเร็จ (สามารถพิมพ์กรอกเองได้)";
+  }
+}
+
+function renderWinnersForm() {
+  const wrap = $("winnersWrap");
+  wrap.innerHTML = winners.map((w, i) => `
+    <div class="witem" data-i="${i}">
+      <div class="witem-head">
+        <b>ผู้รับรางวัลคนที่ ${i + 1}</b>
+        <div style="display:flex;gap:6px">
+          ${i > 0 ? `<button type="button" class="btn-sm" data-act="up">▲</button>` : ""}
+          ${i < winners.length - 1 ? `<button type="button" class="btn-sm" data-act="down">▼</button>` : ""}
+          ${winners.length > 1 ? `<button type="button" class="btn-sm btn-del" data-act="del">✕ ลบ</button>` : ""}
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="lbl">รหัสพนักงาน</label>
+          <input type="text" list="empList" data-f="empId" value="${esc(w.empId)}" placeholder="พิมพ์หรือเลือกรหัสพนักงาน…">
+        </div>
+        <div>
+          <label class="lbl">ชื่อ - นามสกุล</label>
+          <input type="text" data-f="fullName" value="${esc(w.fullName)}" placeholder="ชื่อ - นามสกุล">
+        </div>
+        <div>
+          <label class="lbl">โรงงาน</label>
+          <input type="text" data-f="plant" value="${esc(w.plant)}" placeholder="เช่น ATH, ATA, TCB, TCS, TCL">
+        </div>
+        <div>
+          <label class="lbl">อันดับ / ชื่อรางวัล</label>
+          <input type="text" data-f="rank" value="${esc(w.rank)}" placeholder="เช่น รางวัลชนะเลิศ อันดับ 1">
+        </div>
+      </div>
+      <div class="presets">
+        ${RANK_PRESETS.map(p => `<button type="button" class="pre-btn" data-preset="${esc(p)}">${esc(p)}</button>`).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  wrap.querySelectorAll(".witem").forEach(box => {
+    const idx = Number(box.dataset.i);
+    box.querySelectorAll("input[data-f]").forEach(inp => {
+      inp.oninput = () => {
+        const f = inp.dataset.f;
+        winners[idx][f] = inp.value;
+        if (f === "empId") {
+          const hit = findEmp(inp.value);
+          if (hit) {
+            if (hit.fullName) {
+              winners[idx].fullName = hit.fullName;
+              const fnIn = box.querySelector('input[data-f="fullName"]');
+              if (fnIn) fnIn.value = hit.fullName;
+            }
+            if (hit.plant && hit.plant !== "-") {
+              winners[idx].plant = hit.plant;
+              const plIn = box.querySelector('input[data-f="plant"]');
+              if (plIn) plIn.value = hit.plant;
+            }
+          }
+        }
+        renderPreview();
+      };
+    });
+    box.querySelectorAll(".pre-btn").forEach(btn => {
+      btn.onclick = () => {
+        winners[idx].rank = btn.dataset.preset;
+        const rkIn = box.querySelector('input[data-f="rank"]');
+        if (rkIn) rkIn.value = btn.dataset.preset;
+        renderPreview();
+      };
+    });
+    box.querySelectorAll("button[data-act]").forEach(btn => {
+      btn.onclick = () => {
+        const act = btn.dataset.act;
+        if (act === "del") winners.splice(idx, 1);
+        else if (act === "up" && idx > 0) [winners[idx - 1], winners[idx]] = [winners[idx], winners[idx - 1]];
+        else if (act === "down" && idx < winners.length - 1) [winners[idx + 1], winners[idx]] = [winners[idx], winners[idx + 1]];
+        renderWinnersForm();
+      };
+    });
+  });
+  renderPreview();
+}
+
+function pickMedal(rank) {
+  const s = String(rank || "");
+  if (/🥇|อันดับ\s*1|ชนะเลิศ/i.test(s) && !/รอง/.test(s)) return "🥇";
+  if (/🥈|อันดับ\s*2|รอง.*1/i.test(s)) return "🥈";
+  if (/🥉|อันดับ\s*3|รอง.*2/i.test(s)) return "🥉";
+  if (/🌟|พิเศษ/i.test(s)) return "🌟";
+  return "🏆";
+}
+
+const THEME_DEFAULTS = {
+  "theme-blue": { title: "#FFFFFF", sub: "#E2E8F0", name: "#0B4EA2", rank: "#FFFFFF" },
+  "theme-gold": { title: "#0B4EA2", sub: "#92400E", name: "#0B4EA2", rank: "#FFFFFF" },
+  "theme-dark": { title: "#FFFFFF", sub: "#CBD5E1", name: "#0B4EA2", rank: "#FFFFFF" }
+};
+
+function applyThemeDefaults() {
+  const d = THEME_DEFAULTS[$("themeSel").value] || THEME_DEFAULTS["theme-blue"];
+  $("titleColor").value = d.title;
+  $("subColor").value = d.sub;
+  $("nameColor").value = d.name;
+  $("rankColor").value = d.rank;
+  renderPreview();
+}
+
+function getColors() {
+  return {
+    title: $("titleColor").value || "#FFFFFF",
+    sub: $("subColor").value || "#E2E8F0",
+    name: $("nameColor").value || "#0B4EA2",
+    rank: $("rankColor").value || "#78350F"
+  };
+}
+
+const CORNER_SVG = `<svg class="aw-corner {POS}" viewBox="0 0 40 40" aria-hidden="true"><path d="M4,34 Q8,14 26,6 Q16,14 14,24 Q10,30 4,34 Z" fill="#D9A406" opacity=".55"/><path d="M12,32 Q18,18 34,12 Q24,20 20,28 Z" fill="#F59E0B" opacity=".45"/></svg>`;
+
+function crestSVG(medal, tier) {
+  const num = medal === "🥇" ? "1" : medal === "🥈" ? "2" : medal === "🥉" ? "3" : "★";
+  const c1 = tier === "tier-2" ? "#F8FAFC" : tier === "tier-3" ? "#FDBA74" : "#FEF08A";
+  const c2 = tier === "tier-2" ? "#94A3B8" : tier === "tier-3" ? "#D97706" : "#EAB308";
+  const c3 = tier === "tier-2" ? "#475569" : tier === "tier-3" ? "#78350F" : "#92400E";
+  return `<svg class="aw-crest" viewBox="0 0 120 120" aria-hidden="true">
+    <path d="M36,78 L22,110 L38,104 L46,116 L56,82 Z" fill="#1D4ED8"/>
+    <path d="M84,78 L98,110 L82,104 L74,116 L64,82 Z" fill="#1E40AF"/>
+    <path d="M26,76 C12,56 14,30 34,16 C26,34 26,56 38,74 Z" fill="#EAB308"/>
+    <path d="M94,76 C108,56 106,30 86,16 C94,34 94,56 82,74 Z" fill="#EAB308"/>
+    <circle cx="60" cy="52" r="32" fill="${c2}" stroke="#FFFBEB" stroke-width="3"/>
+    <circle cx="60" cy="52" r="25" fill="${c1}" stroke="${c3}" stroke-width="2" stroke-opacity=".35"/>
+    <text x="60" y="63" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="900" font-size="34" fill="${c3}">${num}</text>
+  </svg>`;
+}
+
+function buildCardsHTML(list, colors) {
+  const n = list.length;
+  const cls = n === 1 ? "c1" : n === 2 ? "c2" : n === 3 ? "c3" : n === 4 ? "c4" : "cmany";
+  const corners = ["tl", "tr", "bl", "br"].map(p => CORNER_SVG.replace("{POS}", p)).join("");
+  const html = list.map(w => {
+    const medal = pickMedal(w.rank);
+    const tier = medal === "🥈" ? "tier-2" : medal === "🥉" ? "tier-3" : "tier-1";
+    const rankTxt = (w.rank || "ผู้ได้รับรางวัล").replace(/^(🥇|🥈|🥉|🏆|🌟)\s*/, "");
+    return `
+      <article class="aw-card ${tier}">
+        ${corners}
+        ${crestSVG(medal, tier)}
+        <div class="aw-rank" style="color:${esc(colors.rank)}">${esc(rankTxt)}</div>
+        <div class="aw-name" style="color:${esc(colors.name)}">${esc((w.fullName || "").trim() || (w.empId || "").trim() || "ชื่อ - นามสกุล")}</div>
+        <div class="aw-meta">
+          ${(w.empId || "").trim() ? `<span class="aw-pill">👤 รหัส ${esc(w.empId.trim())}</span>` : `<span class="aw-pill">👤 รหัสพนักงาน</span>`}
+          ${(w.plant || "").trim() && w.plant.trim() !== "-" ? `<span class="aw-pill">🏭 ${esc(w.plant.trim())}</span>` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
+  return { cls, html };
+}
+
+function renderPreview() {
+  const prev = $("previewStage");
+  if (!prev) return;
+  const theme = $("themeSel").value || "theme-blue";
+  const colors = getColors();
+  const title = $("eventTitle").value.trim() || "พิธีมอบรางวัล EHS WEEK 2026";
+  const sub = $("eventSub").value.trim();
+  const active = winners.filter(w => w.empId.trim() || w.fullName.trim());
+  const sample = active.length ? active : [{ empId: "", fullName: "ตัวอย่าง: ชื่อ - นามสกุล ผู้รับรางวัล", plant: "ATH", rank: winners[0]?.rank || RANK_PRESETS[0] }];
+  const { cls, html } = buildCardsHTML(sample, colors);
+  prev.className = `stage-surface ${theme} preview-frame`;
+  prev.innerHTML = `
+    <svg class="stage-waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-40,120 C190,260 220,590 -40,790" fill="none" stroke="rgba(253,224,71,.45)" stroke-width="3"/>
+      <path d="M1640,120 C1410,260 1380,590 1640,790" fill="none" stroke="rgba(253,224,71,.45)" stroke-width="3"/>
+    </svg>
+    <div class="stage-top">
+      <div class="stage-logo"><img src="logo/Autoliv%20logo%20blue%2072%20dpi.png" alt="Autoliv"></div>
+      <h2 class="stage-title" style="color:${esc(colors.title)}">${esc(title)}</h2>
+      <p class="stage-sub" style="color:${esc(colors.sub)}">${esc(sub)}</p>
+    </div>
+    <div class="stage-cards ${cls}">${html}</div>
+    <div class="stage-foot" style="color:${esc(colors.sub)}">#AUTOLIVEHSWEEK2026 &nbsp;·&nbsp; AUTOLIV SAVING MORE LIVES</div>
+  `;
+}
+
+function openStage() {
+  const active = winners.filter(w => w.empId.trim() || w.fullName.trim());
+  if (!active.length) {
+    alert("กรุณาเลือกหรือกรอกรหัสพนักงานอย่างน้อย 1 คนก่อนขึ้นฉาก");
+    return;
+  }
+  const stage = $("stage");
+  const colors = getColors();
+  stage.className = `stage-surface ${$("themeSel").value || "theme-blue"}`;
+  $("stTitle").textContent = $("eventTitle").value.trim() || "พิธีมอบรางวัล EHS WEEK 2026";
+  $("stTitle").style.color = colors.title;
+  $("stSub").textContent = $("eventSub").value.trim();
+  $("stSub").style.color = colors.sub;
+  $("stFoot").style.color = colors.sub;
+
+  const { cls, html } = buildCardsHTML(active, colors);
+  const cards = $("stCards");
+  cards.className = `stage-cards ${cls}`;
+  cards.innerHTML = html;
+
+  $("setup").hidden = true;
+  document.body.classList.add("in-stage");
+  stage.hidden = false;
+  if (location.hash !== "#stage") {
+    history.pushState({ awardStage: true }, "", "#stage");
+  }
+  if ($("useConfetti").checked) boom();
+  try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
+}
+
+function closeStage() {
+  $("stage").hidden = true;
+  $("setup").hidden = false;
+  document.body.classList.remove("in-stage");
+  try { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); } catch {}
+}
+
+function boom() {
+  const cv = $("cf"), cx = cv.getContext("2d");
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#FFC928", "#FF5A5F", "#1E8FFF", "#5DB82E", "#F25CA8", "#FFFFFF"];
+  let ps = Array.from({ length: 120 }, (_, i) => {
+    const a = Math.random() * 6.283, v = 5 + Math.random() * 11;
+    return { x: cv.width / 2, y: cv.height * 0.35, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, w: 9, h: 5, r: 0, vr: (Math.random() - 0.5) * 0.3, c: cols[i % cols.length], l: 100 + Math.random() * 45 };
+  });
+  (function tick() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    ps = ps.filter(p => p.l-- > 0);
+    ps.forEach(p => {
+      p.vy += 0.25; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r);
+      cx.globalAlpha = Math.min(1, p.l / 30);
+      cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cx.restore();
+    });
+    if (ps.length) requestAnimationFrame(tick);
+  })();
+}
+
+$("addWinnerBtn").onclick = () => {
+  const nextPreset = RANK_PRESETS[Math.min(winners.length, RANK_PRESETS.length - 1)];
+  winners.push({ empId: "", fullName: "", plant: "", rank: nextPreset });
+  renderWinnersForm();
+};
+$("reloadBtn").onclick = loadDirectory;
+$("launchBtn").onclick = openStage;
+$("themeSel").onchange = applyThemeDefaults;
+$("resetColorsBtn").onclick = applyThemeDefaults;
+["eventTitle", "eventSub", "titleColor", "subColor", "nameColor", "rankColor"].forEach(id => {
+  $(id).oninput = renderPreview;
+});
+window.addEventListener("popstate", () => {
+  if (location.hash !== "#stage" && !$("stage").hidden) closeStage();
+});
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("stage").hidden) {
+    if (location.hash === "#stage") history.back();
+    else closeStage();
+  }
+});
+
+renderWinnersForm();
+loadDirectory();
+</script>
+</body>
+</html>
