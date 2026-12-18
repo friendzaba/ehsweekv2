@@ -324,13 +324,25 @@ function doGet(e) {
     return jsonOut_({ rows: list });
   }
 
-  // Beat The Boss Arena: โหลดรายชื่อผู้เข้าห้องและคะแนนสดเฉพาะห้องนั้น
+  // Beat The Boss Arena: โหลดรายชื่อผู้เข้าห้อง สถานะห้อง และคะแนนสดเฉพาะห้องนั้น
   if (type === "arena") {
     const room = String((e && e.parameter && e.parameter.room) || "").trim();
-    if (!room) return jsonOut_({ room: "", players: [], rows: [] });
+    if (!room) return jsonOut_({ room: "", status: "WAITING", players: [], rows: [] });
 
-    const pSheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt"]);
+    const rSheet = getOrCreateSheet_("BossArenaRooms", ["room", "status", "startedAt", "updatedAt"]);
+    const rRows = rSheet.getDataRange().getValues();
+    let roomStatus = "WAITING";
+    for (let i = rRows.length - 1; i >= 1; i--) {
+      if (String(rRows[i][0] || "").trim() === room) {
+        roomStatus = String(rRows[i][1] || "WAITING").trim() || "WAITING";
+        break;
+      }
+    }
+
+    const pSheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt", "hp", "maxHp"]);
     const pRows = pSheet.getDataRange().getValues();
+    const hpIdx = headerIndex_(pRows, "hp", -1);
+    const maxHpIdx = headerIndex_(pRows, "maxHp", -1);
     const playersMap = {};
     for (let i = 1; i < pRows.length; i++) {
       const r = pRows[i];
@@ -338,11 +350,15 @@ function doGet(e) {
       const empId = String(r[2] || "").trim();
       if (!empId) continue;
       const key = empId.toUpperCase();
+      const maxHp = maxHpIdx >= 0 ? (Number(r[maxHpIdx]) || 3000) : 3000;
+      const hp = hpIdx >= 0 && r[hpIdx] !== "" ? Number(r[hpIdx]) : maxHp;
       if (!playersMap[key]) {
         playersMap[key] = {
           empId: empId,
           name: String(r[3] || "").trim() || empId,
-          plant: String(r[4] || "").trim()
+          plant: String(r[4] || "").trim(),
+          hp: isNaN(hp) ? maxHp : hp,
+          maxHp: maxHp
         };
       }
     }
@@ -386,7 +402,7 @@ function doGet(e) {
       if (a.timeSec > 0 && b.timeSec > 0) return a.timeSec - b.timeSec;
       return b.taps - a.taps;
     });
-    return jsonOut_({ room: room, players: Object.values(playersMap), rows: list });
+    return jsonOut_({ room: room, status: roomStatus, players: Object.values(playersMap), rows: list });
   }
 
   // Beat The Boss: โหลดอันดับคะแนนของทุกคนเรียงตามลำดับ (ยึดสถิติที่ดีที่สุดของแต่ละคน)
@@ -430,13 +446,25 @@ function doGet(e) {
     return jsonOut_({ rows: list });
   }
 
-  // Beat The Boss Arena: โหลดรายชื่อผู้เข้าห้องและคะแนนสดเฉพาะห้องนั้น
+  // Beat The Boss Arena: โหลดรายชื่อผู้เข้าห้อง สถานะห้อง และคะแนนสดเฉพาะห้องนั้น
   if (type === "arena") {
     const room = String((e && e.parameter && e.parameter.room) || "").trim();
-    if (!room) return jsonOut_({ room: "", players: [], rows: [] });
+    if (!room) return jsonOut_({ room: "", status: "WAITING", players: [], rows: [] });
 
-    const pSheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt"]);
+    const rSheet = getOrCreateSheet_("BossArenaRooms", ["room", "status", "startedAt", "updatedAt"]);
+    const rRows = rSheet.getDataRange().getValues();
+    let roomStatus = "WAITING";
+    for (let i = rRows.length - 1; i >= 1; i--) {
+      if (String(rRows[i][0] || "").trim() === room) {
+        roomStatus = String(rRows[i][1] || "WAITING").trim() || "WAITING";
+        break;
+      }
+    }
+
+    const pSheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt", "hp", "maxHp"]);
     const pRows = pSheet.getDataRange().getValues();
+    const hpIdx = headerIndex_(pRows, "hp", -1);
+    const maxHpIdx = headerIndex_(pRows, "maxHp", -1);
     const playersMap = {};
     for (let i = 1; i < pRows.length; i++) {
       const r = pRows[i];
@@ -444,11 +472,15 @@ function doGet(e) {
       const empId = String(r[2] || "").trim();
       if (!empId) continue;
       const key = empId.toUpperCase();
+      const maxHp = maxHpIdx >= 0 ? (Number(r[maxHpIdx]) || 3000) : 3000;
+      const hp = hpIdx >= 0 && r[hpIdx] !== "" ? Number(r[hpIdx]) : maxHp;
       if (!playersMap[key]) {
         playersMap[key] = {
           empId: empId,
           name: String(r[3] || "").trim() || empId,
-          plant: String(r[4] || "").trim()
+          plant: String(r[4] || "").trim(),
+          hp: isNaN(hp) ? maxHp : hp,
+          maxHp: maxHp
         };
       }
     }
@@ -492,7 +524,7 @@ function doGet(e) {
       if (a.timeSec > 0 && b.timeSec > 0) return a.timeSec - b.timeSec;
       return b.taps - a.taps;
     });
-    return jsonOut_({ room: room, players: Object.values(playersMap), rows: list });
+    return jsonOut_({ room: room, status: roomStatus, players: Object.values(playersMap), rows: list });
   }
 
   // Kaizen: โหลดรายการจาก KaizenIdeas / KaizenLikes
@@ -684,29 +716,83 @@ function doPost(e) {
       const room = String(data.room || "").trim();
       const empId = String(data.emp_id || "").trim();
       const cap = Math.max(1, Number(data.cap) || 10);
+      const maxHp = Number(data.max_hp) || 3000;
       if (!room || !empId) return jsonOut_({ ok: false, error: "missing room or emp_id" });
-      const sheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt"]);
+      const sheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt", "hp", "maxHp"]);
       const rows = sheet.getDataRange().getValues();
       const existing = new Set();
+      let foundRow = -1;
       for (let i = 1; i < rows.length; i++) {
         if (String(rows[i][1] || "").trim() === room) {
           const id = String(rows[i][2] || "").trim().toUpperCase();
-          if (id) existing.add(id);
+          if (id) {
+            existing.add(id);
+            if (id === empId.toUpperCase()) foundRow = i + 1;
+          }
         }
       }
       const key = empId.toUpperCase();
-      if (!existing.has(key)) {
+      if (foundRow > 0) {
+        const hpCol = ensureCol_(sheet, "hp") + 1;
+        const maxCol = ensureCol_(sheet, "maxHp") + 1;
+        sheet.getRange(foundRow, hpCol).setValue(maxHp);
+        sheet.getRange(foundRow, maxCol).setValue(maxHp);
+      } else {
         if (existing.size >= cap) return jsonOut_({ ok: false, full: true, count: existing.size });
-        sheet.appendRow([
+        appendExtra_(sheet, [
           formatThaiTime_(new Date().toISOString()),
           room,
           empId,
           String(data.full_name || ""),
           String(data.plant || ""),
           new Date()
-        ]);
+        ], { hp: maxHp, maxHp: maxHp });
       }
       return jsonOut_({ ok: true, count: existing.size });
+    }
+
+    // 4.92) Beat The Boss Arena: ผู้จัดกดเริ่มเกมพร้อมกัน (หรือรีเซ็ตรอบ)
+    if (data.action === "arena_start") {
+      const room = String(data.room || "").trim();
+      const status = String(data.status || "STARTED").trim();
+      if (!room) return jsonOut_({ ok: false });
+      const sheet = getOrCreateSheet_("BossArenaRooms", ["room", "status", "startedAt", "updatedAt"]);
+      const rows = sheet.getDataRange().getValues();
+      let foundRow = -1;
+      for (let i = rows.length - 1; i >= 1; i--) {
+        if (String(rows[i][0] || "").trim() === room) {
+          foundRow = i + 1;
+          break;
+        }
+      }
+      const now = new Date();
+      if (foundRow > 0) {
+        sheet.getRange(foundRow, 2).setValue(status);
+        if (status === "STARTED") sheet.getRange(foundRow, 3).setValue(now);
+        sheet.getRange(foundRow, 4).setValue(now);
+      } else {
+        sheet.appendRow([room, status, status === "STARTED" ? now : "", now]);
+      }
+      return jsonOut_({ ok: true, status: status });
+    }
+
+    // 4.95) Beat The Boss Arena: อัปเดต HP สดระหว่างเล่น
+    if (data.action === "arena_hp") {
+      const room = String(data.room || "").trim();
+      const empId = String(data.emp_id || "").trim().toUpperCase();
+      if (!room || !empId) return jsonOut_({ ok: false });
+      const sheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt", "hp", "maxHp"]);
+      const rows = sheet.getDataRange().getValues();
+      const hpCol = ensureCol_(sheet, "hp") + 1;
+      const maxCol = ensureCol_(sheet, "maxHp") + 1;
+      for (let i = rows.length - 1; i >= 1; i--) {
+        if (String(rows[i][1] || "").trim() === room && String(rows[i][2] || "").trim().toUpperCase() === empId) {
+          sheet.getRange(i + 1, hpCol).setValue(Math.max(0, Number(data.hp) || 0));
+          if (data.max_hp) sheet.getRange(i + 1, maxCol).setValue(Number(data.max_hp));
+          break;
+        }
+      }
+      return jsonOut_({ ok: true });
     }
 
     // 5) Beat The Boss: บันทึกสถิติ (แยกห้อง Arena กับคะแนนปกติ)

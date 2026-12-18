@@ -51,6 +51,14 @@ td.focus-col{font-size:1.05rem}
 .pg-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 .pg-btn:disabled{opacity:.45;cursor:not-allowed}
 .pg-info{font-size:.82rem;color:#5A769E;font-weight:700;margin:0 6px}
+.ms-wrap{position:relative;display:inline-block}
+.ms-btn{border:2px solid #BBD7FA;border-radius:12px;padding:6px 12px;background:#fff;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.ms-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:190px;background:#fff;border:2px solid #BBD7FA;border-radius:14px;padding:8px;box-shadow:0 10px 25px rgba(11,78,162,.15);display:grid;gap:4px}
+.ms-menu[hidden]{display:none}
+.ms-opt{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:600}
+.ms-opt:hover{background:#EFF6FF}
+.ms-opt input{accent-color:var(--blue);width:16px;height:16px;cursor:pointer}
+.ms-clear{border:0;background:#EAF4FF;color:var(--blue);border-radius:8px;padding:5px 8px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -72,9 +80,10 @@ td.focus-col{font-size:1.05rem}
     <div class="controls">
       <b id="countText">กำลังโหลดข้อมูลคะแนน…</b>
       <div class="filters">
-        <select id="plantFilter">
-          <option value="ALL">🏭 ทุกโรงงาน</option>
-        </select>
+        <div class="ms-wrap" id="plantWrap">
+          <button class="ms-btn" id="plantBtn" type="button" aria-expanded="false">🏭 ทุกโรงงาน ▾</button>
+          <div class="ms-menu" id="plantMenu" hidden></div>
+        </div>
         <select id="sortBy">
           <option value="totalScore">🏆 คะแนนรวม (6 ฐานหลัก)</option>
           <option value="commitment">💙 ฐาน 1 Commitment</option>
@@ -90,10 +99,11 @@ td.focus-col{font-size:1.05rem}
           <button class="btn-sm" id="searchBtn" type="button">🔍 ค้นหา</button>
         </div>
         <button class="btn-sm" id="reloadBtn" type="button">🔄 รีเฟรช</button>
+        <button class="btn-sm" id="exportBtn" type="button" style="background:#DCFCE7;border-color:#86EFAC;color:#166534">📥 Export Excel</button>
       </div>
     </div>
 
-    <p id="ruleNote" style="margin:0 0 10px;font-size:.82rem;color:#5A769E">เกณฑ์คะแนนรวม (6 ฐานหลัก): ฐาน 1–3 เต็ม 100 · ฐาน 4–5 ส่ง 100 (+โบนัสโหวตละ 5 สูงสุด +50) · ฐาน 6 ครบ 100 · Beat The Boss แยกต่างหากไม่นับรวม</p>
+    <p id="ruleNote" style="margin:0 0 10px;font-size:.82rem;color:#5A769E">เกณฑ์คะแนนรวม (6 ฐานหลัก): ฐาน 1–3 เต็ม 100 · ฐาน 4–5 ส่ง 100 (+โบนัสโหวตละ 5 ไม่จำกัด) · ฐาน 6 ครบ 100 · Beat The Boss แยกต่างหากไม่นับรวม</p>
     <div class="tbl-wrap">
       <table>
         <thead>
@@ -127,17 +137,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 let allRows = [];
 const PAGE_SIZE = 10;
 let currentPage = 1;
+let plantList = ["ATH", "ATA", "TCB", "TCS", "TCL"];
+const selectedPlants = new Set();
 
 const STATION_META = {
   totalScore: {
     title: "คะแนนรวม 6 ฐาน",
-    rule: "เกณฑ์คะแนนรวม (6 ฐานหลัก): ฐาน 1–3 เต็ม 100 · ฐาน 4–5 ส่ง 100 (+โบนัสโหวตละ 5 สูงสุด +50) · ฐาน 6 ครบ 100 · Beat The Boss แยกต่างหากไม่นับรวม"
+    rule: "เกณฑ์คะแนนรวม (6 ฐานหลัก): ฐาน 1–3 เต็ม 100 · ฐาน 4–5 ส่ง 100 (+โบนัสโหวตละ 5 ไม่จำกัด) · ฐาน 6 ครบ 100 · Beat The Boss แยกต่างหากไม่นับรวม"
   },
   commitment: { title: "ฐาน 1 Commitment", max: "เต็ม 100", rule: "💙 ฐาน 1 Safety Commitment: แสดงเฉพาะผู้ที่มีคะแนนฐานนี้ (เทียบเต็ม 100 คะแนน · ยึดรอบแรก)" },
   quiz:       { title: "ฐาน 2 Quiz",       max: "เต็ม 100", rule: "❓ ฐาน 2 Safety Quiz: แสดงเฉพาะผู้ที่มีคะแนนฐานนี้ (เทียบเต็ม 100 คะแนน · ยึดรอบแรก)" },
   walk:       { title: "ฐาน 3 Walk",       max: "เต็ม 100", rule: "🔍 ฐาน 3 Safety Walk: แสดงเฉพาะผู้ที่มีคะแนนฐานนี้ (เทียบเต็ม 100 คะแนน · ยึดรอบแรก)" },
-  kaizen:     { title: "ฐาน 4 Kaizen",     max: "เต็ม 150", rule: "💡 ฐาน 4 Safety Kaizen: ส่งไอเดีย 100 + โบนัสโหวตละ 5 สูงสุด +50 (เต็ม 150 คะแนน)" },
-  green:      { title: "ฐาน 5 Go Green",   max: "เต็ม 150", rule: "🌱 ฐาน 5 Safety Go Green: ส่งไอเดีย 100 + โบนัสถูกใจละ 5 สูงสุด +50 (เต็ม 150 คะแนน)" },
+  kaizen:     { title: "ฐาน 4 Kaizen",     max: "100 + โหวต", rule: "💡 ฐาน 4 Safety Kaizen: ส่งไอเดีย 100 + โบนัสโหวตละ 5 คะแนน (ไม่จำกัด)" },
+  green:      { title: "ฐาน 5 Go Green",   max: "100 + ถูกใจ", rule: "🌱 ฐาน 5 Safety Go Green: ส่งไอเดีย 100 + โบนัสถูกใจละ 5 คะแนน (ไม่จำกัด)" },
   mind:       { title: "ฐาน 6 Mind",       max: "เต็ม 100", rule: "💜 ฐาน 6 Safety Mind: ร่วมกิจกรรมบนกำแพงกำลังใจ รับ 100 คะแนน" },
   bossRaw:    { title: "Beat The Boss",    max: "คะแนนความเร็ว", rule: "🥊 Beat The Boss (แยกต่างหาก): วัดจากความเร็วในการปราบบอส ยิ่งไวคะแนนยิ่งสูง (เล่นซ้ำได้ ยึดสถิติที่ดีที่สุด)" }
 };
@@ -146,23 +158,32 @@ function fmtCell(v) {
   return v > 0 ? Number(v).toLocaleString() : `<span class="zero">-</span>`;
 }
 
-function render() {
-  const pl = $("plantFilter").value;
+function getFilteredList() {
+  const pl = selectedPlants.size ? Array.from(selectedPlants).join("-") : "ALL";
   const sortKey = $("sortBy").value;
   const q = $("searchEmp").value.trim().toLowerCase();
-  const meta = STATION_META[sortKey] || STATION_META.totalScore;
   const isAll = sortKey === "totalScore";
 
-  $("ruleNote").textContent = meta.rule;
-
-  let list = allRows.filter(r => {
-    if (pl !== "ALL" && r.plant !== pl && !(r.plants || []).includes(pl)) return false;
+  const list = allRows.filter(r => {
+    if (selectedPlants.size > 0) {
+      const matchMain = selectedPlants.has(r.plant);
+      const matchAny = (r.plants || []).some(p => selectedPlants.has(p));
+      if (!matchMain && !matchAny) return false;
+    }
     if (q && !String(r.empId).toLowerCase().includes(q) && !String(r.fullName || "").toLowerCase().includes(q)) return false;
     if (!isAll) return (r[sortKey] || 0) > 0;
     return (r.totalScore || 0) > 0 || (r.stationsCount || 0) > 0;
   });
 
   list.sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0) || b.totalScore - a.totalScore || b.stationsCount - a.stationsCount);
+  return { list, pl, sortKey, isAll };
+}
+
+function render() {
+  const { list, sortKey, isAll } = getFilteredList();
+  const meta = STATION_META[sortKey] || STATION_META.totalScore;
+
+  $("ruleNote").textContent = meta.rule;
 
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   currentPage = Math.min(Math.max(1, currentPage), totalPages);
@@ -281,17 +302,47 @@ function renderPager(totalItems, totalPages) {
   });
 }
 
+function renderPlantMenu() {
+  const btn = $("plantBtn"), menu = $("plantMenu");
+  if (!btn || !menu) return;
+  if (selectedPlants.size === 0) {
+    btn.textContent = "🏭 ทุกโรงงาน ▾";
+  } else {
+    const arr = Array.from(selectedPlants);
+    btn.textContent = `🏭 ${arr.length <= 2 ? arr.join(", ") : `${arr.length} โรงงาน`} ▾`;
+  }
+  menu.innerHTML = `
+    <button type="button" class="ms-clear" id="plantClearAll">แสดงทุกโรงงาน</button>
+    ${plantList.map(p => `
+      <label class="ms-opt">
+        <input type="checkbox" value="${esc(p)}" ${selectedPlants.has(p) ? "checked" : ""}>
+        <span>🏭 ${esc(p)}</span>
+      </label>
+    `).join("")}
+  `;
+  $("plantClearAll").onclick = () => {
+    selectedPlants.clear();
+    renderPlantMenu();
+    applyFilters();
+  };
+  menu.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.onchange = () => {
+      if (cb.checked) selectedPlants.add(cb.value);
+      else selectedPlants.delete(cb.value);
+      renderPlantMenu();
+      applyFilters();
+    };
+  });
+}
+
 async function loadLeaderboard() {
   $("countText").textContent = "กำลังโหลดข้อมูลจาก Google Sheets…";
   try {
     const r = await fetch(`${API_URL}?action=list&type=leaderboard`);
     const d = await r.json();
     allRows = Array.isArray(d.rows) ? d.rows : [];
-    const plants = Array.from(new Set(["ATH", "ATA", "TCB", "TCS", "TCL", ...(Array.isArray(d.plants) ? d.plants : [])]));
-    const prev = $("plantFilter").value;
-    $("plantFilter").innerHTML = `<option value="ALL">🏭 ทุกโรงงาน</option>` +
-      plants.map(p => `<option value="${esc(p)}">🏭 ${esc(p)}</option>`).join("");
-    if ([...$("plantFilter").options].some(o => o.value === prev)) $("plantFilter").value = prev;
+    plantList = Array.from(new Set(["ATH", "ATA", "TCB", "TCS", "TCL", ...(Array.isArray(d.plants) ? d.plants : [])]));
+    renderPlantMenu();
   } catch (e) {
     $("countText").textContent = "โหลดข้อมูลไม่สำเร็จ กรุณาลองกดรีเฟรชอีกครั้ง";
     return;
@@ -304,12 +355,60 @@ function applyFilters() {
   render();
 }
 
-$("plantFilter").onchange = applyFilters;
+$("plantBtn").onclick = (e) => {
+  e.stopPropagation();
+  const menu = $("plantMenu");
+  const next = !menu.hidden;
+  menu.hidden = next;
+  $("plantBtn").setAttribute("aria-expanded", String(!next));
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#plantWrap")) {
+    $("plantMenu").hidden = true;
+    $("plantBtn").setAttribute("aria-expanded", "false");
+  }
+});
+renderPlantMenu();
 $("sortBy").onchange = applyFilters;
 $("searchEmp").oninput = applyFilters;
 $("searchEmp").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); applyFilters(); } };
 $("searchBtn").onclick = applyFilters;
 $("reloadBtn").onclick = loadLeaderboard;
+$("exportBtn").onclick = exportExcel;
+
+function csvCell(v) {
+  const s = String(v ?? "");
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function exportExcel() {
+  const { list, pl, sortKey, isAll } = getFilteredList();
+  if (!list.length) {
+    alert("ไม่มีข้อมูลสำหรับ Export");
+    return;
+  }
+  const meta = STATION_META[sortKey] || STATION_META.totalScore;
+  const headers = isAll
+    ? ["อันดับ", "รหัสพนักงาน", "ชื่อ-นามสกุล", "โรงงาน", "ฐาน 1 Commitment", "ฐาน 2 Quiz", "ฐาน 3 Walk", "ฐาน 4 Kaizen", "ฐาน 5 Go Green", "ฐาน 6 Mind", "เล่นแล้ว (ฐาน)", "คะแนนรวม 6 ฐาน", "Beat The Boss (แยก)"]
+    : ["อันดับ", "รหัสพนักงาน", "ชื่อ-นามสกุล", "โรงงาน", `คะแนน ${meta.title}`, "เล่นแล้ว (ฐาน)", "คะแนนรวม 6 ฐาน"];
+
+  const rows = list.map((r, i) => isAll
+    ? [i + 1, r.empId, r.fullName || "", r.plant || "-", r.commitment || 0, r.quiz || 0, r.walk || 0, r.kaizen || 0, r.green || 0, r.mind || 0, `${r.stationsCount}/6`, r.totalScore || 0, r.bossRaw || 0]
+    : [i + 1, r.empId, r.fullName || "", r.plant || "-", r[sortKey] || 0, `${r.stationsCount}/6`, r.totalScore || 0]
+  );
+
+  const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const today = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `EHS-Week-2026-${sortKey}-${pl}-${today}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 loadLeaderboard();
 </script>

@@ -249,13 +249,25 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
 
 <footer>
   #AUTOLIVEHSWEEK2026 &nbsp; #SafetyIsEveryonesResponsibility<br>
-  Autoliv — Saving More Lives · <a href="qr.html" style="color:#FFC928;font-weight:600">📱 รวม QR Code ทุกกิจกรรม</a> · <a href="leaderboard.html" style="color:#FFC928;font-weight:600">🏆 Leaderboard</a> · <a href="lucky-draw.html" style="color:#FFC928;font-weight:600">🎁 สุ่มแจกรางวัล</a>
+  Autoliv — Saving More Lives · <a href="qr.html" style="color:#FFC928;font-weight:600">📱 รวม QR Code ทุกกิจกรรม</a> · <a href="leaderboard.html" style="color:#FFC928;font-weight:600">🏆 Leaderboard</a> · <a href="lucky-draw.html" style="color:#FFC928;font-weight:600">🎁 สุ่มแจกรางวัล</a> · <a href="boss-arena.html" class="arena-btn" style="color:#FFC928;font-weight:600">🏟️ จอใหญ่ Beat The Boss</a>
 </footer>
 
 <canvas id="cf" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
 
 <dialog id="dlg"><div id="box"></div></dialog>
+<dialog id="arenaPassDlg" style="border:0;border-radius:20px;padding:0;max-width:340px;width:90vw;box-shadow:0 20px 50px rgba(0,0,0,.35)">
+  <form method="dialog" id="arenaPassForm" style="padding:20px;text-align:center;font-family:inherit">
+    <h3 style="margin:0 0 6px;color:#0B4EA2">🔒 เข้าโหมดจอใหญ่ Beat The Boss</h3>
+    <p style="margin:0 0 12px;font-size:.85rem;color:#5A769E">กรอกรหัสผ่านทีมงาน (4 หลัก)</p>
+    <input id="arenaPassIn" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัสผ่าน" style="width:100%;box-sizing:border-box;border:2px solid #BBD7FA;border-radius:12px;padding:10px 12px;font:inherit;font-weight:800;text-align:center;font-size:1.1rem">
+    <p id="arenaPassErr" style="margin:8px 0 0;font-size:.82rem;color:#B91C1C;font-weight:700;min-height:1.2em"></p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+      <button type="button" id="arenaPassCancel" style="border:1.5px solid #CBD5E1;background:#F8FAFC;color:#475569;border-radius:99px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer">ยกเลิก</button>
+      <button type="submit" style="border:0;background:#0B4EA2;color:#fff;border-radius:99px;padding:8px 20px;font:inherit;font-weight:800;cursor:pointer">เข้าสู่ระบบ</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 const ST = [
@@ -616,6 +628,30 @@ function downloadCertificate({ empId, fullName, plant, totalScore }) {
 }
 
 loadMyProgress();
+
+document.querySelectorAll(".arena-btn").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    const d = $("#arenaPassDlg"), inp = $("#arenaPassIn"), err = $("#arenaPassErr");
+    if (!d || !inp) return;
+    inp.value = "";
+    if (err) err.textContent = "";
+    d.showModal();
+    setTimeout(() => inp.focus(), 50);
+  });
+});
+$("#arenaPassCancel")?.addEventListener("click", () => $("#arenaPassDlg")?.close());
+$("#arenaPassForm")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const val = ($("#arenaPassIn")?.value || "").trim();
+  if (val === "2627") {
+    $("#arenaPassDlg")?.close();
+    location.href = "boss-arena.html";
+  } else {
+    $("#arenaPassErr").textContent = "รหัสผ่านไม่ถูกต้อง";
+    $("#arenaPassIn")?.select();
+  }
+});
 
 const seen=new Set();let cur=null;
 dlg.addEventListener("close",()=>{

@@ -269,6 +269,12 @@ footer{background:var(--blue);color:#fff;text-align:center;padding:24px 5vw;font
   <p class="tag">🌳 ต้นไม้ Idea รักโลก</p>
   <p class="sub">ปลูกไอเดียประหยัดพลังงานของคุณ แล้วดูมันออกผลบนต้นไม้</p>
   <div class="heroStage" aria-hidden="true"><div class="heroBear" id="heroBear">🐻<i>⛑️</i></div></div>
+  <div id="empWrap" style="max-width:300px;margin:12px auto 10px;display:grid;gap:8px">
+    <input type="text" id="landEmp" inputmode="numeric" autocomplete="off" placeholder="👤 กรอกรหัสพนักงาน (จำเป็น)" aria-label="รหัสพนักงาน" style="text-align:center;border-radius:99px;border:3px solid #fff;padding:10px 14px;font:inherit;font-weight:700;box-shadow:0 4px 12px rgba(27,94,32,.12)">
+    <input type="text" id="landName" autocomplete="name" placeholder="📝 กรอกชื่อ - นามสกุล (จำเป็น)" aria-label="ชื่อ - นามสกุล" style="text-align:center;border-radius:99px;border:3px solid #fff;padding:10px 14px;font:inherit;font-weight:700;box-shadow:0 4px 12px rgba(27,94,32,.12)">
+    <select id="landPlant" aria-label="โรงงาน" style="text-align:center;text-align-last:center;border-radius:99px;border:3px solid #fff;padding:10px 14px;font:inherit;font-weight:700;background:#fff;width:100%;box-shadow:0 4px 12px rgba(27,94,32,.12)"><option value="">🏭 เลือกโรงงาน (จำเป็น)</option><option value="ATH">ATH</option><option value="ATA">ATA</option><option value="TCB">TCB</option><option value="TCS">TCS</option><option value="TCL">TCL</option></select>
+  </div>
+  <p id="landErr" style="color:#B91C1C;font-weight:700;font-size:.85rem;margin:0 0 8px;min-height:1.2em"></p>
   <button class="cta" id="start" type="button">🌱 เริ่มปลูกไอเดีย</button>
 </section></div>
 
@@ -340,6 +346,7 @@ footer{background:var(--blue);color:#fff;text-align:center;padding:24px 5vw;font
 
 </div>
 
+<script src="player.js"></script>
 <script>
 /* ===== ตั้งค่า ===== */
 // ใส่ URL ของ Google Apps Script (Web app) เพื่อให้ไอเดียและหัวใจใช้ร่วมกันทุกคน
@@ -407,7 +414,7 @@ const qp=new URLSearchParams(location.search);
 if(qp.get("emp")){me={name:qp.get("name")||me.name||"",emp:qp.get("emp")};ls.set("gg2_me",me)}
 /* รหัสอุปกรณ์ (กรณียังไม่รู้รหัสพนักงาน) ใช้กันโหวตซ้ำ/โหวตไอเดียตัวเอง */
 const DEV=ls.get("gg2_dev",null)||(()=>{const v="d"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);ls.set("gg2_dev",v);return v})();
-const voter=()=>me.emp||DEV;
+const voter=()=>{try{return (me.emp||localStorage.getItem("ehs_emp")||"").trim()}catch{return me.emp||""}};
 let ideas=[],hold=new Set(),rot=0,prevIds=new Set(),showN=8,curIdea=null,txtMode=false;
 const pick={shape:"apple",color:COLORS[0],center:CENTERS[0]};
 
@@ -552,6 +559,7 @@ function redraw(){drawTrees();drawBoard();if($("#dIdea").open)drawIdea()}
 /* โหวตหัวใจ: ไม่ต้องกรอกรหัสพนักงาน — ใช้ตัวตนผู้เข้าร่วมกิจกรรม (จาก QR/ที่เคยลงทะเบียน) หรือรหัสอุปกรณ์ */
 const mine=x=>(x.uid&&x.uid===DEV)||(me.emp&&x.emp===me.emp);
 async function toggleLike(id){
+  if(!voter())return toast("กรุณากรอกรหัสพนักงานก่อนโหวตหัวใจนะ 🌱");
   const x=ideas.find(i=>i.id===id);if(!x)return;
     if(mine(x))return toast("โหวตไอเดียของตัวเองไม่ได้นะ 😄");
   if(!x.liked&&ideas.filter(i=>i.liked).length>=MAXLIKE)return toast("โหวตได้สูงสุด "+MAXLIKE+" ไอเดียนะ กดหัวใจที่ไอเดียเดิมซ้ำเพื่อยกเลิกก่อน");
@@ -791,13 +799,26 @@ async function refresh(){
 }
 $("#demoNote").hidden=!!API_URL;
 /* หน้าแรก -> เข้าเนื้อหากิจกรรม */
+const landEmp=$("#landEmp"),landName=$("#landName"),landPlant=$("#landPlant"),landErr=$("#landErr");
+if(landEmp&&me.emp&&!landEmp.value)landEmp.value=me.emp;
+if(landName&&me.name&&!landName.value)landName.value=me.name;
+if(window.EHSPlayer)EHSPlayer.bind(landEmp,landPlant,$("#empWrap"),landName);
 function goApp(){$("#landing").hidden=true;$("#app").hidden=false;scrollTo(0,0);drawTrees();fxLayout();try{const ee=localStorage.getItem("ehs_emp"),en=localStorage.getItem("ehs_name"),ep=localStorage.getItem("ehs_plant");if(ee&&!$("#emp").value)$("#emp").value=ee;if(en&&!$("#name").value)$("#name").value=en;if(ep&&!$("#plant").value)$("#plant").value=ep}catch{}}
-$("#start").onclick=goApp;
+$("#start").onclick=()=>{
+  const ev=(landEmp?.value||"").trim(),nv=(landName?.value||"").trim(),pv=(landPlant?.value||"").trim();
+  if(!ev){if(landErr)landErr.textContent="กรุณากรอกรหัสพนักงานก่อนเข้ากิจกรรม";landEmp?.focus();return}
+  if(!nv){if(landErr)landErr.textContent="กรุณากรอกชื่อ - นามสกุลก่อนเข้ากิจกรรม";landName?.focus();return}
+  if(!pv){if(landErr)landErr.textContent="กรุณาเลือกโรงงานก่อนเข้ากิจกรรม";landPlant?.focus();return}
+  if(landErr)landErr.textContent="";
+  me={name:nv,emp:ev};ls.set("gg2_me",me);
+  if(window.EHSPlayer)EHSPlayer.save(ev,pv,nv);
+  goApp();refresh();
+};
 $("#home").onclick=()=>{$("#app").hidden=true;$("#landing").hidden=false;scrollTo(0,0)};
 initFx();
 /* ชื่อภารกิจแถบเล็กด้านบน */
 document.querySelectorAll("[data-m]").forEach(el=>{let j=0;el.innerHTML=[...el.dataset.m].map(ch=>ch===" "?'<span style="width:.3em"></span>':`<span style="color:${COL[(j++)%COL.length]}">${ch}</span>`).join("")});
-if(/^#sec-/.test(location.hash))goApp();
+if(/^#sec-/.test(location.hash)&&voter()&&(localStorage.getItem("ehs_name")||me.name))goApp();
 
 drawPick();
 refresh();
