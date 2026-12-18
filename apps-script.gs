@@ -66,8 +66,8 @@ function buildLikeMap_(likesSheet) {
   const likeMap = {};
   for (let i = 1; i < likeRows.length; i++) {
     const id = String(likeRows[i][0] || "");
-    const voter = String(likeRows[i][1] || "");
-    if (!id || !voter) continue;
+    const voter = String(likeRows[i][1] || "").trim();
+    if (!id || !voter || /^d[a-z0-9]{12,}$/i.test(voter)) continue;
     if (!likeMap[id]) likeMap[id] = new Set();
     likeMap[id].add(voter);
   }
@@ -324,6 +324,71 @@ function doGet(e) {
     return jsonOut_({ rows: list });
   }
 
+  // Beat The Boss Arena: โหลดรายชื่อผู้เข้าห้องและคะแนนสดเฉพาะห้องนั้น
+  if (type === "arena") {
+    const room = String((e && e.parameter && e.parameter.room) || "").trim();
+    if (!room) return jsonOut_({ room: "", players: [], rows: [] });
+
+    const pSheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt"]);
+    const pRows = pSheet.getDataRange().getValues();
+    const playersMap = {};
+    for (let i = 1; i < pRows.length; i++) {
+      const r = pRows[i];
+      if (String(r[1] || "").trim() !== room) continue;
+      const empId = String(r[2] || "").trim();
+      if (!empId) continue;
+      const key = empId.toUpperCase();
+      if (!playersMap[key]) {
+        playersMap[key] = {
+          empId: empId,
+          name: String(r[3] || "").trim() || empId,
+          plant: String(r[4] || "").trim()
+        };
+      }
+    }
+
+    const sSheet = getOrCreateSheet_("BossArenaScores", [
+      "time", "room", "empId", "fullName", "department", "score", "timeSec", "taps", "tps", "weapon", "createdAt"
+    ]);
+    const sRows = sSheet.getDataRange().getValues();
+    const best = {};
+    for (let i = 1; i < sRows.length; i++) {
+      const r = sRows[i];
+      if (String(r[1] || "").trim() !== room) continue;
+      const empId = String(r[2] || "").trim();
+      const fullName = String(r[3] || "").trim();
+      const key = (empId || fullName).toUpperCase();
+      if (!key) continue;
+      const timeSec = parseFloat(r[6]) || 0;
+      const score = Number(r[5]) || 0;
+      const item = {
+        empId: empId || fullName,
+        name: fullName || empId,
+        plant: String(r[4] || "").trim(),
+        score: score,
+        timeSec: timeSec,
+        taps: Number(r[7]) || 0,
+        tps: Number(r[8]) || 0,
+        weapon: String(r[9] || "").trim()
+      };
+      if (!playersMap[key]) {
+        playersMap[key] = { empId: item.empId, name: item.name, plant: item.plant };
+      }
+      const prev = best[key];
+      const isBetter = !prev ||
+        (item.score > prev.score) ||
+        (item.score === prev.score && item.timeSec > 0 && (prev.timeSec <= 0 || item.timeSec < prev.timeSec));
+      if (isBetter) best[key] = item;
+    }
+
+    const list = Object.values(best).sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.timeSec > 0 && b.timeSec > 0) return a.timeSec - b.timeSec;
+      return b.taps - a.taps;
+    });
+    return jsonOut_({ room: room, players: Object.values(playersMap), rows: list });
+  }
+
   // Beat The Boss: โหลดอันดับคะแนนของทุกคนเรียงตามลำดับ (ยึดสถิติที่ดีที่สุดของแต่ละคน)
   if (type === "boss") {
     const sheet = getOrCreateSheet_("BossRecords", [
@@ -363,6 +428,71 @@ function doGet(e) {
       return b.taps - a.taps;
     });
     return jsonOut_({ rows: list });
+  }
+
+  // Beat The Boss Arena: โหลดรายชื่อผู้เข้าห้องและคะแนนสดเฉพาะห้องนั้น
+  if (type === "arena") {
+    const room = String((e && e.parameter && e.parameter.room) || "").trim();
+    if (!room) return jsonOut_({ room: "", players: [], rows: [] });
+
+    const pSheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt"]);
+    const pRows = pSheet.getDataRange().getValues();
+    const playersMap = {};
+    for (let i = 1; i < pRows.length; i++) {
+      const r = pRows[i];
+      if (String(r[1] || "").trim() !== room) continue;
+      const empId = String(r[2] || "").trim();
+      if (!empId) continue;
+      const key = empId.toUpperCase();
+      if (!playersMap[key]) {
+        playersMap[key] = {
+          empId: empId,
+          name: String(r[3] || "").trim() || empId,
+          plant: String(r[4] || "").trim()
+        };
+      }
+    }
+
+    const sSheet = getOrCreateSheet_("BossArenaScores", [
+      "time", "room", "empId", "fullName", "department", "score", "timeSec", "taps", "tps", "weapon", "createdAt"
+    ]);
+    const sRows = sSheet.getDataRange().getValues();
+    const best = {};
+    for (let i = 1; i < sRows.length; i++) {
+      const r = sRows[i];
+      if (String(r[1] || "").trim() !== room) continue;
+      const empId = String(r[2] || "").trim();
+      const fullName = String(r[3] || "").trim();
+      const key = (empId || fullName).toUpperCase();
+      if (!key) continue;
+      const timeSec = parseFloat(r[6]) || 0;
+      const score = Number(r[5]) || 0;
+      const item = {
+        empId: empId || fullName,
+        name: fullName || empId,
+        plant: String(r[4] || "").trim(),
+        score: score,
+        timeSec: timeSec,
+        taps: Number(r[7]) || 0,
+        tps: Number(r[8]) || 0,
+        weapon: String(r[9] || "").trim()
+      };
+      if (!playersMap[key]) {
+        playersMap[key] = { empId: item.empId, name: item.name, plant: item.plant };
+      }
+      const prev = best[key];
+      const isBetter = !prev ||
+        (item.score > prev.score) ||
+        (item.score === prev.score && item.timeSec > 0 && (prev.timeSec <= 0 || item.timeSec < prev.timeSec));
+      if (isBetter) best[key] = item;
+    }
+
+    const list = Object.values(best).sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.timeSec > 0 && b.timeSec > 0) return a.timeSec - b.timeSec;
+      return b.taps - a.taps;
+    });
+    return jsonOut_({ room: room, players: Object.values(playersMap), rows: list });
   }
 
   // Kaizen: โหลดรายการจาก KaizenIdeas / KaizenLikes
@@ -549,12 +679,62 @@ function doPost(e) {
       return jsonOut_({ ok: true });
     }
 
-    // 5) Beat The Boss: บันทึกสถิติ
+    // 4.9) Beat The Boss Arena: ลงทะเบียนเข้าห้องแข่ง
+    if (data.action === "arena_join") {
+      const room = String(data.room || "").trim();
+      const empId = String(data.emp_id || "").trim();
+      const cap = Math.max(1, Number(data.cap) || 10);
+      if (!room || !empId) return jsonOut_({ ok: false, error: "missing room or emp_id" });
+      const sheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt"]);
+      const rows = sheet.getDataRange().getValues();
+      const existing = new Set();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][1] || "").trim() === room) {
+          const id = String(rows[i][2] || "").trim().toUpperCase();
+          if (id) existing.add(id);
+        }
+      }
+      const key = empId.toUpperCase();
+      if (!existing.has(key)) {
+        if (existing.size >= cap) return jsonOut_({ ok: false, full: true, count: existing.size });
+        sheet.appendRow([
+          formatThaiTime_(new Date().toISOString()),
+          room,
+          empId,
+          String(data.full_name || ""),
+          String(data.plant || ""),
+          new Date()
+        ]);
+      }
+      return jsonOut_({ ok: true, count: existing.size });
+    }
+
+    // 5) Beat The Boss: บันทึกสถิติ (แยกห้อง Arena กับคะแนนปกติ)
     if (data.action === "submit" && data.type === "boss") {
+      const room = String(data.room || "").trim();
+      const form = data.form || {};
+      if (room) {
+        const sheet = getOrCreateSheet_("BossArenaScores", [
+          "time", "room", "empId", "fullName", "department", "score", "timeSec", "taps", "tps", "weapon", "createdAt"
+        ]);
+        sheet.appendRow([
+          formatThaiTime_(new Date().toISOString()),
+          room,
+          String(data.emp_id || ""),
+          String(data.full_name || ""),
+          String(data.department || ""),
+          Number(data.score) || 0,
+          String(form.time_sec || ""),
+          Number(form.taps) || 0,
+          Number(form.tps) || 0,
+          String(form.weapon || ""),
+          new Date()
+        ]);
+        return jsonOut_({ ok: true });
+      }
       const sheet = getOrCreateSheet_("BossRecords", [
         "time", "empId", "fullName", "department", "score", "timeSec", "taps", "tps", "weapon", "createdAt"
       ]);
-      const form = data.form || {};
       sheet.appendRow([
         formatThaiTime_(new Date().toISOString()),
         String(data.emp_id || ""),

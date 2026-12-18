@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat The Boss · จอใหญ่แข่งขันสด | EHS Week 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{--blue:#0B4EA2;--y:#FFC928}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 50% 15%,#3B0764 0%,#1E1B4B 42%,#090D16 100%);min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(15,23,42,.82);backdrop-filter:blur(10px);border-bottom:1.5px solid rgba(255,255,255,.12)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{background:#fff;padding:5px 14px;border-radius:99px}
+.logo img{height:34px;width:auto;display:block}
+.title-grp h1{margin:0;font-size:1.25rem;font-weight:900;color:#FDE047;letter-spacing:.4px}
+.title-grp small{color:#CBD5E1;font-weight:600;font-size:.78rem}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl label{font-size:.8rem;color:#CBD5E1;font-weight:700;display:flex;align-items:center;gap:6px}
+.ctrl input{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800;text-align:center}
+.ctrl input#roomIn{width:128px;text-transform:uppercase}
+.ctrl input#capIn{width:68px}
+.btn{border:0;border-radius:10px;padding:7px 13px;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.btn:hover{background:rgba(255,255,255,.24)}
+.btn.gold{background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#451A03;border:0}
+.cap-chip{padding:4px 9px;border-radius:99px;font-size:.75rem;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#E2E8F0;cursor:pointer}
+.cap-chip.on{background:#FBBF24;color:#451A03;border-color:#FBBF24}
+
+.arena{flex:1;display:grid;grid-template-columns:340px 1fr;gap:20px;padding:20px 24px;max-width:1440px;width:100%;margin:0 auto;align-items:start}
+@media(max-width:920px){.arena{grid-template-columns:1fr}}
+.panel{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);border-radius:24px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 18px 45px rgba(0,0,0,.3)}
+.qr-box{background:#fff;border-radius:20px;padding:14px;width:230px;height:230px;margin:12px auto;display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.qr-box svg{width:100%;height:100%;display:block}
+.room-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.5);color:#FDE047;border-radius:99px;padding:4px 14px;font-weight:800;font-size:.86rem}
+.url-txt{font-size:.7rem;color:#94A3B8;word-break:break-all;margin:6px 0 12px;text-align:center}
+.players-head{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;font-size:.88rem;font-weight:800;color:#E2E8F0}
+.plist{display:grid;gap:6px;max-height:240px;overflow-y:auto;padding-right:4px}
+.pitem{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:7px 11px;font-size:.82rem}
+.pitem b{color:#fff}
+.st-ok{color:#4ADE80;font-weight:800;font-size:.75rem}
+.st-wait{color:#FBBF24;font-weight:700;font-size:.75rem}
+
+.board-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.board-head h2{margin:0;font-size:1.55rem;font-weight:900;color:#FDE047;display:flex;align-items:center;gap:8px}
+.live-dot{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:#4ADE80;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);padding:4px 12px;border-radius:99px}
+.live-dot i{width:8px;height:8px;border-radius:50%;background:#4ADE80;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.8)}}
+.scores{display:grid;gap:10px}
+.srow{display:grid;grid-template-columns:64px 1fr auto auto;gap:14px;align-items:center;background:rgba(15,23,42,.68);border:2px solid rgba(255,255,255,.1);border-radius:18px;padding:12px 18px;transition:transform .2s}
+.srow.r1{background:linear-gradient(90deg,rgba(245,158,11,.25),rgba(15,23,42,.75));border-color:#FBBF24;box-shadow:0 0 24px rgba(251,191,36,.22)}
+.srow.r2{background:linear-gradient(90deg,rgba(203,213,225,.18),rgba(15,23,42,.75));border-color:#CBD5E1}
+.srow.r3{background:linear-gradient(90deg,rgba(217,119,6,.2),rgba(15,23,42,.75));border-color:#D97706}
+.rk{font-size:1.5rem;font-weight:900;text-align:center}
+.who b{font-size:1.15rem;display:block;color:#fff}
+.who small{font-size:.82rem;color:#CBD5E1;font-weight:600}
+.tm{font-family:ui-monospace,monospace;font-size:1.15rem;font-weight:800;color:#34D399;text-align:right}
+.tm small{display:block;font-size:.72rem;color:#94A3B8;font-family:'Prompt',sans-serif}
+.sc{font-size:1.45rem;font-weight:900;color:#FDE047;text-align:right;min-width:110px}
+.sc small{display:block;font-size:.72rem;color:#CBD5E1;font-weight:600}
+.empty{text-align:center;padding:56px 20px;color:#94A3B8;font-size:1.05rem}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo"><img src="logo/Autoliv%20logo%20blue%2072%20dpi.png" alt="Autoliv"></div>
+    <div class="title-grp">
+      <h1>🥊 BEAT THE BOSS · LIVE ARENA</h1>
+      <small>สแกน QR เข้าห้องแข่ง แล้วลุ้นคะแนนสดบนจอใหญ่</small>
+    </div>
+  </div>
+  <div class="ctrl">
+    <label>รหัสห้อง <input id="roomIn" type="text" maxlength="16"></label>
+    <button class="btn gold" id="newRoomBtn" type="button">🎲 สุ่มห้องใหม่</button>
+    <label>ความจุ <input id="capIn" type="number" min="1" max="100" value="10"> คน</label>
+    <button class="cap-chip" type="button" data-cap="5">5</button>
+    <button class="cap-chip on" type="button" data-cap="10">10</button>
+    <button class="cap-chip" type="button" data-cap="15">15</button>
+    <button class="cap-chip" type="button" data-cap="20">20</button>
+    <button class="btn" id="fsBtn" type="button">⛶ เต็มจอ</button>
+  </div>
+</header>
+
+<main class="arena">
+  <section class="panel" style="text-align:center">
+    <span class="room-pill" id="roomBadge">🏟️ ห้อง — · รับ 10 คน</span>
+    <div class="qr-box" id="qrBox"></div>
+    <div class="url-txt" id="joinUrl"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="copyBtn" type="button">📋 คัดลอกลิงก์</button>
+      <button class="btn" id="refreshBtn" type="button">🔄 รีเฟรช</button>
+    </div>
+    <div class="players-head">
+      <span>👥 ผู้เล่นที่สแกนเข้าห้อง</span>
+      <span id="capCount">0 / 10 คน</span>
+    </div>
+    <div class="plist" id="playersList"></div>
+  </section>
+
+  <section class="panel">
+    <div class="board-head">
+      <h2>🏆 อันดับคะแนนสด</h2>
+      <span class="live-dot"><i></i> อัปเดตอัตโนมัติทุก 2 วิ</span>
+    </div>
+    <div class="scores" id="scoreBoard">
+      <div class="empty">รอผู้เข้าแข่งขันสแกน QR Code เพื่อเริ่มรอบนี้…</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function genRoom() {
+  return "R" + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+
+const qp = new URLSearchParams(location.search);
+let room = (qp.get("room") || genRoom()).trim().toUpperCase();
+let cap = Math.max(1, parseInt(qp.get("cap") || "10", 10) || 10);
+let prevScoreCount = 0;
+
+$("roomIn").value = room;
+$("capIn").value = cap;
+
+function syncCapChips() {
+  document.querySelectorAll(".cap-chip").forEach(b => {
+    b.classList.toggle("on", Number(b.dataset.cap) === cap);
+  });
+}
+
+function updateQR() {
+  const url = new URL("boss.html", location.href);
+  url.searchParams.set("room", room);
+  url.searchParams.set("cap", String(cap));
+  const href = url.href;
+  $("roomBadge").textContent = `🏟️ ห้อง ${room} · รับสูงสุด ${cap} คน`;
+  $("joinUrl").textContent = href;
+  if (typeof qrcode === "function") {
+    const q = qrcode(0, "M");
+    q.addData(href);
+    q.make();
+    $("qrBox").innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+  }
+  const cur = new URL(location.href);
+  cur.searchParams.set("room", room);
+  cur.searchParams.set("cap", String(cap));
+  history.replaceState(null, "", cur.href);
+  syncCapChips();
+}
+
+function playDing() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "triangle"; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.28);
+  } catch {}
+}
+
+async function pollArena() {
+  if (!room) return;
+  try {
+    const res = await fetch(`${API_URL}?action=list&type=arena&room=${encodeURIComponent(room)}&t=${Date.now()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const players = Array.isArray(data.players) ? data.players : [];
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    const finishedSet = new Set(rows.map(r => String(r.empId || "").trim().toUpperCase()));
+
+    $("capCount").textContent = `${players.length} / ${cap} คน`;
+    $("playersList").innerHTML = players.length
+      ? players.map((p, i) => {
+          const done = finishedSet.has(String(p.empId || "").trim().toUpperCase());
+          return `<div class="pitem"><span><b>${i + 1}. ${esc(p.name || p.empId)}</b> <small style="color:#94A3B8">(${esc(p.empId)}${p.plant ? " · " + esc(p.plant) : ""})</small></span><span class="${done ? "st-ok" : "st-wait"}">${done ? "✅ จบแล้ว" : "⚔️ กำลังเล่น"}</span></div>`;
+        }).join("")
+      : `<div style="color:#94A3B8;font-size:.82rem;padding:12px 0">ยังไม่มีผู้เล่นสแกนเข้าห้อง</div>`;
+
+    if (rows.length > prevScoreCount && prevScoreCount > 0) playDing();
+    prevScoreCount = rows.length;
+
+    $("scoreBoard").innerHTML = rows.length
+      ? rows.map((r, i) => {
+          const rankCls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
+          const medal = ["🥇", "🥈", "🥉"][i] || `#${i + 1}`;
+          return `
+            <div class="srow ${rankCls}">
+              <div class="rk">${medal}</div>
+              <div class="who">
+                <b>${esc(r.name || r.empId)}</b>
+                <small>รหัส ${esc(r.empId)}${r.plant ? ` · 🏭 ${esc(r.plant)}` : ""}${r.weapon ? ` · ${esc(r.weapon)}` : ""}</small>
+              </div>
+              <div class="tm">${Number(r.timeSec || 0).toFixed(3)} วิ<small>${Number(r.tps || 0).toFixed(1)} ครั้ง/วิ</small></div>
+              <div class="sc">${Number(r.score || 0).toLocaleString()}<small>คะแนน</small></div>
+            </div>
+          `;
+        }).join("")
+      : `<div class="empty">รอผู้เข้าแข่งขันตีบอสจบ คะแนนจะเด้งขึ้นจอทันที!</div>`;
+  } catch (e) {}
+}
+
+$("roomIn").oninput = () => {
+  room = ($("roomIn").value || "").trim().toUpperCase();
+  prevScoreCount = 0;
+  updateQR();
+  pollArena();
+};
+$("capIn").oninput = () => {
+  cap = Math.max(1, parseInt($("capIn").value || "10", 10) || 10);
+  updateQR();
+  pollArena();
+};
+document.querySelectorAll(".cap-chip").forEach(b => {
+  b.onclick = () => {
+    cap = Number(b.dataset.cap) || 10;
+    $("capIn").value = cap;
+    updateQR();
+    pollArena();
+  };
+});
+$("newRoomBtn").onclick = () => {
+  room = genRoom();
+  $("roomIn").value = room;
+  prevScoreCount = 0;
+  updateQR();
+  pollArena();
+};
+$("refreshBtn").onclick = pollArena;
+$("copyBtn").onclick = () => {
+  navigator.clipboard?.writeText($("joinUrl").textContent).then(() => alert("คัดลอกลิงก์ห้องแข่งแล้ว"));
+};
+$("fsBtn").onclick = () => {
+  try {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  } catch {}
+};
+
+updateQR();
+pollArena();
+setInterval(() => { if (!document.hidden) pollArena(); }, 2000);
+</script>
+</body>
+</html>
