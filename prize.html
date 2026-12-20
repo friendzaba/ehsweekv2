@@ -469,6 +469,7 @@ async function loadAll() {
 
 $("plantFilter").onchange = () => {
   state.plantFilter = $("plantFilter").value || "ATH";
+  if ($("stPlant")) $("stPlant").value = state.plantFilter !== "ALL" ? state.plantFilter : "ATH";
   renderAll();
 };
 
@@ -480,7 +481,7 @@ function matchPlant(itemPlant) {
 function matchStockPlant(itemPlant) {
   if (state.plantFilter === "ALL") return true;
   const p = String(itemPlant || "ATH").trim() || "ATH";
-  return p === state.plantFilter || p === "ALL";
+  return p === state.plantFilter;
 }
 
 function tierLabel(t) {
@@ -639,7 +640,7 @@ function renderLookup(emp) {
 
   const allStock = state.stock.filter(s => {
     const sp = String(s.plant || "ATH").trim() || "ATH";
-    if (state.plantFilter !== "ALL") return sp === state.plantFilter || sp === "ALL";
+    if (state.plantFilter !== "ALL") return sp === state.plantFilter;
     return sp === "ALL" || sp === plant || plant === "-";
   });
   const reasonOpts = PRIZE_REASONS.map(r => `<option value="${esc(r)}" ${state.freeReason === r ? "selected" : ""}>${esc(r)}</option>`).join("");
