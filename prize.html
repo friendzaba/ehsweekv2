@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎁 แจกของรางวัล &amp; คลัง · EHS Week 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Thai', system-ui, sans-serif;
+      background: #F1F5F9;
+      color: #0F172A;
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px 18px;
+      margin-bottom: 14px; box-shadow: 0 1px 3px rgba(15,23,42,.05);
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 900; color: #00205B; }
+    .brand small { display: block; font-size: .8rem; color: #64748B; }
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      border: 1px solid transparent; border-radius: 10px; padding: 8px 14px; font-family: inherit;
+      font-weight: 700; font-size: .86rem; cursor: pointer; transition: .15s;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-light { background: #F8FAFC; color: #334155; border-color: #CBD5E1; }
+    .btn-light:hover:not(:disabled) { background: #E2E8F0; }
+    .btn-primary { background: #00205B; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #0A327D; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-green:hover:not(:disabled) { background: #047857; }
+    .btn-red { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
+    .btn-sm { padding: 5px 10px; font-size: .78rem; border-radius: 8px; }
+
+    input, select {
+      background: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1;
+      border-radius: 10px; padding: 9px 12px; font-family: inherit; font-size: .9rem; font-weight: 600;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #00205B; box-shadow: 0 0 0 3px rgba(0,32,91,.08); }
+
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 14px;
+      background: #FFFFFF; padding: 6px; border-radius: 14px; border: 1px solid #E2E8F0;
+    }
+    .tab {
+      flex: 1; border: none; border-radius: 10px; padding: 11px 14px;
+      font-family: inherit; font-weight: 800; font-size: .95rem; cursor: pointer;
+      background: transparent; color: #64748B; transition: .15s;
+    }
+    .tab.active { background: #00205B; color: #FFFFFF; }
+
+    .card {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 16px;
+      margin-bottom: 14px; box-shadow: 0 1px 3px rgba(15,23,42,.04);
+    }
+    .card h2 { font-size: 1rem; font-weight: 800; color: #0F172A; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-box {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px 14px;
+    }
+    .stat-box small { color: #64748B; font-size: .76rem; font-weight: 700; display: block; }
+    .stat-box b { font-size: 1.45rem; font-weight: 900; color: #0F172A; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+      font-size: .74rem; font-weight: 700; white-space: nowrap;
+    }
+    .b-green { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .b-blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .b-amber { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .b-gray { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+
+    .redeem-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; align-items: start; }
+    @media (max-width: 860px) { .redeem-grid { grid-template-columns: 1fr; } }
+
+    .pill-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+    .pill {
+      border: 1px solid #CBD5E1; background: #F8FAFC; color: #475569;
+      border-radius: 999px; padding: 5px 11px; font-family: inherit;
+      font-size: .78rem; font-weight: 700; cursor: pointer;
+    }
+    .pill.active { background: #00205B; color: #fff; border-color: #00205B; }
+
+    .plist { max-height: 520px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .pitem {
+      background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 10px 12px;
+      cursor: pointer; transition: .12s; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .pitem:hover { border-color: #94A3B8; background: #F1F5F9; }
+    .pitem.selected { border-color: #00205B; background: #EFF6FF; }
+    .pitem-name { font-size: .92rem; font-weight: 800; color: #0F172A; }
+    .pitem-sub { font-size: .78rem; color: #64748B; margin-top: 2px; }
+
+    .detail-sticky { position: sticky; top: 14px; }
+    .player-head {
+      background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .player-head h3 { font-size: 1.2rem; font-weight: 900; color: #00205B; }
+
+    .prize-box {
+      background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 14px; margin-bottom: 10px;
+    }
+    .prize-box.claimed { border-color: #6EE7B7; background: #ECFDF5; }
+    .prize-box h4 { font-size: .96rem; font-weight: 800; color: #0F172A; margin-bottom: 4px; }
+    .prize-box p { font-size: .8rem; color: #64748B; }
+
+    .pool-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+    .chip {
+      border: 1.5px solid #CBD5E1; background: #F8FAFC; color: #0F172A;
+      border-radius: 10px; padding: 7px 11px; font-family: inherit;
+      font-size: .82rem; font-weight: 700; cursor: pointer;
+    }
+    .chip:hover:not(:disabled) { border-color: #00205B; }
+    .chip.selected { background: #00205B; color: #fff; border-color: #00205B; }
+    .chip:disabled { opacity: .38; cursor: not-allowed; text-decoration: line-through; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #E2E8F0; }
+    th { color: #475569; font-weight: 800; font-size: .78rem; background: #F8FAFC; }
+    tr:hover td { background: #F8FAFC; }
+    .table-wrap { overflow-x: auto; }
+
+    #lockScreen {
+      position: fixed; inset: 0; background: rgba(241,245,249,.96); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+    }
+    .lock-box {
+      width: 100%; max-width: 350px; background: #FFFFFF; border: 1px solid #CBD5E1;
+      border-radius: 20px; padding: 24px; text-align: center; box-shadow: 0 16px 40px rgba(15,23,42,.1);
+    }
+    .lock-box h2 { color: #00205B; font-size: 1.2rem; font-weight: 900; margin-bottom: 6px; }
+    .lock-box p { color: #64748B; font-size: .84rem; margin-bottom: 14px; }
+    .lock-box input { width: 100%; text-align: center; font-size: 1.2rem; letter-spacing: 4px; margin-bottom: 10px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #059669; color: #fff;
+      padding: 11px 16px; border-radius: 10px; font-weight: 700; font-size: .88rem;
+      box-shadow: 0 8px 20px rgba(15,23,42,.18); z-index: 999; display: none;
+    }
+    .toast.err { background: #DC2626; }
+  </style>
+</head>
+<body>
+
+<div id="lockScreen">
+  <form class="lock-box" id="lockForm">
+    <h2>🔒 ระบบแจกของ &amp; คลัง</h2>
+    <p>กรอกรหัสผ่านเจ้าหน้าที่ (Staff)</p>
+    <input type="password" id="passIn" inputmode="numeric" placeholder="••••" autofocus required />
+    <div id="passErr" style="color:#DC2626;font-size:.82rem;font-weight:700;min-height:20px;margin-bottom:8px"></div>
+    <div class="row" style="justify-content:center">
+      <a href="index.html" class="btn btn-light">← กลับ</a>
+      <button type="submit" class="btn btn-primary">เข้าสู่ระบบ</button>
+    </div>
+  </form>
+</div>
+
+<div class="wrap" id="appWrap" style="display:none">
+  <div class="topbar">
+    <div class="brand">
+      <h1>🎁 ระบบแจกของรางวัล &amp; คลัง</h1>
+      <small>EHS Week 2026 · กรอกรหัสหรือกดชื่อเพื่อดูสิทธิ์และตัดสต๊อก</small>
+    </div>
+    <div class="nav-btns">
+      <select id="plantFilter" style="min-width:140px">
+        <option value="ATH">🏭 เฟส ATH</option>
+        <option value="ATA">🏭 เฟส ATA</option>
+        <option value="TCB">🏭 เฟส TCB</option>
+        <option value="ALL">🏭 ทุกเฟสรวม</option>
+      </select>
+      <button class="btn btn-light" id="refreshBtn">🔄 รีเฟรช</button>
+      <a href="index.html" class="btn btn-light">🏠 หน้าหลัก</a>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="redeem">1. 🎁 แจกของ</button>
+    <button class="tab" data-tab="stock">2. 📦 คลัง</button>
+  </div>
+
+  <!-- TAB 1: แจกของ -->
+  <section id="tab-redeem">
+    <form class="card row" id="quickLookupForm" style="padding:12px 16px">
+      <input type="text" id="quickEmpIn" list="empDatalist" placeholder="⌨️ กรอกรหัสพนักงาน หรือ ชื่อ (เช่น 102014) แล้วกด Enter..." style="flex:1;min-width:220px;font-size:1rem" autocomplete="off" />
+      <datalist id="empDatalist"></datalist>
+      <button type="submit" class="btn btn-primary">🔍 ค้นหา / แจกของ</button>
+    </form>
+
+    <div class="redeem-grid">
+      <div class="card">
+        <h2>👥 รายชื่อผู้เข้าร่วม (<span id="listCount">0</span>)</h2>
+        <div class="row">
+          <input type="text" id="empSearchIn" placeholder="กรองจากรหัส หรือ ชื่อ..." style="flex:1;min-width:160px" autocomplete="off" />
+          <button type="button" class="btn btn-light btn-sm" id="clearSearchBtn">ล้าง</button>
+        </div>
+        <div class="pill-bar" id="filterPills">
+          <button type="button" class="pill active" data-f="all">ทั้งหมด</button>
+          <button type="button" class="pill" data-f="complete6">🏆 ครบ 6 ฐาน</button>
+          <button type="button" class="pill" data-f="incomplete">🎁 ไม่ครบ 6 ฐาน</button>
+          <button type="button" class="pill" data-f="pending">⏳ ยังไม่รับ</button>
+          <button type="button" class="pill" data-f="done">✅ รับแล้ว</button>
+        </div>
+        <div class="plist" id="playerListBox">
+          <div style="color:#64748B;padding:20px;text-align:center">กำลังโหลดรายชื่อ...</div>
+        </div>
+      </div>
+
+      <div class="card detail-sticky" id="detailCard">
+        <h2>🎁 ข้อมูล &amp; แจกของรางวัล</h2>
+        <div id="lookupResult">
+          <div style="text-align:center;padding:40px 16px;color:#64748B">
+            กรอกรหัสพนักงานด้านบน หรือกดเลือกชื่อจากรายการด้านซ้าย
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📜 ประวัติการแจกล่าสุด (<span id="logCount">0</span>)</h2>
+      <div class="row" style="margin-bottom:10px">
+        <input type="text" id="logFilterIn" placeholder="ค้นหาในประวัติ (รหัส / ชื่อ / ของรางวัล)..." style="flex:1;min-width:220px" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>เวลา</th>
+              <th>รหัส</th>
+              <th>ชื่อ-นามสกุล</th>
+              <th>เฟส</th>
+              <th>ของรางวัล</th>
+              <th>ประเภทรางวัล</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: คลัง -->
+  <section id="tab-stock" style="display:none">
+    <div class="stats-grid" id="summaryStats"></div>
+
+    <div class="card">
+      <h2>➕ เพิ่ม / แก้ไขของในคลัง</h2>
+      <form class="row" id="stockForm">
+        <input type="hidden" id="stId" />
+        <input type="text" id="stName" placeholder="ชื่อของรางวัล" required style="flex:2;min-width:170px" />
+        <select id="stPlant" style="min-width:110px">
+          <option value="ATH">🏭 ATH</option>
+          <option value="ATA">🏭 ATA</option>
+          <option value="TCB">🏭 TCB</option>
+          <option value="ALL">ทุกเฟส</option>
+        </select>
+        <input type="number" id="stTotal" placeholder="ตั้งต้น" min="0" required style="width:100px" />
+        <input type="number" id="stRem" placeholder="คงเหลือ" min="0" required style="width:100px" />
+        <select id="stTier">
+          <option value="complete6">🏆 ครบ 6 ฐาน</option>
+          <option value="incomplete">🎁 ไม่ครบ 6 ฐาน</option>
+          <option value="special">⭐ รางวัลพิเศษ</option>
+        </select>
+        <button type="submit" class="btn btn-green">💾 บันทึก</button>
+        <button type="button" class="btn btn-light" id="stCancelBtn" style="display:none">ยกเลิก</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin-bottom:0">📦 รายการของในคลัง</h2>
+        <button type="button" class="btn btn-light btn-sm" onclick="resetStockTo24()">🔄 โหลดรายการ 24 ชิ้นล่าสุด (ATH)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>รหัส</th>
+              <th>เฟส</th>
+              <th>ชื่อของรางวัล</th>
+              <th>กลุ่ม</th>
+              <th>ตั้งต้น</th>
+              <th>แจกแล้ว</th>
+              <th>คงเหลือ</th>
+              <th>แก้ไข</th>
+            </tr>
+          </thead>
+          <tbody id="stockBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
+const PASS_CODE = "2627";
+
+const PRIZE_REASONS = [
+  "1. อันดับ 1",
+  "2. อันดับ 2",
+  "3. อันดับ 3",
+  "4. เล่นครบ 6 ฐาน",
+  "5. เข้าเล่นไม่ครบ 6 ฐาน",
+  "6. เล่นเกม boss หน้างาน",
+  "7. สุ่มคน random รับรางวัล",
+  "8. สุ่ม commitment",
+  "9. kaizen ผลโหวตเยอะสุด",
+  "10. go green ผลโหวตเยอะสุด",
+  "11. โพส แชร์"
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+
+let state = {
+  stock: [],
+  assigns: [],
+  logs: [],
+  kaizenTop: [],
+  greenTop: [],
+  plants: ["ATH", "ATA", "TCB"],
+  plantFilter: "ATH",
+  listFilter: "all",
+  playersMap: new Map(),
+  selectedEmp: "",
+  cart: {},
+  freeReason: PRIZE_REASONS[3]
+};
+
+function showToast(msg, isErr = false) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast" + (isErr ? " err" : "");
+  t.style.display = "block";
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+
+function unlockApp() {
+  $("lockScreen").style.display = "none";
+  $("appWrap").style.display = "block";
+  loadAll();
+}
+try {
+  if (sessionStorage.getItem("ehs_prize_auth") === "1") unlockApp();
+} catch {}
+
+$("lockForm").onsubmit = (e) => {
+  e.preventDefault();
+  if (($("passIn").value || "").trim() === PASS_CODE) {
+    try { sessionStorage.setItem("ehs_prize_auth", "1"); } catch {}
+    unlockApp();
+  } else {
+    $("passErr").textContent = "รหัสผ่านไม่ถูกต้อง";
+    $("passIn").select();
+  }
+};
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const target = btn.dataset.tab;
+    $("tab-redeem").style.display = target === "redeem" ? "block" : "none";
+    $("tab-stock").style.display = target === "stock" ? "block" : "none";
+  };
+});
+
+async function apiPost(payload) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  const txt = await res.text();
+  try { return JSON.parse(txt); } catch { return { ok: true }; }
+}
+
+const CACHE_KEY = "ehs_prize_cache_v1";
+
+function applyData(pData, lbData) {
+  state.stock = Array.isArray(pData.stock) ? pData.stock : [];
+  state.assigns = Array.isArray(pData.assigns) ? pData.assigns : [];
+  state.logs = Array.isArray(pData.logs) ? pData.logs : [];
+  state.kaizenTop = Array.isArray(pData.kaizenTop) ? pData.kaizenTop : [];
+  state.greenTop = Array.isArray(pData.greenTop) ? pData.greenTop : [];
+
+  state.playersMap = new Map();
+  const rows = Array.isArray(lbData.rows) ? lbData.rows : [];
+  const plantSet = new Set(["ATH", "ATA", "TCB"]);
+  (Array.isArray(lbData.plants) ? lbData.plants : []).forEach(pl => { if (pl) plantSet.add(pl); });
+  state.stock.forEach(s => { if (s.plant && s.plant !== "ALL") plantSet.add(s.plant); });
+  rows.forEach(r => {
+    const k = String(r.empId || "").trim().toUpperCase();
+    if (k) state.playersMap.set(k, r);
+    if (r.plant && r.plant !== "-") plantSet.add(r.plant);
+  });
+  state.plants = Array.from(plantSet).filter(Boolean).sort();
+
+  const prevPf = $("plantFilter").value || "ATH";
+  $("plantFilter").innerHTML = state.plants.map(pl => `<option value="${esc(pl)}">🏭 เฟส ${esc(pl)}</option>`).join("") +
+    `<option value="ALL">🏭 ทุกเฟสรวม</option>`;
+  $("plantFilter").value = [...$("plantFilter").options].some(o => o.value === prevPf) ? prevPf : "ATH";
+  state.plantFilter = $("plantFilter").value;
+
+  $("stPlant").innerHTML = state.plants.map(pl => `<option value="${esc(pl)}">🏭 ${esc(pl)}</option>`).join("") +
+    `<option value="ALL">ทุกเฟส</option>`;
+  $("stPlant").value = state.plantFilter !== "ALL" ? state.plantFilter : "ATH";
+
+  $("empDatalist").innerHTML = rows.map(r =>
+    `<option value="${esc(r.empId)}">${esc(r.fullName || "")} (${esc(r.plant || "-")})</option>`
+  ).join("");
+
+  renderAll();
+}
+
+async function loadPrizeOnly() {
+  try {
+    const pRes = await fetch(`${API_URL}?action=list&type=prize&t=${Date.now()}`);
+    const pData = await pRes.json();
+    state.stock = Array.isArray(pData.stock) ? pData.stock : state.stock;
+    state.assigns = Array.isArray(pData.assigns) ? pData.assigns : state.assigns;
+    state.logs = Array.isArray(pData.logs) ? pData.logs : state.logs;
+    renderAll();
+  } catch {}
+}
+
+async function loadAll() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw && !state.stock.length) {
+      const cached = JSON.parse(raw);
+      if (cached && cached.pData && cached.lbData) applyData(cached.pData, cached.lbData);
+    }
+  } catch {}
+
+  $("refreshBtn").disabled = true;
+  $("refreshBtn").textContent = "⏳ โหลด...";
+  try {
+    const [pRes, lbRes] = await Promise.all([
+      fetch(`${API_URL}?action=list&type=prize&t=${Date.now()}`),
+      fetch(`${API_URL}?action=list&type=leaderboard&t=${Date.now()}`)
+    ]);
+    const pData = await pRes.json();
+    const lbData = await lbRes.json();
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ pData, lbData })); } catch {}
+    applyData(pData, lbData);
+  } catch (err) {
+    showToast("โหลดข้อมูลไม่สำเร็จ: " + err.message, true);
+  } finally {
+    $("refreshBtn").disabled = false;
+    $("refreshBtn").textContent = "🔄 รีเฟรช";
+  }
+}
+
+$("plantFilter").onchange = () => {
+  state.plantFilter = $("plantFilter").value || "ATH";
+  renderAll();
+};
+
+function matchPlant(itemPlant) {
+  if (state.plantFilter === "ALL") return true;
+  return String(itemPlant || "").trim() === state.plantFilter;
+}
+
+function matchStockPlant(itemPlant) {
+  if (state.plantFilter === "ALL") return true;
+  const p = String(itemPlant || "ATH").trim() || "ATH";
+  return p === state.plantFilter || p === "ALL";
+}
+
+function tierLabel(t) {
+  if (t === "complete6") return `<span class="badge b-green">🏆 ครบ 6 ฐาน</span>`;
+  if (t === "incomplete") return `<span class="badge b-blue">🎁 ไม่ครบ 6 ฐาน</span>`;
+  return `<span class="badge b-amber">⭐ รางวัลพิเศษ</span>`;
+}
+
+function renderAll() {
+  const fStock = state.plantFilter === "ALL" ? state.stock : state.stock.filter(s => matchStockPlant(s.plant));
+  const fLogs = state.plantFilter === "ALL" ? state.logs : state.logs.filter(l => matchPlant(l.plant));
+  const totalQty = fStock.reduce((s, x) => s + Number(x.total || 0), 0);
+  const remQty = fStock.reduce((s, x) => s + Number(x.remaining || 0), 0);
+  const givenQty = totalQty - remQty;
+
+  $("summaryStats").innerHTML = `
+    <div class="stat-box"><small>📦 สต๊อกทั้งหมด (${esc(state.plantFilter)})</small><b>${totalQty.toLocaleString()}</b></div>
+    <div class="stat-box"><small>✅ คงเหลือในคลัง</small><b style="color:#059669">${remQty.toLocaleString()}</b></div>
+    <div class="stat-box"><small>🎁 แจกไปแล้ว</small><b style="color:#D97706">${givenQty.toLocaleString()}</b></div>
+    <div class="stat-box"><small>🧾 ประวัติการแจก</small><b>${fLogs.length.toLocaleString()} ครั้ง</b></div>
+  `;
+
+  renderPlayerList();
+  renderStock();
+  renderLogs();
+  if (state.selectedEmp) renderLookup(state.selectedEmp);
+}
+
+$("quickLookupForm").onsubmit = (e) => {
+  e.preventDefault();
+  const q = ($("quickEmpIn").value || "").trim().toUpperCase();
+  if (!q) return;
+  if (state.playersMap.has(q)) {
+    selectPlayer(q);
+    return;
+  }
+  const byName = Array.from(state.playersMap.values()).find(p =>
+    (p.fullName || "").toUpperCase().includes(q)
+  );
+  selectPlayer(byName ? byName.empId : q);
+};
+
+document.querySelectorAll("#filterPills .pill").forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll("#filterPills .pill").forEach(x => x.classList.remove("active"));
+    p.classList.add("active");
+    state.listFilter = p.dataset.f;
+    renderPlayerList();
+  };
+});
+$("empSearchIn").oninput = renderPlayerList;
+$("clearSearchBtn").onclick = () => {
+  $("empSearchIn").value = "";
+  renderPlayerList();
+};
+
+function renderPlayerList() {
+  const q = ($("empSearchIn").value || "").trim().toUpperCase();
+  const f = state.listFilter;
+
+  const map = new Map();
+  state.playersMap.forEach((v, k) => map.set(k, { ...v }));
+  state.assigns.forEach(a => {
+    if (!map.has(a.empId)) {
+      map.set(a.empId, { empId: a.empId, fullName: a.fullName || "", plant: a.plant || "ATH", stationsCount: 0, totalScore: 0 });
+    }
+  });
+
+  let list = Array.from(map.values()).filter(p => matchPlant(p.plant));
+  if (q) {
+    list = list.filter(p => (p.empId + " " + (p.fullName || "")).toUpperCase().includes(q));
+  }
+
+  list = list.filter(p => {
+    const emp = p.empId;
+    const sc = Number(p.stationsCount || 0);
+    const hasAnyLog = state.logs.some(l => l.empId === emp);
+    if (f === "complete6") return sc >= 6;
+    if (f === "incomplete") return sc > 0 && sc < 6;
+    if (f === "pending") return !hasAnyLog;
+    if (f === "done") return hasAnyLog;
+    return true;
+  });
+
+  list.sort((a, b) => (b.stationsCount || 0) - (a.stationsCount || 0) || (b.totalScore || 0) - (a.totalScore || 0));
+  $("listCount").textContent = list.length;
+
+  if (!list.length) {
+    $("playerListBox").innerHTML = `<div style="color:#64748B;padding:24px;text-align:center">ไม่พบรายชื่อ</div>`;
+    return;
+  }
+
+  $("playerListBox").innerHTML = list.map(p => {
+    const emp = p.empId;
+    const sc = Number(p.stationsCount || 0);
+    const empLogs = state.logs.filter(l => l.empId === emp);
+    const isSel = state.selectedEmp === emp;
+    const hl = getPlayerHighlights(emp, p.plant || "ATH");
+    return `
+      <div class="pitem ${isSel ? "selected" : ""}" onclick="selectPlayer('${esc(emp)}')">
+        <div>
+          <div class="pitem-name">${esc(emp)} · ${esc(p.fullName || "-")}</div>
+          <div class="pitem-sub">🏭 ${esc(p.plant || "-")} · เล่น ${sc}/6 ฐาน${hl.scoreRank && hl.scoreRank <= 3 ? ` · <b>อันดับ ${hl.scoreRank}</b>` : ""}${hl.kaizenRank === 1 ? " · 💡Kaizen#1" : ""}${hl.greenRank === 1 ? " · 🌱Green#1" : ""}</div>
+        </div>
+        <div class="row" style="gap:5px">
+          ${sc >= 6 ? `<span class="badge b-green">ครบ 6 ฐาน</span>` : (sc > 0 ? `<span class="badge b-blue">${sc}/6 ฐาน</span>` : "")}
+          ${empLogs.length ? `<span class="badge b-green">✅ รับแล้ว (${empLogs.length})</span>` : `<span class="badge b-gray">ยังไม่รับ</span>`}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function getPlayerHighlights(emp, plant) {
+  const pl = (plant && plant !== "-") ? plant : "";
+  const allPl = Array.from(state.playersMap.values()).filter(x => !pl || x.plant === pl);
+  const byScore = [...allPl].sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0) || (b.stationsCount || 0) - (a.stationsCount || 0));
+  const sIdx = byScore.findIndex(x => x.empId === emp);
+  const scoreRank = sIdx >= 0 ? sIdx + 1 : 0;
+
+  const byBoss = [...allPl].filter(x => (x.bossRaw || 0) > 0).sort((a, b) => (b.bossRaw || 0) - (a.bossRaw || 0));
+  const bIdx = byBoss.findIndex(x => x.empId === emp);
+  const bossRank = bIdx >= 0 ? bIdx + 1 : 0;
+
+  const kList = state.kaizenTop.filter(x => !pl || x.plant === pl);
+  const kIdx = kList.findIndex(x => x.empId === emp);
+  const kaizenRank = kIdx >= 0 ? kIdx + 1 : 0;
+  const kaizenLikes = kIdx >= 0 ? Number(kList[kIdx].likes || 0) : 0;
+
+  const gList = state.greenTop.filter(x => !pl || x.plant === pl);
+  const gIdx = gList.findIndex(x => x.empId === emp);
+  const greenRank = gIdx >= 0 ? gIdx + 1 : 0;
+  const greenLikes = gIdx >= 0 ? Number(gList[gIdx].likes || 0) : 0;
+
+  return { scoreRank, bossRank, kaizenRank, kaizenLikes, greenRank, greenLikes };
+}
+
+window.selectPlayer = (emp) => {
+  state.selectedEmp = emp;
+  state.cart = {};
+  renderPlayerList();
+  renderLookup(emp);
+  if (window.innerWidth < 860) {
+    $("detailCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+};
+
+function renderLookup(emp) {
+  const p = state.playersMap.get(emp);
+  const myAssigns = state.assigns.filter(a => a.empId === emp);
+
+  const stationsCount = p ? Number(p.stationsCount || 0) : 0;
+  const fullName = p?.fullName || myAssigns[0]?.fullName || "-";
+  const plant = p?.plant || myAssigns[0]?.plant || (state.plantFilter !== "ALL" ? state.plantFilter : "ATH");
+  const isComplete6 = stationsCount >= 6;
+
+  const allStock = state.stock.filter(s => {
+    const sp = String(s.plant || "ATH").trim() || "ATH";
+    if (state.plantFilter !== "ALL") return sp === state.plantFilter || sp === "ALL";
+    return sp === "ALL" || sp === plant || plant === "-";
+  });
+  const reasonOpts = PRIZE_REASONS.map(r => `<option value="${esc(r)}" ${state.freeReason === r ? "selected" : ""}>${esc(r)}</option>`).join("");
+
+  const freeChips = allStock.map(s => {
+    const qty = Number(state.cart[s.id] || 0);
+    return `
+      <button type="button" class="chip ${qty > 0 ? "selected" : ""}" ${s.remaining <= 0 ? "disabled" : ""} onclick="toggleCartItem('${esc(s.id)}')">
+        ${qty > 0 ? "✓ " : ""}${esc(s.name)} (${s.remaining})${qty > 1 ? ` ×${qty}` : ""}
+      </button>
+    `;
+  }).join("");
+
+  const cartEntries = Object.entries(state.cart)
+    .filter(([, q]) => q > 0)
+    .map(([id, q]) => ({ st: state.stock.find(x => x.id === id), qty: q }))
+    .filter(x => x.st);
+  const totalCartQty = cartEntries.reduce((s, x) => s + x.qty, 0);
+
+  const cartHTML = cartEntries.length ? `
+    <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;margin-bottom:10px">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <b style="font-size:.84rem;color:#00205B">🛒 รายการที่เลือก (${totalCartQty} ชิ้น)</b>
+        <button type="button" class="btn btn-light btn-sm" onclick="clearCart()">ล้างทั้งหมด</button>
+      </div>
+      ${cartEntries.map(({ st, qty }) => `
+        <div class="row" style="justify-content:space-between;padding:5px 0;border-top:1px solid #E2E8F0;font-size:.84rem">
+          <span><b>${esc(st.name)}</b> <small style="color:#64748B">(เหลือ ${st.remaining})</small></span>
+          <div class="row" style="gap:4px">
+            <button type="button" class="btn btn-light btn-sm" onclick="stepCartItem('${esc(st.id)}',-1)">−</button>
+            <b style="min-width:22px;text-align:center">${qty}</b>
+            <button type="button" class="btn btn-light btn-sm" ${qty >= st.remaining ? "disabled" : ""} onclick="stepCartItem('${esc(st.id)}',1)">+</button>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  ` : "";
+
+  const empLogs = state.logs.filter(l => l.empId === emp);
+  const empLogsHTML = empLogs.length ? `
+    <div class="prize-box">
+      <h4>📋 ของที่ ${esc(emp)} รับไปแล้ว (${empLogs.length} ชิ้น)</h4>
+      ${empLogs.map(l => `
+        <div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid #E2E8F0;font-size:.82rem">
+          <span><b style="color:#059669">${esc(l.prizeName)}</b> · ${esc(l.reason)} <small style="color:#64748B">(${esc(l.givenAt)})</small></span>
+          <button class="btn btn-red btn-sm" onclick="unclaim('${esc(l.id)}')">↩️ คืนสต๊อก</button>
+        </div>
+      `).join("")}
+    </div>
+  ` : "";
+
+  const hl = getPlayerHighlights(emp, plant);
+  const hlBadges = [];
+  if (hl.scoreRank >= 1 && hl.scoreRank <= 3) {
+    hlBadges.push(`<span class="badge b-amber">${["🥇", "🥈", "🥉"][hl.scoreRank - 1]} อันดับ ${hl.scoreRank} คะแนนรวม (${esc(plant)})</span>`);
+  } else if (hl.scoreRank > 3) {
+    hlBadges.push(`<span class="badge b-gray">🏅 อันดับ ${hl.scoreRank} (${esc(plant)})</span>`);
+  }
+  if (hl.kaizenRank > 0) {
+    hlBadges.push(`<span class="badge ${hl.kaizenRank === 1 ? "b-amber" : "b-blue"}">💡 Kaizen อันดับ ${hl.kaizenRank} (${hl.kaizenLikes} โหวต)</span>`);
+  }
+  if (hl.greenRank > 0) {
+    hlBadges.push(`<span class="badge ${hl.greenRank === 1 ? "b-green" : "b-blue"}">🌱 Go Green อันดับ ${hl.greenRank} (${hl.greenLikes} โหวต)</span>`);
+  }
+  if (hl.bossRank >= 1 && hl.bossRank <= 3) {
+    hlBadges.push(`<span class="badge b-amber">🥊 Boss อันดับ ${hl.bossRank}</span>`);
+  }
+
+  $("lookupResult").innerHTML = `
+    <div class="player-head">
+      <h3>👤 ${esc(emp)} · ${esc(fullName)}</h3>
+      <div class="row" style="margin-top:6px">
+        <span class="badge b-blue">🏭 ${esc(plant)}</span>
+        <span class="badge ${isComplete6 ? "b-green" : "b-amber"}">${isComplete6 ? "🏆 เล่นครบ 6 ฐาน" : `🎮 เล่น ${stationsCount}/6 ฐาน`}</span>
+        ${p ? `<span class="badge b-gray">📊 คะแนนรวม ${Number(p.totalScore || 0).toLocaleString()}</span>` : `<span class="badge b-gray">ไม่พบใน Leaderboard</span>`}
+        ${hlBadges.join("")}
+      </div>
+    </div>
+
+    <div class="prize-box">
+      <h4>🎁 กดเลือกของที่จะแจก (เลือกได้หลายชิ้น)</h4>
+      <div class="row" style="margin-top:8px">
+        <select id="freeReasonSel" onchange="state.freeReason=this.value" style="width:100%">
+          ${reasonOpts}
+        </select>
+      </div>
+      <div class="pool-chips" style="max-height:220px;overflow-y:auto">${freeChips || "<span style='color:#DC2626'>ไม่มีของในคลัง</span>"}</div>
+      ${cartHTML}
+      <button class="btn btn-green" style="width:100%;justify-content:center;padding:11px" ${totalCartQty === 0 ? "disabled" : ""} onclick="claimBatch('${esc(emp)}','${esc(fullName)}','${esc(plant)}')">
+        ✅ ยืนยันแจกทั้งหมด (${totalCartQty} ชิ้น) &amp; ตัดสต๊อก
+      </button>
+    </div>
+    ${empLogsHTML}
+  `;
+}
+
+window.toggleCartItem = (id) => {
+  const st = state.stock.find(x => x.id === id);
+  if (!st || st.remaining <= 0) return;
+  if (state.cart[id]) delete state.cart[id];
+  else state.cart[id] = 1;
+  if (state.selectedEmp) renderLookup(state.selectedEmp);
+};
+
+window.stepCartItem = (id, delta) => {
+  const st = state.stock.find(x => x.id === id);
+  if (!st) return;
+  const next = Math.min(st.remaining, Math.max(0, (state.cart[id] || 0) + delta));
+  if (next <= 0) delete state.cart[id];
+  else state.cart[id] = next;
+  if (state.selectedEmp) renderLookup(state.selectedEmp);
+};
+
+window.clearCart = () => {
+  state.cart = {};
+  if (state.selectedEmp) renderLookup(state.selectedEmp);
+};
+
+window.claimBatch = (empId, fullName, plant) => {
+  const items = Object.entries(state.cart)
+    .filter(([, qty]) => qty > 0)
+    .map(([prizeId, qty]) => ({ prizeId, qty }));
+  if (!items.length) {
+    showToast("กรุณากดเลือกของรางวัลอย่างน้อย 1 ชิ้น", true);
+    return;
+  }
+  const reason = ($("freeReasonSel")?.value) || state.freeReason || "แจกของรางวัล";
+  const nowStr = new Date().toLocaleTimeString("th-TH", { hour12: false });
+
+  // Optimistic update (instant UI)
+  let total = 0;
+  items.forEach(({ prizeId, qty }) => {
+    const st = state.stock.find(x => x.id === prizeId);
+    if (st) {
+      st.remaining = Math.max(0, Number(st.remaining) - qty);
+      for (let i = 0; i < qty; i++) {
+        state.logs.unshift({
+          id: "TMP_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          empId, fullName, plant, prizeId,
+          prizeName: st.name,
+          category: "free",
+          reason,
+          givenAt: nowStr
+        });
+      }
+      total += qty;
+    }
+  });
+  state.cart = {};
+  renderAll();
+  showToast(`⚡ แจก ${total} ชิ้นให้ ${empId} แล้ว! (กำลังบันทึก…)`);
+  if ($("quickEmpIn")) {
+    $("quickEmpIn").focus();
+    $("quickEmpIn").select();
+  }
+
+  // Sync to Google Sheets in background
+  apiPost({ action: "prize_claim_batch", empId, fullName, plant, reason, items })
+    .then((res) => {
+      if (res && res.ok === false) {
+        showToast("⚠️ สต๊อกไม่พอ กำลังโหลดข้อมูลจริงใหม่", true);
+        loadAll();
+      } else {
+        loadPrizeOnly();
+      }
+    })
+    .catch(() => {
+      showToast("⚠️ บันทึกไม่สำเร็จ กำลังซิงค์ใหม่", true);
+      loadAll();
+    });
+};
+
+function renderStock() {
+  const list = state.stock.filter(s => matchStockPlant(s.plant));
+  $("stockBody").innerHTML = list.map(s => {
+    const used = Math.max(0, Number(s.total) - Number(s.remaining));
+    const lowColor = s.remaining <= 0 ? "#DC2626" : (s.remaining <= 5 ? "#D97706" : "#059669");
+    return `
+      <tr>
+        <td><code>${esc(s.id)}</code></td>
+        <td><span class="badge b-blue">${esc(s.plant || "ATH")}</span></td>
+        <td><b>${esc(s.name)}</b></td>
+        <td>${tierLabel(s.tier)}</td>
+        <td>${s.total}</td>
+        <td>${used}</td>
+        <td><b style="color:${lowColor};font-size:1rem">${s.remaining}</b></td>
+        <td><button class="btn btn-light btn-sm" onclick="editStock('${esc(s.id)}')">✏️ แก้ไข</button></td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="8" style="text-align:center;color:#64748B">ไม่มีข้อมูลในคลังของเฟสนี้</td></tr>`;
+}
+
+window.editStock = (id) => {
+  const s = state.stock.find(x => x.id === id);
+  if (!s) return;
+  $("stId").value = s.id;
+  $("stName").value = s.name;
+  $("stPlant").value = s.plant || "ATH";
+  $("stTotal").value = s.total;
+  $("stRem").value = s.remaining;
+  $("stTier").value = s.tier;
+  $("stCancelBtn").style.display = "inline-flex";
+  $("stName").focus();
+};
+
+$("stCancelBtn").onclick = () => {
+  $("stockForm").reset();
+  $("stId").value = "";
+  $("stPlant").value = state.plantFilter !== "ALL" ? state.plantFilter : "ATH";
+  $("stCancelBtn").style.display = "none";
+};
+
+$("stockForm").onsubmit = async (e) => {
+  e.preventDefault();
+  await apiPost({
+    action: "prize_save_stock",
+    id: $("stId").value || ("P" + Date.now()),
+    name: $("stName").value.trim(),
+    plant: $("stPlant").value || "ATH",
+    total: Number($("stTotal").value) || 0,
+    remaining: Number($("stRem").value) || 0,
+    tier: $("stTier").value,
+    note: ""
+  });
+  showToast("บันทึกคลังเรียบร้อย");
+  $("stCancelBtn").click();
+  await loadAll();
+};
+
+window.resetStockTo24 = async () => {
+  if (!confirm("ต้องการโหลดรายการสต๊อก 24 ชิ้นล่าสุด (ATH) ลง Google Sheets ใช่ไหม?")) return;
+  await apiPost({ action: "prize_reset_stock" });
+  showToast("โหลดรายการสต๊อก 24 ชิ้นเรียบร้อยแล้ว");
+  await loadAll();
+};
+
+function renderLogs() {
+  const q = ($("logFilterIn").value || "").trim().toUpperCase();
+  const base = state.plantFilter === "ALL" ? state.logs : state.logs.filter(l => matchPlant(l.plant));
+  const list = q ? base.filter(l =>
+    (l.empId + " " + l.fullName + " " + l.prizeName + " " + l.reason).toUpperCase().includes(q)
+  ) : base;
+  $("logCount").textContent = base.length;
+  $("logsBody").innerHTML = list.slice(0, 100).map(l => `
+    <tr>
+      <td style="color:#64748B;white-space:nowrap">${esc(l.givenAt)}</td>
+      <td><b>${esc(l.empId)}</b></td>
+      <td>${esc(l.fullName || "-")}</td>
+      <td>${esc(l.plant || "-")}</td>
+      <td><b style="color:#059669">${esc(l.prizeName)}</b></td>
+      <td>${esc(l.reason)}</td>
+      <td><button class="btn btn-red btn-sm" onclick="unclaim('${esc(l.id)}')">↩️ คืนสต๊อก</button></td>
+    </tr>
+  `).join("") || `<tr><td colspan="7" style="text-align:center;color:#64748B">ยังไม่มีประวัติการแจก</td></tr>`;
+}
+$("logFilterIn").oninput = renderLogs;
+
+window.unclaim = (logId) => {
+  if (!confirm("ยกเลิกการรับและคืนของเข้าคลัง +1?")) return;
+  const idx = state.logs.findIndex(l => l.id === logId);
+  if (idx >= 0) {
+    const removed = state.logs.splice(idx, 1)[0];
+    const st = state.stock.find(s => s.id === removed.prizeId);
+    if (st) st.remaining = Number(st.remaining || 0) + 1;
+    renderAll();
+  }
+  showToast("⚡ คืนของเข้าคลังเรียบร้อยแล้ว");
+  apiPost({ action: "prize_unclaim", logId })
+    .then(() => loadPrizeOnly())
+    .catch(() => loadAll());
+};
+
+$("refreshBtn").onclick = loadAll;
+</script>
+</body>
+</html>

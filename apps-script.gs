@@ -219,6 +219,35 @@ function collectData_() {
   return { people: people, plants: Array.from(plantSet).sort() };
 }
 
+function defaultPrizeStock_() {
+  return [
+    ["P01", "คาปิบาร่า", 1, 1, "special", "", new Date(), "ATH"],
+    ["P02", "หมอนไดคัท power puff", 1, 1, "special", "", new Date(), "ATH"],
+    ["P03", "เบาะรองนั่ง", 1, 1, "special", "", new Date(), "ATH"],
+    ["P04", "หมอนเย็น", 1, 1, "special", "", new Date(), "ATH"],
+    ["P05", "ตุ๊กตา", 38, 38, "complete6", "", new Date(), "ATH"],
+    ["P06", "กระเป๋า 119", 9, 9, "complete6", "", new Date(), "ATH"],
+    ["P07", "แก้ว 1200ml", 1, 1, "special", "", new Date(), "ATH"],
+    ["P08", "แก้ว chip n' dale", 2, 2, "special", "", new Date(), "ATH"],
+    ["P09", "ชุดผ้านวม (199)", 3, 3, "special", "", new Date(), "ATH"],
+    ["P10", "หมอนอิง / หมอนข้าง", 12, 12, "complete6", "", new Date(), "ATH"],
+    ["P11", "หมอน คุ้มค่า", 18, 18, "complete6", "", new Date(), "ATH"],
+    ["P12", "แก้ว (99)", 33, 33, "complete6", "", new Date(), "ATH"],
+    ["P13", "กล่องข้าว", 41, 41, "complete6", "", new Date(), "ATH"],
+    ["P14", "กระเป๋า", 38, 38, "complete6", "", new Date(), "ATH"],
+    ["P15", "กล่องจุ่ม", 40, 40, "complete6", "", new Date(), "ATH"],
+    ["P16", "พวงกุญแจ", 92, 92, "incomplete", "", new Date(), "ATH"],
+    ["P17", "ผ้า", 19, 19, "incomplete", "", new Date(), "ATH"],
+    ["P18", "น้ำหอม", 77, 77, "incomplete", "", new Date(), "ATH"],
+    ["P19", "กล่องช้อน", 31, 31, "incomplete", "", new Date(), "ATH"],
+    ["P20", "หมอนผ้าห่ม", 50, 50, "complete6", "", new Date(), "ATH"],
+    ["P21", "ผ้าห่ม", 17, 17, "complete6", "", new Date(), "ATH"],
+    ["P22", "แก้วน้ำ", 12, 12, "incomplete", "", new Date(), "ATH"],
+    ["P23", "กระเป๋าดำ", 13, 13, "complete6", "", new Date(), "ATH"],
+    ["P24", "กล่องข้าว (เพิ่ม)", 8, 8, "complete6", "", new Date(), "ATH"]
+  ];
+}
+
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || "list";
   const type = (e && e.parameter && e.parameter.type) || "green";
@@ -244,6 +273,108 @@ function doGet(e) {
       });
     }
     return jsonOut_(list.reverse());
+  }
+
+  // Prize Stock, Assignments & Redemption Log
+  if (type === "prize") {
+    const stockSheet = getOrCreateSheet_("PrizeStock", ["id", "name", "total", "remaining", "tier", "note", "updatedAt", "plant"]);
+    const sPlantIdx = ensureCol_(stockSheet, "plant");
+    if (stockSheet.getLastRow() <= 1) {
+      const defaults = defaultPrizeStock_();
+      stockSheet.getRange(2, 1, defaults.length, 8).setValues(defaults);
+    }
+    const stockRows = stockSheet.getDataRange().getValues();
+    const stock = [];
+    for (let i = 1; i < stockRows.length; i++) {
+      const r = stockRows[i];
+      if (!r[0]) continue;
+      let pl = String(r[sPlantIdx] || "").trim();
+      if (!pl) {
+        pl = "ATH";
+        stockSheet.getRange(i + 1, sPlantIdx + 1).setValue("ATH");
+      }
+      stock.push({
+        id: String(r[0]),
+        name: String(r[1] || ""),
+        total: Number(r[2]) || 0,
+        remaining: Number(r[3]) || 0,
+        tier: String(r[4] || "complete6"),
+        note: String(r[5] || ""),
+        plant: pl
+      });
+    }
+
+    const assignSheet = getOrCreateSheet_("PrizeAssign", ["id", "empId", "fullName", "prizeId", "prizeName", "reason", "note", "createdAt", "plant"]);
+    const aPlantIdx = ensureCol_(assignSheet, "plant");
+    const assignRows = assignSheet.getDataRange().getValues();
+    const assigns = [];
+    for (let i = 1; i < assignRows.length; i++) {
+      const r = assignRows[i];
+      if (!r[0]) continue;
+      assigns.push({
+        id: String(r[0]),
+        empId: String(r[1] || "").trim().toUpperCase(),
+        fullName: String(r[2] || ""),
+        prizeId: String(r[3] || ""),
+        prizeName: String(r[4] || ""),
+        reason: String(r[5] || ""),
+        note: String(r[6] || ""),
+        createdAt: formatThaiTime_(r[7]),
+        plant: String(r[aPlantIdx] || "ALL").trim() || "ALL"
+      });
+    }
+
+    const logSheet = getOrCreateSheet_("PrizeLog", ["id", "empId", "fullName", "plant", "prizeId", "prizeName", "category", "reason", "givenAt"]);
+    const logRows = logSheet.getDataRange().getValues();
+    const logs = [];
+    for (let i = 1; i < logRows.length; i++) {
+      const r = logRows[i];
+      if (!r[0]) continue;
+      logs.push({
+        id: String(r[0]),
+        empId: String(r[1] || "").trim().toUpperCase(),
+        fullName: String(r[2] || ""),
+        plant: String(r[3] || ""),
+        prizeId: String(r[4] || ""),
+        prizeName: String(r[5] || ""),
+        category: String(r[6] || ""),
+        reason: String(r[7] || ""),
+        givenAt: formatThaiTime_(r[8])
+      });
+    }
+
+    // Top voted Kaizen & Go Green
+    const kIdeas = getOrCreateSheet_("KaizenIdeas", ["id", "time", "name", "employeeId", "plant", "title"]).getDataRange().getValues();
+    const kLikes = buildLikeMap_(getOrCreateSheet_("KaizenLikes", ["id", "emp", "createdAt"]));
+    const kaizenTop = [];
+    for (let i = 1; i < kIdeas.length; i++) {
+      const r = kIdeas[i];
+      const id = String(r[0] || "");
+      if (!id) continue;
+      const likes = kLikes[id] ? kLikes[id].size : 0;
+      kaizenTop.push({ id: id, empId: String(r[3] || "").trim().toUpperCase(), name: String(r[2] || ""), plant: String(r[4] || ""), title: String(r[5] || ""), likes: likes });
+    }
+    kaizenTop.sort((a, b) => b.likes - a.likes);
+
+    const gIdeas = getOrCreateSheet_("Ideas", ["id", "text", "name", "emp", "shape", "color", "center", "uid", "t", "createdAt", "plant"]).getDataRange().getValues();
+    const gLikes = buildLikeMap_(getOrCreateSheet_("Likes", ["id", "emp", "createdAt"]));
+    const greenTop = [];
+    for (let i = 1; i < gIdeas.length; i++) {
+      const r = gIdeas[i];
+      const id = String(r[0] || "");
+      if (!id) continue;
+      const likes = gLikes[id] ? gLikes[id].size : 0;
+      greenTop.push({ id: id, empId: String(r[3] || "").trim().toUpperCase(), name: String(r[2] || ""), plant: String(r[10] || ""), title: String(r[1] || ""), likes: likes });
+    }
+    greenTop.sort((a, b) => b.likes - a.likes);
+
+    return jsonOut_({
+      stock: stock,
+      assigns: assigns,
+      logs: logs.reverse(),
+      kaizenTop: kaizenTop.slice(0, 60),
+      greenTop: greenTop.slice(0, 60)
+    });
   }
 
   // Lucky Draw: ดึงเฉพาะรหัสพนักงานจากทุกฐาน + โรงงาน
@@ -647,6 +778,179 @@ function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) || "{}";
     const data = JSON.parse(raw);
+
+    // 0) Prize System: บันทึกสต๊อก / กำหนดรางวัล / ยืนยันแจกของ
+    if (data.action === "prize_reset_stock") {
+      const sheet = getOrCreateSheet_("PrizeStock", ["id", "name", "total", "remaining", "tier", "note", "updatedAt", "plant"]);
+      if (sheet.getLastRow() > 1) {
+        sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).clearContent();
+      }
+      const defaults = defaultPrizeStock_();
+      sheet.getRange(2, 1, defaults.length, 8).setValues(defaults);
+      return jsonOut_({ ok: true, count: defaults.length });
+    }
+
+    if (data.action === "prize_save_stock") {
+      const sheet = getOrCreateSheet_("PrizeStock", ["id", "name", "total", "remaining", "tier", "note", "updatedAt", "plant"]);
+      const plantCol = ensureCol_(sheet, "plant") + 1;
+      const rows = sheet.getDataRange().getValues();
+      const id = String(data.id || ("P" + Date.now())).trim();
+      let rowIdx = -1;
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === id) { rowIdx = i + 1; break; }
+      }
+      const plantVal = String(data.plant || "ALL").trim() || "ALL";
+      const rowVals = [id, String(data.name || ""), Number(data.total) || 0, Number(data.remaining) || 0, String(data.tier || "complete6"), String(data.note || ""), new Date()];
+      if (rowIdx > 0) {
+        sheet.getRange(rowIdx, 1, 1, 7).setValues([rowVals]);
+        sheet.getRange(rowIdx, plantCol).setValue(plantVal);
+      } else {
+        sheet.appendRow(rowVals);
+        sheet.getRange(sheet.getLastRow(), plantCol).setValue(plantVal);
+      }
+      return jsonOut_({ ok: true, id: id });
+    }
+
+    if (data.action === "prize_assign") {
+      const sheet = getOrCreateSheet_("PrizeAssign", ["id", "empId", "fullName", "prizeId", "prizeName", "reason", "note", "createdAt", "plant"]);
+      const plantCol = ensureCol_(sheet, "plant") + 1;
+      if (data.deleteId) {
+        const rows = sheet.getDataRange().getValues();
+        for (let i = 1; i < rows.length; i++) {
+          if (String(rows[i][0]) === String(data.deleteId)) { sheet.deleteRow(i + 1); break; }
+        }
+        return jsonOut_({ ok: true });
+      }
+      const id = String(data.id || ("A" + Date.now()));
+      sheet.appendRow([
+        id,
+        String(data.empId || "").trim().toUpperCase(),
+        String(data.fullName || ""),
+        String(data.prizeId || ""),
+        String(data.prizeName || ""),
+        String(data.reason || "กำหนดพิเศษ"),
+        String(data.note || ""),
+        new Date()
+      ]);
+      sheet.getRange(sheet.getLastRow(), plantCol).setValue(String(data.plant || "ALL").trim() || "ALL");
+      return jsonOut_({ ok: true, id: id });
+    }
+
+    if (data.action === "prize_claim") {
+      const empId = String(data.empId || "").trim().toUpperCase();
+      const prizeId = String(data.prizeId || "").trim();
+      const category = String(data.category || "base").trim();
+      if (!empId || !prizeId) return jsonOut_({ ok: false, error: "missing_fields" });
+
+      const logSheet = getOrCreateSheet_("PrizeLog", ["id", "empId", "fullName", "plant", "prizeId", "prizeName", "category", "reason", "givenAt"]);
+      const logRows = logSheet.getDataRange().getValues();
+      for (let i = 1; i < logRows.length; i++) {
+        if (String(logRows[i][1] || "").trim().toUpperCase() === empId && String(logRows[i][6] || "").trim() === category) {
+          return jsonOut_({ ok: false, error: "already_claimed" });
+        }
+      }
+
+      const stockSheet = getOrCreateSheet_("PrizeStock", ["id", "name", "total", "remaining", "tier", "note", "updatedAt"]);
+      const sRows = stockSheet.getDataRange().getValues();
+      let foundRow = -1;
+      let curRem = 0;
+      let pName = String(data.prizeName || "");
+      for (let i = 1; i < sRows.length; i++) {
+        if (String(sRows[i][0]) === prizeId) {
+          foundRow = i + 1;
+          curRem = Number(sRows[i][3]) || 0;
+          if (!pName) pName = String(sRows[i][1] || "");
+          break;
+        }
+      }
+      if (foundRow < 0 || curRem <= 0) return jsonOut_({ ok: false, error: "out_of_stock" });
+
+      stockSheet.getRange(foundRow, 4).setValue(curRem - 1);
+      stockSheet.getRange(foundRow, 7).setValue(new Date());
+      const logId = "L" + Date.now();
+      logSheet.appendRow([logId, empId, String(data.fullName || ""), String(data.plant || ""), prizeId, pName, category, String(data.reason || ""), new Date()]);
+      return jsonOut_({ ok: true, id: logId, remaining: curRem - 1 });
+    }
+
+    if (data.action === "prize_claim_batch") {
+      const empId = String(data.empId || "").trim().toUpperCase();
+      const items = Array.isArray(data.items) ? data.items : [];
+      if (!empId || !items.length) return jsonOut_({ ok: false, error: "missing_fields" });
+
+      const stockSheet = getOrCreateSheet_("PrizeStock", ["id", "name", "total", "remaining", "tier", "note", "updatedAt", "plant"]);
+      const sRows = stockSheet.getDataRange().getValues();
+      const stockMap = {};
+      for (let i = 1; i < sRows.length; i++) {
+        const sid = String(sRows[i][0] || "");
+        if (sid) stockMap[sid] = { row: i + 1, name: String(sRows[i][1] || ""), rem: Number(sRows[i][3]) || 0 };
+      }
+
+      for (let k = 0; k < items.length; k++) {
+        const it = items[k];
+        const qty = Math.max(1, Number(it.qty) || 1);
+        const sObj = stockMap[String(it.prizeId || "")];
+        if (!sObj || sObj.rem < qty) {
+          return jsonOut_({ ok: false, error: "out_of_stock", prizeId: it.prizeId });
+        }
+      }
+
+      const logSheet = getOrCreateSheet_("PrizeLog", ["id", "empId", "fullName", "plant", "prizeId", "prizeName", "category", "reason", "givenAt"]);
+      const now = new Date();
+      const logRowsToAdd = [];
+      let seq = 0;
+      for (let k = 0; k < items.length; k++) {
+        const it = items[k];
+        const pid = String(it.prizeId || "");
+        const qty = Math.max(1, Number(it.qty) || 1);
+        const sObj = stockMap[pid];
+        sObj.rem -= qty;
+        stockSheet.getRange(sObj.row, 4).setValue(sObj.rem);
+        stockSheet.getRange(sObj.row, 7).setValue(now);
+        for (let q = 0; q < qty; q++) {
+          seq++;
+          logRowsToAdd.push([
+            "L" + Date.now() + "_" + seq,
+            empId,
+            String(data.fullName || ""),
+            String(data.plant || ""),
+            pid,
+            sObj.name,
+            "free:" + Date.now() + "_" + seq,
+            String(data.reason || "แจกของรางวัล"),
+            now
+          ]);
+        }
+      }
+      if (logRowsToAdd.length) {
+        logSheet.getRange(logSheet.getLastRow() + 1, 1, logRowsToAdd.length, 9).setValues(logRowsToAdd);
+      }
+      return jsonOut_({ ok: true, count: logRowsToAdd.length });
+    }
+
+    if (data.action === "prize_unclaim" && data.logId) {
+      const logSheet = getOrCreateSheet_("PrizeLog", ["id", "empId", "fullName", "plant", "prizeId", "prizeName", "category", "reason", "givenAt"]);
+      const logRows = logSheet.getDataRange().getValues();
+      let pId = "";
+      for (let i = 1; i < logRows.length; i++) {
+        if (String(logRows[i][0]) === String(data.logId)) {
+          pId = String(logRows[i][4] || "");
+          logSheet.deleteRow(i + 1);
+          break;
+        }
+      }
+      if (pId) {
+        const stockSheet = getOrCreateSheet_("PrizeStock", ["id", "name", "total", "remaining", "tier", "note", "updatedAt"]);
+        const sRows = stockSheet.getDataRange().getValues();
+        for (let i = 1; i < sRows.length; i++) {
+          if (String(sRows[i][0]) === pId) {
+            stockSheet.getRange(i + 1, 4).setValue((Number(sRows[i][3]) || 0) + 1);
+            stockSheet.getRange(i + 1, 7).setValue(new Date());
+            break;
+          }
+        }
+      }
+      return jsonOut_({ ok: true });
+    }
 
     // 1) Safety Kaizen: ส่งไอเดียใหม่
     if (data.action === "submit" && data.type === "kaizen" && data.idea) {
