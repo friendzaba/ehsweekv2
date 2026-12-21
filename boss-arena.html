@@ -293,7 +293,7 @@ function connectRealtime() {
         livePlayers.set(key, p);
         changed = true;
       }
-      if (p.finishPayload && roomStatus === "STARTED") {
+      if (p.finishPayload) {
         const fp = p.finishPayload;
         const prev = liveScores.get(key);
         if (!prev || fp.score > prev.score || (fp.score === prev.score && fp.timeSec < prev.timeSec)) {
@@ -414,30 +414,24 @@ $("fsBtn").onclick = () => {
   } catch {}
 };
 
-async function setRoomStatus(status) {
-  $("hostStartBtn").disabled = true;
-  try {
-    roomStatus = status;
-    if (status === "WAITING") {
-      livePlayers.forEach((p, k) => {
-        livePlayers.set(k, { ...p, hp: Number(p.maxHp) || 3000 });
-      });
-    }
-    renderArena();
-    if (sbChannel) {
-      sbChannel.send({ type: "broadcast", event: "state", payload: { status, cap } }).catch(() => {});
-    }
-    if (status === "STARTED") playDing();
-    await fetch(API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "arena_start", room, status })
+function setRoomStatus(status) {
+  roomStatus = status;
+  if (status === "WAITING") {
+    livePlayers.forEach((p, k) => {
+      livePlayers.set(k, { ...p, hp: Number(p.maxHp) || 3000 });
     });
-  } catch (e) {
-  } finally {
-    $("hostStartBtn").disabled = false;
   }
+  renderArena();
+  if (sbChannel) {
+    sbChannel.send({ type: "broadcast", event: "state", payload: { status, cap } }).catch(() => {});
+  }
+  if (status === "STARTED") playDing();
+  fetch(API_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "arena_start", room, status })
+  }).catch(() => {});
 }
 $("hostStartBtn").onclick = () => setRoomStatus("STARTED");
 $("hostResetBtn").onclick = () => setRoomStatus("WAITING");

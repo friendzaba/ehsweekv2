@@ -202,6 +202,11 @@ function BeatTheBossContent() {
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
   const fetchLeaderboard = async () => {
+    const cacheKey = ARENA_ROOM ? ("ehs_boss_arena_cache_" + ARENA_ROOM) : "ehs_boss_lb_cache_v1";
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+      if (cached && Array.isArray(cached.rows)) setGlobalRecords(cached.rows);
+    } catch {}
     setLoadingBoard(true);
     try {
       const url = ARENA_ROOM
@@ -212,6 +217,7 @@ function BeatTheBossContent() {
         const data = await res.json();
         if (Array.isArray(data.rows)) {
           setGlobalRecords(data.rows);
+          try { localStorage.setItem(cacheKey, JSON.stringify({ rows: data.rows })); } catch {}
         }
         if (Array.isArray(data.players)) {
           setArenaPlayers(data.players);
@@ -457,48 +463,34 @@ function BeatTheBossContent() {
     try { localStorage.setItem("ehs_emp", empTrim); localStorage.setItem("ehs_name", fnTrim); localStorage.setItem("ehs_plant", plTrim); } catch {}
     let roomStarted = !ARENA_ROOM;
     if (ARENA_ROOM) {
-      setJoining(true);
-      try {
-        const res = await fetch(`${SUBMIT_URL}?type=arena&room=${encodeURIComponent(ARENA_ROOM)}&t=${Date.now()}`);
-        if (res.ok) {
-          const data = await res.json();
-          const pls = Array.isArray(data.players) ? data.players : [];
-          setArenaPlayers(pls);
-          roomStarted = data.status === "STARTED";
-          const alreadyIn = pls.some((x) => String(x.empId || "").trim().toUpperCase() === empTrim.toUpperCase());
-          if (!alreadyIn && pls.length >= ARENA_CAP) {
-            setJoining(false);
-            alert(`ห้อง ${ARENA_ROOM} เต็มแล้ว (${pls.length}/${ARENA_CAP} คน)`);
-            return;
-          }
-        }
-        if (sbChRef.current) {
-          sbChRef.current.track({
-            empId: empTrim,
-            name: fnTrim,
-            plant: plTrim,
-            hp: MAX_HP,
-            maxHp: MAX_HP
-          }).catch(() => {});
-        }
-        await fetch(SUBMIT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "arena_join",
-            room: ARENA_ROOM,
-            cap: ARENA_CAP,
-            emp_id: empTrim,
-            full_name: fnTrim,
-            plant: plTrim,
-            max_hp: MAX_HP
-          })
-        });
-      } catch (e) {
-      } finally {
-        setJoining(false);
+      const alreadyIn = arenaPlayers.some((x) => String(x.empId || "").trim().toUpperCase() === empTrim.toUpperCase());
+      if (!alreadyIn && arenaPlayers.length >= ARENA_CAP) {
+        alert(`ห้อง ${ARENA_ROOM} เต็มแล้ว (${arenaPlayers.length}/${ARENA_CAP} คน)`);
+        return;
       }
+      if (sbChRef.current) {
+        sbChRef.current.track({
+          empId: empTrim,
+          name: fnTrim,
+          plant: plTrim,
+          hp: MAX_HP,
+          maxHp: MAX_HP
+        }).catch(() => {});
+      }
+      fetch(SUBMIT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "arena_join",
+          room: ARENA_ROOM,
+          cap: ARENA_CAP,
+          emp_id: empTrim,
+          full_name: fnTrim,
+          plant: plTrim,
+          max_hp: MAX_HP
+        })
+      }).catch(() => {});
     }
     setEditId(false);
     setHp(MAX_HP);
