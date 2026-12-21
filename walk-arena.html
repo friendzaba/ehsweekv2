@@ -155,6 +155,7 @@
 <script>
 const SUPABASE_URL = "https://ieractvkuvdzipxuetg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8JAVo0FwTF1YlTRR1bQSIw_dxNd4VKH";
+const API_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
 const TOTAL_HAZARDS = 30;
 
 const $ = (id) => document.getElementById(id);
@@ -301,8 +302,12 @@ function connectRealtime() {
       if (!arr || !arr[0]) return;
       const p = arr[0];
       const key = String(p.empId || k).trim().toUpperCase();
-      if (!livePlayers.has(key) || roomStatus === "WAITING") {
-        livePlayers.set(key, { ...p, finished: false });
+      if (!livePlayers.has(key) || roomStatus === "WAITING" || p.finishPayload) {
+        livePlayers.set(key, { ...p, finished: !!p.finishPayload });
+        changed = true;
+      }
+      if (p.finishPayload) {
+        liveScores.set(key, p.finishPayload);
         changed = true;
       }
     });
@@ -401,13 +406,41 @@ function setRoomStatus(status) {
   if (sbChannel) {
     sbChannel.send({ type: "broadcast", event: "state", payload: { status, cap } }).catch(() => {});
   }
+  fetch(API_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "arena_start", room: "WALK_" + room, status })
+  }).catch(() => {});
 }
 $("hostStartBtn").onclick = () => setRoomStatus("STARTED");
 $("hostResetBtn").onclick = () => setRoomStatus("WAITING");
 
+async function pollWalkArena() {
+  if (!room) return;
+  try {
+    const res = await fetch(`${API_URL}?action=list&type=arena&room=${encodeURIComponent("WALK_" + room)}&t=${Date.now()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const players = Array.isArray(data.players) ? data.players : [];
+    let changed = false;
+    players.forEach(p => {
+      const key = String(p.empId || "").trim().toUpperCase();
+      if (!key) return;
+      if (!livePlayers.has(key)) {
+        livePlayers.set(key, { empId: p.empId, name: p.name || p.empId, plant: p.plant || "", score: 0, found: 0, lv: 1, finished: false });
+        changed = true;
+      }
+    });
+    if (changed) renderArena();
+  } catch {}
+}
+
 updateQR();
 connectRealtime();
 renderArena();
+pollWalkArena();
+setInterval(() => { if (!document.hidden) pollWalkArena(); }, 4000);
 </script>
 </body>
 </html>

@@ -272,10 +272,28 @@ if(ARENA_ROOM&&window.supabase){
       }
     }
   });
+  setInterval(()=>{
+    if(!arenaWaiting)return;
+    if(sbCh&&sbStatus==="SUBSCRIBED"){
+      const p=arenaPlayerInfo();
+      if(p.empId){
+        const payload={...p,score:0,found:0,lv:1};
+        sbCh.track(payload).catch(()=>{});
+        sbCh.send({type:"broadcast",event:"join",payload}).catch(()=>{});
+      }
+    }
+    fetch(`https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec?action=list&type=arena&room=${encodeURIComponent("WALK_"+ARENA_ROOM)}&t=${Date.now()}`)
+      .then(r=>r.ok?r.json():null)
+      .then(d=>{
+        if(!d)return;
+        if(Array.isArray(d.players)&&d.players.length>arenaCount){arenaCount=d.players.length;updateArenaUI()}
+        if(d.status==="STARTED"&&arenaWaiting){arenaStarted=true;startArenaRun()}
+      }).catch(()=>{});
+  },3000);
   $("arenaCancelBtn").onclick=()=>{arenaWaiting=false;$("arenaWait").hidden=true;$("start").hidden=false};
 }
 
-$("go").onclick=()=>{const ei=$("empInput"),ni=$("nameInput"),pi=$("plantInput"),ev=(ei?.value||"").trim(),nv=(ni?.value||"").trim(),pv=(pi?.value||"").trim();if(!ev){toast("กรุณากรอกรหัสพนักงานก่อนเริ่มภารกิจ");ei?.focus();return}if(!nv){toast("กรุณากรอกชื่อ - นามสกุลก่อนเริ่มภารกิจ");ni?.focus();return}if(!pv){toast("กรุณาเลือกโรงงานก่อนเริ่มภารกิจ");pi?.focus();return}try{localStorage.setItem("sh_emp",ev)}catch(e){}if(window.EHSPlayer)EHSPlayer.save(ev,pv,nv);if(ARENA_ROOM){const jp={empId:ev.toUpperCase(),name:nv,plant:pv,score:0,found:0,lv:1};if(sbCh&&sbStatus==="SUBSCRIBED"){sbCh.track(jp).catch(()=>{});sbCh.send({type:"broadcast",event:"join",payload:jp}).catch(()=>{});}if(arenaStarted){startArenaRun()}else{arenaWaiting=true;$("start").hidden=true;$("arenaWait").hidden=false;updateArenaUI()}return}startMus();jingle([72,76,79,84]);lv=0;sc=0;tot=0;maxC=0;per=[];wrongs=fast=used=0;show("game");load()};
+$("go").onclick=()=>{const ei=$("empInput"),ni=$("nameInput"),pi=$("plantInput"),ev=(ei?.value||"").trim(),nv=(ni?.value||"").trim(),pv=(pi?.value||"").trim();if(!ev){toast("กรุณากรอกรหัสพนักงานก่อนเริ่มภารกิจ");ei?.focus();return}if(!nv){toast("กรุณากรอกชื่อ - นามสกุลก่อนเริ่มภารกิจ");ni?.focus();return}if(!pv){toast("กรุณาเลือกโรงงานก่อนเริ่มภารกิจ");pi?.focus();return}try{localStorage.setItem("sh_emp",ev)}catch(e){}if(window.EHSPlayer)EHSPlayer.save(ev,pv,nv);if(ARENA_ROOM){const jp={empId:ev.toUpperCase(),name:nv,plant:pv,score:0,found:0,lv:1};if(sbCh&&sbStatus==="SUBSCRIBED"){sbCh.track(jp).catch(()=>{});sbCh.send({type:"broadcast",event:"join",payload:jp}).catch(()=>{});}fetch("https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"arena_join",room:"WALK_"+ARENA_ROOM,cap:ARENA_CAP,emp_id:ev.toUpperCase(),full_name:nv,plant:pv,max_hp:30})}).catch(()=>{});if(arenaStarted){startArenaRun()}else{arenaWaiting=true;$("start").hidden=true;$("arenaWait").hidden=false;updateArenaUI()}return}startMus();jingle([72,76,79,84]);lv=0;sc=0;tot=0;maxC=0;per=[];wrongs=fast=used=0;show("game");load()};
 function load(){mode=0;sc0=sc;lend=0;const d=L[lv];found=new Set;combo=0;hu=fu=1;run=0;clearInterval(tm);
 $("lv").textContent=(lv+1)+"/3";$("sc").textContent=sc;$("pic").src=IMG[lv];$("mkl").innerHTML="";$("res").hidden=true;
 $("stage").className="cover";$("tm").className="tm";$("sec").textContent=30;$("bar").style.width="100%";
@@ -328,7 +346,7 @@ document.addEventListener("click",e=>{if(e.target.closest("button")&&!e.target.c
 function cnt(el,to,d){const s=performance.now();(function f(n){const p=Math.min(1,(n-s)/d);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(s)}
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 function fin(){show("end");window.scrollTo(0,0);mode=0;
-if(ARENA_ROOM&&sbCh){const p=arenaPlayerInfo();sbCh.send({type:"broadcast",event:"finish",payload:{empId:p.empId,name:p.name||p.empId,plant:p.plant,score:sc,found:tot,maxCombo:maxC,wrongs}}).catch(()=>{})}
+if(ARENA_ROOM&&sbCh){const p=arenaPlayerInfo();const fp={empId:p.empId,name:p.name||p.empId,plant:p.plant,score:sc,found:tot,maxCombo:maxC,wrongs};const sendFin=()=>sbCh.send({type:"broadcast",event:"finish",payload:fp}).catch(()=>{});sendFin();setTimeout(sendFin,800);sbCh.track({...fp,lv:3,finishPayload:fp}).catch(()=>{})}
 try{fetch("https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"submit",type:"walk",emp:getEmp(),fullName:(($("nameInput")?.value||localStorage.getItem("ehs_name")||"").trim()),plant:getPlant(),score:sc,found:tot,maxCombo:maxC,wrongs})})}catch(e){}
 const hero=tot>=27,off=tot>=20,wk=tot>=12,st=hero?3:off?2:wk?1:0;
 const R=hero?["🦸","Safety Hero!","🎉","สุดยอด! คุณคือฮีโร่ความปลอดภัยตัวจริง พี่หมีภูมิใจสุดๆ เลย!"]:off?["👷","Safety Officer","👍","เก่งมาก! เหลืออีกนิดเดียวก็เป็นฮีโร่แล้วนะ ลองอีกรอบไหม?"]:wk?["🚶","Safety Walker","💪","ดีเลย! ลองทบทวนจุดที่พลาดด้านล่าง แล้วกลับมาท้าพี่หมีใหม่นะ"]:["📘","ฝึกอีกนิดนะ","🔍","ไม่เป็นไร! ค่อยๆ สังเกตไปด้วยกัน อ่านเฉลยด้านล่างแล้วลุยใหม่!"];
