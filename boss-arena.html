@@ -72,6 +72,18 @@ body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:#
 .btn.start{background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:0;padding:8px 18px;font-size:.9rem;box-shadow:0 4px 14px rgba(16,185,129,.4)}
 .btn.start:disabled{opacity:.6;cursor:not-allowed}
 .srow.playing{border-color:rgba(248,113,113,.45);background:rgba(30,41,59,.72)}
+.coop-stage{display:flex;flex-direction:column;align-items:center;gap:12px;background:radial-gradient(circle at 50% 25%,rgba(239,68,68,.24),rgba(15,23,42,.85));border:2px solid rgba(248,113,113,.55);border-radius:22px;padding:20px 22px;text-align:center;position:relative;overflow:hidden}
+.coop-stage.ko{border-color:#4ADE80;background:radial-gradient(circle at 50% 25%,rgba(34,197,94,.22),rgba(15,23,42,.88))}
+.coop-avatar{position:relative;width:142px;height:142px;display:grid;place-items:center;animation:boss-bob 2.2s ease-in-out infinite}
+.coop-avatar.hit{animation:boss-hit .18s ease-out}
+.coop-avatar.ko{animation:none;transform:rotate(12deg) translateY(8px);filter:grayscale(.4)}
+.coop-face{width:130px;height:130px;border-radius:50%;border:5px solid #c88c6d;background:linear-gradient(180deg,#ffe4cf,#f4b99b);display:grid;place-items:center;box-shadow:0 14px 30px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.coop-helm{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:3.2rem;z-index:5;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.coop-ko-stamp{position:absolute;inset:0;display:grid;place-items:center;z-index:10;pointer-events:none}
+.coop-ko-stamp span{background:#DC2626;color:#fff;font-weight:900;font-size:1.8rem;padding:4px 16px;border-radius:12px;border:3px solid #fff;transform:rotate(-12deg);box-shadow:0 10px 25px rgba(0,0,0,.5)}
+.coop-taunt{background:#fff;color:#0F172A;font-weight:800;font-size:.9rem;padding:6px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+@keyframes boss-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes boss-hit{0%{transform:scale(1)}35%{transform:scale(1.13,.87) rotate(-4deg)}70%{transform:scale(.94,1.06) rotate(3deg)}100%{transform:scale(1)}}
 .empty{text-align:center;padding:56px 20px;color:#94A3B8;font-size:1.05rem}
 </style>
 </head>
@@ -152,6 +164,7 @@ let cap = Math.max(1, parseInt(qp.get("cap") || "10", 10) || 10);
 let bossMaxHp = Math.max(500, parseInt(qp.get("hp") || "3000", 10) || 3000);
 let gameMode = (qp.get("mode") || "solo") === "coop" ? "coop" : "solo";
 let coopHp = bossMaxHp;
+let coopHitUntil = 0;
 let prevScoreCount = 0;
 let roomStatus = "WAITING";
 
@@ -243,17 +256,33 @@ function renderArena() {
   if (gameMode === "coop") {
     const pct = Math.max(0, Math.min(100, Math.round((coopHp / Math.max(1, bossMaxHp)) * 100)));
     const isKo = coopHp <= 0;
+    const isHit = !isKo && Date.now() < coopHitUntil;
+    const taunt = isKo
+      ? "ยอมแล้วว!! ทุกคนโหดเกินไปแล้ว 😵💥"
+      : pct <= 30
+        ? "โอ๊ยย! เลือดจะหมดแล้ว เบาหน่อยจ้าา!! 💦"
+        : pct <= 65
+          ? "เฮ้ย! รุมกันแบบนี้เลยเหรอ?! 😰"
+          : "เข้ามาเลยทั้งห้อง! แน่จริงก็ล้มให้ได้สิ 😈";
+    const bossFaceSvg = isKo
+      ? `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M30 42 L46 56 M46 42 L30 56" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/><path d="M74 42 L90 56 M90 42 L74 56" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/><ellipse cx="60" cy="84" rx="14" ry="10" fill="#1e293b"/></svg>`
+      : pct <= 45
+        ? `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M26 38 L48 44" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><path d="M94 38 L72 44" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="54" r="7" fill="#1e293b"/><circle cx="82" cy="54" r="7" fill="#1e293b"/><path d="M40 86 Q60 72 80 86" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/></svg>`
+        : `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M24 38 L48 48" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/><path d="M96 38 L72 48" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/><circle cx="38" cy="56" r="6" fill="#1e293b"/><circle cx="82" cy="56" r="6" fill="#1e293b"/><path d="M38 82 Q60 95 82 82" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/></svg>`;
     const coopBanner = `
-      <div class="srow ${isKo ? "r1" : "playing"}" style="grid-template-columns:64px 1fr auto;border-color:${isKo ? "#4ADE80" : "#F87171"}">
-        <div class="rk" style="font-size:2rem">${isKo ? "💥" : "👹"}</div>
-        <div class="who">
-          <b style="font-size:1.25rem;color:${isKo ? "#4ADE80" : "#FDE047"}">${isKo ? "🎉 รุมน็อกบอสสำเร็จทั้งห้อง!!" : "🤝 บอสส่วนกลาง (ช่วยกันตีทั้งห้อง!)"}</b>
-          <div class="hp-wrap" style="margin-top:8px">
-            <div class="hp-bar ${isKo ? "ko" : ""}" style="height:18px"><i style="width:${pct}%"></i></div>
-            <span class="hp-txt ${isKo ? "ko" : ""}" style="font-size:.92rem">${isKo ? "KO! 0" : `❤️ ${coopHp.toLocaleString()}`} / ${bossMaxHp.toLocaleString()} (${pct}%)</span>
-          </div>
+      <div class="coop-stage ${isKo ? "ko" : ""}">
+        <div class="coop-taunt">${taunt}</div>
+        <div class="coop-avatar ${isKo ? "ko" : (isHit ? "hit" : "")}">
+          <span class="coop-helm">⛑️</span>
+          <div class="coop-face">${bossFaceSvg}${isKo ? `<div class="coop-ko-stamp"><span>KO! 💥</span></div>` : ""}</div>
         </div>
-        <div class="sc">${players.length}<small>นักรบในห้อง</small></div>
+        <div style="width:100%;max-width:680px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:6px">
+            <span style="color:${isKo ? "#4ADE80" : "#FDE047"};font-size:1.05rem">${isKo ? "🎉 รุมน็อกบอสสำเร็จทั้งห้อง!!" : "👹 พลังชีวิตบอสส่วนกลาง"}</span>
+            <span style="font-family:ui-monospace,monospace;font-size:1.08rem;color:${isKo ? "#4ADE80" : "#FDE68A"}">${isKo ? "0" : coopHp.toLocaleString()} / ${bossMaxHp.toLocaleString()} (${pct}%)</span>
+          </div>
+          <div class="hp-bar ${isKo ? "ko" : ""}" style="height:22px"><i style="width:${pct}%"></i></div>
+        </div>
       </div>
     `;
     const mvpRows = [...players]
@@ -402,7 +431,9 @@ function connectRealtime() {
   const onCoopHp = (snap) => {
     const v = snap.val();
     if (v !== null && v !== undefined) {
-      coopHp = Math.max(0, Number(v) || 0);
+      const next = Math.max(0, Number(v) || 0);
+      if (next < coopHp) coopHitUntil = Date.now() + 200;
+      coopHp = next;
       renderArena();
     }
   };
