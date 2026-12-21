@@ -267,11 +267,6 @@
         </select>
         <input type="number" id="stTotal" placeholder="ตั้งต้น" min="0" required style="width:100px" />
         <input type="number" id="stRem" placeholder="คงเหลือ" min="0" required style="width:100px" />
-        <select id="stTier">
-          <option value="complete6">🏆 ครบ 6 ฐาน</option>
-          <option value="incomplete">🎁 ไม่ครบ 6 ฐาน</option>
-          <option value="special">⭐ รางวัลพิเศษ</option>
-        </select>
         <button type="submit" class="btn btn-green">💾 บันทึก</button>
         <button type="button" class="btn btn-light" id="stCancelBtn" style="display:none">ยกเลิก</button>
       </form>
@@ -289,7 +284,6 @@
               <th>รหัส</th>
               <th>เฟส</th>
               <th>ชื่อของรางวัล</th>
-              <th>กลุ่ม</th>
               <th>ตั้งต้น</th>
               <th>แจกแล้ว</th>
               <th>คงเหลือ</th>
@@ -823,14 +817,13 @@ function renderStock() {
         <td><code>${esc(s.id)}</code></td>
         <td><span class="badge b-blue">${esc(s.plant || "ATH")}</span></td>
         <td><b>${esc(s.name)}</b></td>
-        <td>${tierLabel(s.tier)}</td>
         <td>${s.total}</td>
         <td>${used}</td>
         <td><b style="color:${lowColor};font-size:1rem">${s.remaining}</b></td>
         <td><button class="btn btn-light btn-sm" onclick="editStock('${esc(s.id)}')">✏️ แก้ไข</button></td>
       </tr>
     `;
-  }).join("") || `<tr><td colspan="8" style="text-align:center;color:#64748B">ไม่มีข้อมูลในคลังของเฟสนี้</td></tr>`;
+  }).join("") || `<tr><td colspan="7" style="text-align:center;color:#64748B">ไม่มีข้อมูลในคลังของเฟสนี้</td></tr>`;
 }
 
 window.editStock = (id) => {
@@ -841,7 +834,6 @@ window.editStock = (id) => {
   $("stPlant").value = s.plant || "ATH";
   $("stTotal").value = s.total;
   $("stRem").value = s.remaining;
-  $("stTier").value = s.tier;
   $("stCancelBtn").style.display = "inline-flex";
   $("stName").focus();
 };
@@ -862,7 +854,7 @@ $("stockForm").onsubmit = async (e) => {
     plant: $("stPlant").value || "ATH",
     total: Number($("stTotal").value) || 0,
     remaining: Number($("stRem").value) || 0,
-    tier: $("stTier").value,
+    tier: "all",
     note: ""
   });
   showToast("บันทึกคลังเรียบร้อย");
