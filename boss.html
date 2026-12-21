@@ -195,6 +195,7 @@ function BeatTheBossContent() {
   const ARENA_CAP = Math.max(1, parseInt(qp.get("cap") || "10", 10) || 10);
   const [arenaPlayers, setArenaPlayers] = useState([]);
   const [joining, setJoining] = useState(false);
+  const [sbStatus, setSbStatus] = useState("");
   const startTimeRef = useRef(null);
   const lastTapRef = useRef(0);
   const hitIdRef = useRef(0);
@@ -275,10 +276,20 @@ function BeatTheBossContent() {
   const hpRef = useRef(MAX_HP);
   const lastSentHpRef = useRef(MAX_HP);
   const lastBcAtRef = useRef(0);
+  const bcTimerRef = useRef(null);
   const stepRef = useRef(step);
   const sbChRef = useRef(null);
+  const sbReadyRef = useRef(false);
+  const playerInfoRef = useRef({ empId: "", name: "", plant: "" });
   useEffect(() => { hpRef.current = hp; }, [hp]);
   useEffect(() => { stepRef.current = step; }, [step]);
+  useEffect(() => {
+    playerInfoRef.current = {
+      empId: playerName.trim(),
+      name: fullName.trim() || playerName.trim(),
+      plant: plantName.trim()
+    };
+  }, [playerName, fullName, plantName]);
 
   useEffect(() => {
     if (!ARENA_ROOM || !window.supabase) return;
@@ -302,32 +313,69 @@ function BeatTheBossContent() {
       });
       if (list.length) setArenaPlayers(list);
     });
-    ch.subscribe();
+    ch.subscribe((status) => {
+      setSbStatus(status);
+      sbReadyRef.current = status === "SUBSCRIBED";
+      if (status === "SUBSCRIBED" && stepRef.current !== "SETUP" && playerInfoRef.current.empId) {
+        ch.track({
+          ...playerInfoRef.current,
+          hp: hpRef.current,
+          maxHp: MAX_HP
+        }).catch(() => {});
+      }
+    });
     sbChRef.current = ch;
     return () => {
+      if (bcTimerRef.current) {
+        clearTimeout(bcTimerRef.current);
+        bcTimerRef.current = null;
+      }
+      sbReadyRef.current = false;
       sbChRef.current = null;
       client.removeChannel(ch);
     };
   }, [ARENA_ROOM]);
 
   useEffect(() => {
-    if (!ARENA_ROOM || step !== "PLAYING" || !sbChRef.current) return;
-    const now = performance.now();
-    if (hp > 0 && now - lastBcAtRef.current < 120) return;
-    lastBcAtRef.current = now;
+    if (!ARENA_ROOM || step !== "PLAYING" || !sbChRef.current) {
+      if (step !== "PLAYING") lastBcAtRef.current = 0;
+      if (bcTimerRef.current) {
+        clearTimeout(bcTimerRef.current);
+        bcTimerRef.current = null;
+      }
+      return;
+    }
     const emp = playerName.trim();
     if (!emp) return;
-    sbChRef.current.send({
-      type: "broadcast",
-      event: "hp",
-      payload: {
-        empId: emp,
-        name: fullName.trim() || emp,
-        plant: plantName.trim(),
-        hp: hp,
-        maxHp: MAX_HP
+    const sendHp = (val) => {
+      if (!sbChRef.current) return;
+      lastBcAtRef.current = performance.now();
+      sbChRef.current.send({
+        type: "broadcast",
+        event: "hp",
+        payload: {
+          empId: emp,
+          name: fullName.trim() || emp,
+          plant: plantName.trim(),
+          hp: val,
+          maxHp: MAX_HP
+        }
+      }).catch(() => {});
+    };
+    const now = performance.now();
+    const elapsed = now - lastBcAtRef.current;
+    if (hp <= 0 || elapsed >= 100) {
+      if (bcTimerRef.current) {
+        clearTimeout(bcTimerRef.current);
+        bcTimerRef.current = null;
       }
-    }).catch(() => {});
+      sendHp(hp);
+    } else if (!bcTimerRef.current) {
+      bcTimerRef.current = setTimeout(() => {
+        bcTimerRef.current = null;
+        if (stepRef.current === "PLAYING") sendHp(hpRef.current);
+      }, Math.max(20, 100 - elapsed));
+    }
   }, [ARENA_ROOM, step, hp, playerName, fullName, plantName]);
 
   useEffect(() => {
@@ -512,19 +560,29 @@ function BeatTheBossContent() {
     const speedScore = Math.max(100, Math.round(3e3 - finalMs / 10));
     const timeSecNum = Number((finalMs / 1e3).toFixed(3));
     if (ARENA_ROOM && sbChRef.current) {
-      sbChRef.current.send({
-        type: "broadcast",
-        event: "finish",
-        payload: {
-          empId: newRecord.empId,
-          name: displayName,
-          plant: newRecord.dept !== "-" ? newRecord.dept : "",
-          score: speedScore,
-          timeSec: timeSecNum,
-          taps: finalTaps,
-          tps,
-          weapon: weapon.name
-        }
+      const finishPayload = {
+        empId: newRecord.empId,
+        name: displayName,
+        plant: newRecord.dept !== "-" ? newRecord.dept : "",
+        score: speedScore,
+        timeSec: timeSecNum,
+        taps: finalTaps,
+        tps,
+        weapon: weapon.name
+      };
+      const sendFinish = () => {
+        if (!sbChRef.current) return;
+        sbChRef.current.send({ type: "broadcast", event: "finish", payload: finishPayload }).catch(() => {});
+      };
+      sendFinish();
+      setTimeout(sendFinish, 800);
+      sbChRef.current.track({
+        empId: newRecord.empId,
+        name: displayName,
+        plant: finishPayload.plant,
+        hp: 0,
+        maxHp: MAX_HP,
+        finishPayload
       }).catch(() => {});
     }
     setGlobalRecords((prev) => {
@@ -899,7 +957,7 @@ function BeatTheBossContent() {
       className: "w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 font-black text-base shadow-xl active:scale-95 transition disabled:opacity-60"
     },
     joining ? "กำลังเข้าห้อง..." : (ARENA_ROOM ? "เข้าร่วมห้อง · รอผู้จัดเริ่มเกม ⏳" : "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E31\u0E1A\u0E40\u0E27\u0E25\u0E32! \u0E25\u0E38\u0E22\u0E40\u0E25\u0E22 \u{1F525}")
-  ), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-200/90" }, "\u{1F4CC} \u0E40\u0E01\u0E21\u0E19\u0E35\u0E49\u0E40\u0E25\u0E48\u0E19\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49\u0E44\u0E21\u0E48\u0E08\u0E33\u0E01\u0E31\u0E14 \u0E22\u0E36\u0E14\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13 (\u0E41\u0E22\u0E01\u0E08\u0E32\u0E01 6 \u0E10\u0E32\u0E19\u0E2B\u0E25\u0E31\u0E01)")), renderLeaderboard(true)), step === "WAITING" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex-1 flex flex-col items-center justify-center gap-5 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 w-full space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-center" }, renderBossAvatar("w-32 h-32", true)), /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/50 text-amber-200 px-3.5 py-1 rounded-full text-xs font-extrabold animate-pulse" }, `⏳ ห้อง ${ARENA_ROOM} · ผู้เล่น ${arenaPlayers.length}/${ARENA_CAP} คน`), /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-black text-white" }, "รอผู้จัดกดเริ่มเกมบนจอใหญ่…"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300" }, "เตรียมนิ้วให้พร้อม! ทันทีที่ผู้จัดกดเริ่ม เกมจะนับถอยหลัง 3..2..1 พร้อมกันทุกคน"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: resetToSetup, className: "px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200" }, "← ยกเลิก / เปลี่ยนอาวุธ"))), step === "COUNTDOWN" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex-1 flex flex-col items-center justify-center gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "opacity-75 scale-90" }, renderBossAvatar("w-36 h-36")), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-200/90" }, "\u{1F4CC} \u0E40\u0E01\u0E21\u0E19\u0E35\u0E49\u0E40\u0E25\u0E48\u0E19\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49\u0E44\u0E21\u0E48\u0E08\u0E33\u0E01\u0E31\u0E14 \u0E22\u0E36\u0E14\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13 (\u0E41\u0E22\u0E01\u0E08\u0E32\u0E01 6 \u0E10\u0E32\u0E19\u0E2B\u0E25\u0E31\u0E01)")), renderLeaderboard(true)), step === "WAITING" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex-1 flex flex-col items-center justify-center gap-5 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 w-full space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-center" }, renderBossAvatar("w-32 h-32", true)), /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/50 text-amber-200 px-3.5 py-1 rounded-full text-xs font-extrabold animate-pulse" }, `⏳ ห้อง ${ARENA_ROOM} · ผู้เล่น ${arenaPlayers.length}/${ARENA_CAP} คน · ${sbStatus === "SUBSCRIBED" ? "⚡ Realtime" : "⏳ กำลังต่อ Realtime"}`), /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-black text-white" }, "รอผู้จัดกดเริ่มเกมบนจอใหญ่…"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-300" }, "เตรียมนิ้วให้พร้อม! ทันทีที่ผู้จัดกดเริ่ม เกมจะนับถอยหลัง 3..2..1 พร้อมกันทุกคน"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: resetToSetup, className: "px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200" }, "← ยกเลิก / เปลี่ยนอาวุธ"))), step === "COUNTDOWN" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex-1 flex flex-col items-center justify-center gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "opacity-75 scale-90" }, renderBossAvatar("w-36 h-36")), /* @__PURE__ */ React.createElement(
     "div",
     {
       key: countdownNum,

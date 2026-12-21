@@ -204,9 +204,12 @@ function renderArena() {
   $("capCount").textContent = `${players.length} / ${cap} คน`;
   $("playersList").innerHTML = players.length
     ? players.map((p, i) => {
-        const done = finishedSet.has(String(p.empId || "").trim().toUpperCase());
+        const key = String(p.empId || "").trim().toUpperCase();
         const maxHp = Number(p.maxHp) || 3000;
-        const curHp = done ? 0 : Math.max(0, Number(p.hp ?? maxHp));
+        const rawHp = p.hp !== undefined ? Number(p.hp) : maxHp;
+        const isPlayingLive = rawHp > 0 && (roomStatus === "STARTED" || rawHp < maxHp);
+        const done = finishedSet.has(key) && !isPlayingLive;
+        const curHp = done ? 0 : Math.max(0, rawHp);
         return `<div class="pitem"><span><b>${i + 1}. ${esc(p.name || p.empId)}</b> <small style="color:#94A3B8">(${esc(p.empId)}${p.plant ? " · " + esc(p.plant) : ""})</small></span><span class="${done ? "st-ok" : "st-wait"}">${done ? "✅ KO!" : (roomStatus === "STARTED" ? `❤️ ${curHp}/${maxHp}` : "⏳ พร้อม")}</span></div>`;
       }).join("")
     : `<div style="color:#94A3B8;font-size:.82rem;padding:12px 0">ยังไม่มีผู้เล่นสแกนเข้าห้อง</div>`;
@@ -234,7 +237,13 @@ function renderArena() {
   });
 
   const activePlayers = players
-    .filter(p => !finishedSet.has(String(p.empId || "").trim().toUpperCase()))
+    .filter(p => {
+      const key = String(p.empId || "").trim().toUpperCase();
+      const maxHp = Number(p.maxHp) || 3000;
+      const rawHp = p.hp !== undefined ? Number(p.hp) : maxHp;
+      const isPlayingLive = rawHp > 0 && (roomStatus === "STARTED" || rawHp < maxHp);
+      return !(finishedSet.has(key) && !isPlayingLive);
+    })
     .sort((a, b) => (Number(a.hp ?? a.maxHp ?? 3000)) - (Number(b.hp ?? b.maxHp ?? 3000)));
 
   const activeHTML = activePlayers.map((p) => {
@@ -280,9 +289,17 @@ function connectRealtime() {
       if (!arr || !arr[0]) return;
       const p = arr[0];
       const key = String(p.empId || k).trim().toUpperCase();
-      if (!livePlayers.has(key)) {
+      if (!livePlayers.has(key) || roomStatus === "WAITING" || p.finishPayload) {
         livePlayers.set(key, p);
         changed = true;
+      }
+      if (p.finishPayload && roomStatus === "STARTED") {
+        const fp = p.finishPayload;
+        const prev = liveScores.get(key);
+        if (!prev || fp.score > prev.score || (fp.score === prev.score && fp.timeSec < prev.timeSec)) {
+          liveScores.set(key, fp);
+          changed = true;
+        }
       }
     });
     if (changed) {
@@ -316,7 +333,10 @@ function connectRealtime() {
   });
   ch.subscribe((st) => {
     const b = $("liveBadge");
-    if (b) b.innerHTML = st === "SUBSCRIBED" ? "<i></i> ⚡ Realtime WebSocket (&lt;0.1 วิ)" : "<i></i> กำลังเชื่อมต่อ Realtime…";
+    if (!b) return;
+    if (st === "SUBSCRIBED") b.innerHTML = "<i></i> ⚡ Realtime WebSocket (&lt;0.1 วิ)";
+    else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") b.innerHTML = "<i></i> ⚠️ Realtime ขัดข้อง (สำรอง 6 วิ)";
+    else b.innerHTML = "<i></i> ⏳ กำลังเชื่อมต่อ Realtime…";
   });
   sbChannel = ch;
 }
@@ -398,6 +418,11 @@ async function setRoomStatus(status) {
   $("hostStartBtn").disabled = true;
   try {
     roomStatus = status;
+    if (status === "WAITING") {
+      livePlayers.forEach((p, k) => {
+        livePlayers.set(k, { ...p, hp: Number(p.maxHp) || 3000 });
+      });
+    }
     renderArena();
     if (sbChannel) {
       sbChannel.send({ type: "broadcast", event: "state", payload: { status, cap } }).catch(() => {});
