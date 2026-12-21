@@ -499,9 +499,10 @@ function doGet(e) {
     ]);
     const sRows = sSheet.getDataRange().getValues();
     const best = {};
+    const roomUpper = room.toUpperCase();
     for (let i = 1; i < sRows.length; i++) {
       const r = sRows[i];
-      if (String(r[1] || "").trim() !== room) continue;
+      if (String(r[1] || "").trim().toUpperCase() !== roomUpper) continue;
       const empId = String(r[2] || "").trim();
       const fullName = String(r[3] || "").trim();
       const key = (empId || fullName).toUpperCase();
@@ -621,9 +622,10 @@ function doGet(e) {
     ]);
     const sRows = sSheet.getDataRange().getValues();
     const best = {};
+    const roomUpper = room.toUpperCase();
     for (let i = 1; i < sRows.length; i++) {
       const r = sRows[i];
-      if (String(r[1] || "").trim() !== room) continue;
+      if (String(r[1] || "").trim().toUpperCase() !== roomUpper) continue;
       const empId = String(r[2] || "").trim();
       const fullName = String(r[3] || "").trim();
       const key = (empId || fullName).toUpperCase();

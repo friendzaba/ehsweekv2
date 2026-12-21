@@ -341,8 +341,13 @@ function connectRealtime() {
   sbChannel = ch;
 }
 
-async function pollArena() {
+async function pollArena(manual = false) {
   if (!room) return;
+  const btn = $("refreshBtn");
+  if (manual && btn) {
+    btn.disabled = true;
+    btn.textContent = "⏳ กำลังดึงจากชีต...";
+  }
   try {
     const res = await fetch(`${API_URL}?action=list&type=arena&room=${encodeURIComponent(room)}&t=${Date.now()}`);
     if (!res.ok) return;
@@ -360,13 +365,25 @@ async function pollArena() {
     rows.forEach(r => {
       const key = String(r.empId || "").trim().toUpperCase();
       if (!key) return;
+      const curP = livePlayers.get(key) || { empId: r.empId, name: r.name || r.empId, plant: r.plant || "" };
+      curP.hp = 0;
+      curP.maxHp = 3000;
+      livePlayers.set(key, curP);
       const prev = liveScores.get(key);
       if (!prev || r.score > prev.score || (r.score === prev.score && r.timeSec < prev.timeSec)) {
         liveScores.set(key, r);
       }
     });
     renderArena();
-  } catch (e) {}
+    if (manual && btn) btn.textContent = `✅ โหลดแล้ว (${liveScores.size} คน)`;
+  } catch (e) {
+    if (manual && btn) btn.textContent = "⚠️ โหลดไม่สำเร็จ";
+  } finally {
+    if (manual && btn) {
+      btn.disabled = false;
+      setTimeout(() => { btn.textContent = "🔄 รีเฟรช"; }, 1800);
+    }
+  }
 }
 
 $("roomIn").oninput = () => {
@@ -403,7 +420,7 @@ $("newRoomBtn").onclick = () => {
   connectRealtime();
   pollArena();
 };
-$("refreshBtn").onclick = pollArena;
+$("refreshBtn").onclick = () => pollArena(true);
 $("copyBtn").onclick = () => {
   navigator.clipboard?.writeText($("joinUrl").textContent).then(() => alert("คัดลอกลิงก์ห้องแข่งแล้ว"));
 };
