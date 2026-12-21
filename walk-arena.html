@@ -189,8 +189,10 @@ function playDing() {
 }
 
 function getJoinUrl() {
-  const base = location.href.replace(/walk-arena\.html.*$/i, "walk.html");
-  return `${base}?room=${encodeURIComponent(room)}&cap=${cap}`;
+  const u = new URL("walk.html", location.href);
+  u.searchParams.set("room", room);
+  u.searchParams.set("cap", String(cap));
+  return u.href;
 }
 
 function updateQR() {
