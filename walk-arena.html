@@ -6,7 +6,8 @@
   <title>🏟️ Safety Walk Arena · แข่งขันสดบนจอใหญ่</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -153,8 +154,7 @@
   </div>
 
 <script>
-const SUPABASE_URL = "https://ieractvkuvdzipxuetg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_8JAVo0FwTF1YlTRR1bQSIw_dxNd4VKH";
+const FB_URL = "https://safetyweekzaba-default-rtdb.asia-southeast1.firebasedatabase.app";
 const API_URL = "https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec";
 const TOTAL_HAZARDS = 30;
 
@@ -166,8 +166,9 @@ let room = (qp.get("room") || ("WALK" + Math.floor(10 + Math.random() * 90))).tr
 let cap = Math.max(1, parseInt(qp.get("cap") || "10", 10) || 10);
 let prevScoreCount = 0;
 let roomStatus = "WAITING";
-let sbClient = null;
-let sbChannel = null;
+let fbRoomRef = null;
+let fbUnsubs = [];
+let sbConnected = false;
 const livePlayers = new Map();
 const liveScores = new Map();
 
@@ -286,77 +287,64 @@ function renderArena() {
 }
 
 function connectRealtime() {
-  if (!window.supabase || !room) return;
-  if (!sbClient) sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  if (sbChannel) {
-    sbClient.removeChannel(sbChannel);
-    sbChannel = null;
-  }
-  const ch = sbClient.channel("walk-arena-" + room, { config: { presence: { key: "HOST" } } });
-  ch.on("presence", { event: "sync" }, () => {
-    const state = ch.presenceState();
-    let changed = false;
-    Object.keys(state).forEach((k) => {
-      if (k === "HOST") return;
-      const arr = state[k];
-      if (!arr || !arr[0]) return;
-      const p = arr[0];
-      const key = String(p.empId || k).trim().toUpperCase();
-      if (!livePlayers.has(key) || roomStatus === "WAITING" || p.finishPayload) {
-        livePlayers.set(key, { ...p, finished: !!p.finishPayload });
-        changed = true;
-      }
-      if (p.finishPayload) {
-        liveScores.set(key, p.finishPayload);
-        changed = true;
-      }
-    });
-    if (changed) {
-      renderArena();
-      ch.send({ type: "broadcast", event: "state", payload: { status: roomStatus, cap } }).catch(() => {});
-    }
-  });
-  ch.on("broadcast", { event: "join" }, ({ payload }) => {
-    if (!payload || !payload.empId) return;
-    const key = String(payload.empId).trim().toUpperCase();
-    if (!livePlayers.has(key) || roomStatus === "WAITING") {
-      livePlayers.set(key, { ...payload, finished: false });
-      renderArena();
-      ch.send({ type: "broadcast", event: "state", payload: { status: roomStatus, cap } }).catch(() => {});
-    }
-  });
-  ch.on("broadcast", { event: "progress" }, ({ payload }) => {
-    if (!payload || !payload.empId) return;
-    const key = String(payload.empId).trim().toUpperCase();
-    const cur = livePlayers.get(key) || { empId: payload.empId, name: payload.name || payload.empId, plant: payload.plant || "" };
-    cur.score = Number(payload.score || 0);
-    cur.found = Number(payload.found || 0);
-    cur.lv = Number(payload.lv || 1);
-    cur.finished = false;
-    if (payload.name) cur.name = payload.name;
-    if (payload.plant) cur.plant = payload.plant;
-    livePlayers.set(key, cur);
-    renderArena();
-  });
-  ch.on("broadcast", { event: "finish" }, ({ payload }) => {
-    if (!payload || !payload.empId) return;
-    const key = String(payload.empId).trim().toUpperCase();
-    const cur = livePlayers.get(key) || { empId: payload.empId, name: payload.name || payload.empId, plant: payload.plant || "" };
-    cur.score = Number(payload.score || 0);
-    cur.found = Number(payload.found || 0);
-    cur.finished = true;
-    livePlayers.set(key, cur);
-    liveScores.set(key, payload);
-    renderArena();
-  });
-  ch.subscribe((st) => {
+  if (!window.firebase || !room) return;
+  if (!firebase.apps.length) firebase.initializeApp({ databaseURL: FB_URL });
+  fbUnsubs.forEach(fn => { try { fn(); } catch {} });
+  fbUnsubs = [];
+
+  const db = firebase.database();
+  const rRef = db.ref("walkRooms/" + room);
+  fbRoomRef = rRef;
+
+  const connRef = db.ref(".info/connected");
+  const onConn = (snap) => {
+    sbConnected = !!snap.val();
     const b = $("liveBadge");
     if (!b) return;
-    if (st === "SUBSCRIBED") b.innerHTML = "<i></i> ⚡ Realtime WebSocket (&lt;0.1 วิ)";
-    else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") b.innerHTML = "<i></i> ⚠️ Realtime ขัดข้อง";
-    else b.innerHTML = "<i></i> ⏳ กำลังเชื่อมต่อ Realtime…";
-  });
-  sbChannel = ch;
+    if (sbConnected) b.innerHTML = "<i></i> ⚡ Firebase Realtime (Singapore)";
+    else b.innerHTML = "<i></i> ⏳ กำลังเชื่อมต่อ Firebase…";
+  };
+  connRef.on("value", onConn);
+  fbUnsubs.push(() => connRef.off("value", onConn));
+
+  const statusRef = rRef.child("status");
+  const onStatus = (snap) => {
+    const st = snap.val();
+    if (st === "STARTED" || st === "WAITING") {
+      roomStatus = st;
+      renderArena();
+    }
+  };
+  statusRef.on("value", onStatus);
+  fbUnsubs.push(() => statusRef.off("value", onStatus));
+
+  const playersRef = rRef.child("players");
+  const onPlayers = (snap) => {
+    const val = snap.val() || {};
+    Object.keys(val).forEach((k) => {
+      const p = val[k];
+      if (!p || !p.empId) return;
+      const key = String(p.empId).trim().toUpperCase();
+      livePlayers.set(key, p);
+    });
+    renderArena();
+  };
+  playersRef.on("value", onPlayers);
+  fbUnsubs.push(() => playersRef.off("value", onPlayers));
+
+  const scoresRef = rRef.child("scores");
+  const onScores = (snap) => {
+    const val = snap.val() || {};
+    Object.keys(val).forEach((k) => {
+      const r = val[k];
+      if (!r || !r.empId) return;
+      const key = String(r.empId).trim().toUpperCase();
+      liveScores.set(key, r);
+    });
+    renderArena();
+  };
+  scoresRef.on("value", onScores);
+  fbUnsubs.push(() => scoresRef.off("value", onScores));
 }
 
 function resetRoomState() {
@@ -396,16 +384,20 @@ function setRoomStatus(status) {
   roomStatus = status;
   if (status === "WAITING") {
     liveScores.clear();
+    const updates = { status: "WAITING", cap, scores: null };
     livePlayers.forEach((p, k) => {
       livePlayers.set(k, { ...p, score: 0, found: 0, lv: 1, finished: false });
+      updates["players/" + k + "/score"] = 0;
+      updates["players/" + k + "/found"] = 0;
+      updates["players/" + k + "/lv"] = 1;
+      updates["players/" + k + "/finished"] = false;
     });
+    if (fbRoomRef) fbRoomRef.update(updates).catch(() => {});
   } else if (status === "STARTED") {
+    if (fbRoomRef) fbRoomRef.update({ status: "STARTED", cap }).catch(() => {});
     playDing();
   }
   renderArena();
-  if (sbChannel) {
-    sbChannel.send({ type: "broadcast", event: "state", payload: { status, cap } }).catch(() => {});
-  }
   fetch(API_URL, {
     method: "POST",
     mode: "no-cors",
@@ -440,7 +432,9 @@ updateQR();
 connectRealtime();
 renderArena();
 pollWalkArena();
-setInterval(() => { if (!document.hidden) pollWalkArena(); }, 4000);
+setInterval(() => {
+  if (!document.hidden && !sbConnected) pollWalkArena();
+}, 5000);
 </script>
 </body>
 </html>

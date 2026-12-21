@@ -10,7 +10,8 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <style>
   body { font-family: 'Prompt', 'Noto Sans Thai', system-ui, sans-serif; margin: 0; }
   @keyframes idle-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -196,6 +197,13 @@ function BeatTheBossContent() {
   const [arenaPlayers, setArenaPlayers] = useState([]);
   const [joining, setJoining] = useState(false);
   const [sbStatus, setSbStatus] = useState("");
+  const [resultLocked, setResultLocked] = useState(false);
+  useEffect(() => {
+    if (step !== "RESULT") { setResultLocked(false); return; }
+    setResultLocked(true);
+    const t = setTimeout(() => setResultLocked(false), 2000);
+    return () => clearTimeout(t);
+  }, [step]);
   const startTimeRef = useRef(null);
   const lastTapRef = useRef(0);
   const hitIdRef = useRef(0);
@@ -284,8 +292,8 @@ function BeatTheBossContent() {
   const lastBcAtRef = useRef(0);
   const bcTimerRef = useRef(null);
   const stepRef = useRef(step);
-  const sbChRef = useRef(null);
-  const sbReadyRef = useRef(false);
+  const fbRoomRef = useRef(null);
+  const arenaStartedRef = useRef(false);
   const playerInfoRef = useRef({ empId: "", name: "", plant: "" });
   useEffect(() => { hpRef.current = hp; }, [hp]);
   useEffect(() => { stepRef.current = step; }, [step]);
@@ -298,52 +306,66 @@ function BeatTheBossContent() {
   }, [playerName, fullName, plantName]);
 
   useEffect(() => {
-    if (!ARENA_ROOM || !window.supabase) return;
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const ch = client.channel("arena-" + ARENA_ROOM, { config: { broadcast: { self: false } } });
-    ch.on("broadcast", { event: "state" }, ({ payload }) => {
-      if (payload && payload.status === "STARTED" && stepRef.current === "WAITING") {
+    if (!ARENA_ROOM || !window.firebase) return;
+    const FB_URL = "https://safetyweekzaba-default-rtdb.asia-southeast1.firebasedatabase.app";
+    if (!firebase.apps.length) firebase.initializeApp({ databaseURL: FB_URL });
+    const db = firebase.database();
+    const rRef = db.ref("bossRooms/" + ARENA_ROOM);
+    fbRoomRef.current = rRef;
+
+    const connRef = db.ref(".info/connected");
+    const onConn = (snap) => {
+      const ok = !!snap.val();
+      sbReadyRef.current = ok;
+      setSbStatus(ok ? "SUBSCRIBED" : "CONNECTING");
+      if (ok && stepRef.current !== "SETUP" && playerInfoRef.current.empId) {
+        const key = playerInfoRef.current.empId.toUpperCase();
+        rRef.child("players/" + key).update({
+          ...playerInfoRef.current,
+          hp: hpRef.current,
+          maxHp: MAX_HP,
+          updatedAt: Date.now()
+        }).catch(() => {});
+      }
+    };
+    connRef.on("value", onConn);
+
+    const statusRef = rRef.child("status");
+    const onStatus = (snap) => {
+      const st = snap.val();
+      arenaStartedRef.current = st === "STARTED";
+      if (st === "STARTED" && stepRef.current === "WAITING") {
         setCountdownNum(3);
         startTimeRef.current = null;
         lastTapRef.current = 0;
         setStep("COUNTDOWN");
       }
-    });
-    ch.on("presence", { event: "sync" }, () => {
-      const state = ch.presenceState();
-      const list = [];
-      Object.keys(state).forEach((k) => {
-        if (k === "HOST") return;
-        const arr = state[k];
-        if (arr && arr[0]) list.push(arr[0]);
-      });
-      if (list.length) setArenaPlayers(list);
-    });
-    ch.subscribe((status) => {
-      setSbStatus(status);
-      sbReadyRef.current = status === "SUBSCRIBED";
-      if (status === "SUBSCRIBED" && stepRef.current !== "SETUP" && playerInfoRef.current.empId) {
-        ch.track({
-          ...playerInfoRef.current,
-          hp: hpRef.current,
-          maxHp: MAX_HP
-        }).catch(() => {});
-      }
-    });
-    sbChRef.current = ch;
+    };
+    statusRef.on("value", onStatus);
+
+    const playersRef = rRef.child("players");
+    const onPlayers = (snap) => {
+      const val = snap.val() || {};
+      const list = Object.values(val);
+      setArenaPlayers(list);
+    };
+    playersRef.on("value", onPlayers);
+
     return () => {
+      connRef.off("value", onConn);
+      statusRef.off("value", onStatus);
+      playersRef.off("value", onPlayers);
       if (bcTimerRef.current) {
         clearTimeout(bcTimerRef.current);
         bcTimerRef.current = null;
       }
       sbReadyRef.current = false;
-      sbChRef.current = null;
-      client.removeChannel(ch);
+      fbRoomRef.current = null;
     };
   }, [ARENA_ROOM]);
 
   useEffect(() => {
-    if (!ARENA_ROOM || step !== "PLAYING" || !sbChRef.current) {
+    if (!ARENA_ROOM || step !== "PLAYING" || !fbRoomRef.current) {
       if (step !== "PLAYING") lastBcAtRef.current = 0;
       if (bcTimerRef.current) {
         clearTimeout(bcTimerRef.current);
@@ -353,19 +375,17 @@ function BeatTheBossContent() {
     }
     const emp = playerName.trim();
     if (!emp) return;
+    const key = emp.toUpperCase();
     const sendHp = (val) => {
-      if (!sbChRef.current) return;
+      if (!fbRoomRef.current) return;
       lastBcAtRef.current = performance.now();
-      sbChRef.current.send({
-        type: "broadcast",
-        event: "hp",
-        payload: {
-          empId: emp,
-          name: fullName.trim() || emp,
-          plant: plantName.trim(),
-          hp: val,
-          maxHp: MAX_HP
-        }
+      fbRoomRef.current.child("players/" + key).update({
+        empId: emp,
+        name: fullName.trim() || emp,
+        plant: plantName.trim(),
+        hp: val,
+        maxHp: MAX_HP,
+        updatedAt: Date.now()
       }).catch(() => {});
     };
     const now = performance.now();
@@ -408,24 +428,13 @@ function BeatTheBossContent() {
   }, [ARENA_ROOM, step, playerName]);
   useEffect(() => {
     if (!ARENA_ROOM || step !== "WAITING") return;
-    let active = true;
-    const checkStart = async () => {
-      try {
-        const res = await fetch(`${SUBMIT_URL}?type=arena&room=${encodeURIComponent(ARENA_ROOM)}&t=${Date.now()}`);
-        if (!res.ok || !active) return;
-        const data = await res.json();
-        if (Array.isArray(data.players)) setArenaPlayers(data.players);
-        if (data.status === "STARTED") {
-          setCountdownNum(3);
-          startTimeRef.current = null;
-          lastTapRef.current = 0;
-          setStep("COUNTDOWN");
-        }
-      } catch (e) {}
-    };
-    checkStart();
-    const iv = setInterval(checkStart, 1200);
-    return () => { active = false; clearInterval(iv); };
+    if (step !== "WAITING" || !ARENA_ROOM) return;
+    if (arenaStartedRef.current) {
+      setCountdownNum(3);
+      startTimeRef.current = null;
+      lastTapRef.current = 0;
+      setStep("COUNTDOWN");
+    }
   }, [ARENA_ROOM, step]);
   const handlePhotoChange = (e) => {
     var _a;
@@ -461,20 +470,22 @@ function BeatTheBossContent() {
     const fnTrim = fullName.trim();
     const plTrim = plantName.trim();
     try { localStorage.setItem("ehs_emp", empTrim); localStorage.setItem("ehs_name", fnTrim); localStorage.setItem("ehs_plant", plTrim); } catch {}
-    let roomStarted = !ARENA_ROOM;
+    let roomStarted = !ARENA_ROOM || arenaStartedRef.current;
     if (ARENA_ROOM) {
       const alreadyIn = arenaPlayers.some((x) => String(x.empId || "").trim().toUpperCase() === empTrim.toUpperCase());
       if (!alreadyIn && arenaPlayers.length >= ARENA_CAP) {
         alert(`ห้อง ${ARENA_ROOM} เต็มแล้ว (${arenaPlayers.length}/${ARENA_CAP} คน)`);
         return;
       }
-      if (sbChRef.current) {
-        sbChRef.current.track({
+      if (fbRoomRef.current) {
+        const key = empTrim.toUpperCase();
+        fbRoomRef.current.child("players/" + key).set({
           empId: empTrim,
           name: fnTrim,
           plant: plTrim,
           hp: MAX_HP,
-          maxHp: MAX_HP
+          maxHp: MAX_HP,
+          updatedAt: Date.now()
         }).catch(() => {});
       }
       fetch(SUBMIT_URL, {
@@ -521,7 +532,9 @@ function BeatTheBossContent() {
     lastTapRef.current = 0;
     setStep("SETUP");
   };
-  const finishGame = async (finalMs, finalTaps) => {
+  const finishGame = async (rawFinalMs, finalTaps) => {
+    const finalMs = Math.max(250, rawFinalMs || 0);
+    setElapsedMs(finalMs);
     setStep("RESULT");
     triggerHaptic(140);
     playKoBellSound();
@@ -551,7 +564,8 @@ function BeatTheBossContent() {
     setSaving(true);
     const speedScore = Math.max(100, Math.round(3e3 - finalMs / 10));
     const timeSecNum = Number((finalMs / 1e3).toFixed(3));
-    if (ARENA_ROOM && sbChRef.current) {
+    if (ARENA_ROOM && fbRoomRef.current) {
+      const key = (newRecord.empId || displayName).trim().toUpperCase();
       const finishPayload = {
         empId: newRecord.empId,
         name: displayName,
@@ -560,22 +574,11 @@ function BeatTheBossContent() {
         timeSec: timeSecNum,
         taps: finalTaps,
         tps,
-        weapon: weapon.name
+        weapon: weapon.name,
+        updatedAt: Date.now()
       };
-      const sendFinish = () => {
-        if (!sbChRef.current) return;
-        sbChRef.current.send({ type: "broadcast", event: "finish", payload: finishPayload }).catch(() => {});
-      };
-      sendFinish();
-      setTimeout(sendFinish, 800);
-      sbChRef.current.track({
-        empId: newRecord.empId,
-        name: displayName,
-        plant: finishPayload.plant,
-        hp: 0,
-        maxHp: MAX_HP,
-        finishPayload
-      }).catch(() => {});
+      fbRoomRef.current.child("scores/" + key).set(finishPayload).catch(() => {});
+      fbRoomRef.current.child("players/" + key).update({ hp: 0, updatedAt: Date.now() }).catch(() => {});
     }
     setGlobalRecords((prev) => {
       const key = (newRecord.empId || displayName).trim().toUpperCase();
@@ -623,7 +626,7 @@ function BeatTheBossContent() {
           }
         })
       });
-      setTimeout(fetchLeaderboard, 1200);
+      if (!ARENA_ROOM) setTimeout(fetchLeaderboard, 1200);
     } catch (e) {
     } finally {
       setSaving(false);
@@ -860,7 +863,7 @@ function BeatTheBossContent() {
           )
     );
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen bg-gradient-to-b from-slate-950 via-rose-950 to-slate-950 text-white p-4 flex flex-col items-center" }, /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex items-center justify-between mb-4 pt-1" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen bg-gradient-to-b from-slate-950 via-rose-950 to-slate-950 text-white p-4 flex flex-col items-center" }, /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md flex items-center justify-between mb-4 pt-1" }, (step === "SETUP" || (step === "RESULT" && !resultLocked)) ? /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -869,7 +872,7 @@ function BeatTheBossContent() {
     },
     /* @__PURE__ */ React.createElement(ArrowLeft, { className: "w-4 h-4" }),
     " หน้าหลัก"
-  ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  ) : /* @__PURE__ */ React.createElement("div", null), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -1022,24 +1025,26 @@ function BeatTheBossContent() {
       className: `w-full py-3 rounded-2xl font-black text-sm transition shadow-lg ${ultCharge >= 20 ? "bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-white animate-bounce" : "bg-white/10 text-slate-300 border border-white/15"}`
     },
     ultCharge >= 20 ? "💥 อัลติ! ปาใบลาพักร้อน (-350 HP)" : `⚡ สะสมพลังอัลติ (${ultCharge}/20)`
-  ), /* @__PURE__ */ React.createElement("p", { className: "text-center text-xs text-rose-200 font-bold animate-pulse" }, weapon.emoji, " \u0E41\u0E15\u0E30\u0E15\u0E31\u0E27\u0E1A\u0E2D\u0E2A\u0E23\u0E31\u0E27\u0E46 \u0E43\u0E2B\u0E49 HP \u0E2B\u0E21\u0E14\u0E44\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14! (\u0E01\u0E14\u0E04\u0E23\u0E1A 25 \u0E17\u0E35\u0E15\u0E34\u0E14 FEVER \u{1F525})"))), step === "RESULT" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement(ConfettiBurst, { active: true }), /* @__PURE__ */ React.createElement("div", { className: "bg-white text-slate-900 rounded-3xl p-6 shadow-2xl text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "w-16 h-16 bg-amber-100 text-amber-500 rounded-2xl flex items-center justify-center mx-auto" }, /* @__PURE__ */ React.createElement(Sparkles, { className: "w-9 h-9" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-extrabold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full" }, "\u0E19\u0E47\u0E2D\u0E01\u0E40\u0E2D\u0E32\u0E17\u0E4C\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08!"), /* @__PURE__ */ React.createElement("h2", { className: "text-4xl font-black text-slate-900 mt-2 font-mono" }, (elapsedMs / 1e3).toFixed(3), " \u0E27\u0E34"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "\u0E01\u0E14\u0E44\u0E1B\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 ", taps, " \u0E04\u0E23\u0E31\u0E49\u0E07 (\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22", " ", elapsedMs > 0 ? (taps / (elapsedMs / 1e3)).toFixed(1) : taps, " \u0E04\u0E23\u0E31\u0E49\u0E07/\u0E27\u0E34\u0E19\u0E32\u0E17\u0E35)")), renderLeaderboard(false), saving && /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-400" }, "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E40\u0E02\u0E49\u0E32\u0E23\u0E30\u0E1A\u0E1A..."), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2.5 pt-1" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("p", { className: "text-center text-xs text-rose-200 font-bold animate-pulse" }, weapon.emoji, " \u0E41\u0E15\u0E30\u0E15\u0E31\u0E27\u0E1A\u0E2D\u0E2A\u0E23\u0E31\u0E27\u0E46 \u0E43\u0E2B\u0E49 HP \u0E2B\u0E21\u0E14\u0E44\u0E27\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14! (\u0E01\u0E14\u0E04\u0E23\u0E1A 25 \u0E17\u0E35\u0E15\u0E34\u0E14 FEVER \u{1F525})"))), step === "RESULT" && /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md space-y-4" }, /* @__PURE__ */ React.createElement(ConfettiBurst, { active: true }), /* @__PURE__ */ React.createElement("div", { className: "bg-white text-slate-900 rounded-3xl p-6 shadow-2xl text-center space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "w-16 h-16 bg-amber-100 text-amber-500 rounded-2xl flex items-center justify-center mx-auto" }, /* @__PURE__ */ React.createElement(Sparkles, { className: "w-9 h-9" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-extrabold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full" }, "\u0E19\u0E47\u0E2D\u0E01\u0E40\u0E2D\u0E32\u0E17\u0E4C\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08!"), /* @__PURE__ */ React.createElement("h2", { className: "text-4xl font-black text-slate-900 mt-2 font-mono" }, (elapsedMs / 1e3).toFixed(3), " \u0E27\u0E34"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "\u0E01\u0E14\u0E44\u0E1B\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 ", taps, " \u0E04\u0E23\u0E31\u0E49\u0E07 (\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22", " ", elapsedMs > 0 ? (taps / (elapsedMs / 1e3)).toFixed(1) : taps, " \u0E04\u0E23\u0E31\u0E49\u0E07/\u0E27\u0E34\u0E19\u0E32\u0E17\u0E35)")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2.5 pt-1" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
+      disabled: resultLocked,
       onClick: resetToSetup,
-      className: "py-3.5 rounded-xl font-bold text-sm bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center gap-1.5"
+      className: `py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 transition ${resultLocked ? "bg-rose-600/40 text-white/60 cursor-not-allowed" : "bg-rose-600 hover:bg-rose-700 text-white"}`
     },
     /* @__PURE__ */ React.createElement(RotateCcw, { className: "w-4 h-4" }),
-    " เล่นใหม่"
+    resultLocked ? " รอสักครู่..." : " เล่นใหม่"
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
+      disabled: resultLocked,
       onClick: () => window.location.href = "index.html",
-      className: "py-3.5 rounded-xl font-bold text-sm bg-slate-900 hover:bg-slate-800 text-white"
+      className: `py-3 rounded-xl font-bold text-sm transition ${resultLocked ? "bg-slate-900/40 text-white/50 cursor-not-allowed" : "bg-slate-900 hover:bg-slate-800 text-white"}`
     },
-    "\u0E01\u0E25\u0E31\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E2B\u0E25\u0E31\u0E01"
-  )))));
+    resultLocked ? "ล็อกปุ่ม 2 วิ..." : "\u0E01\u0E25\u0E31\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E2B\u0E25\u0E31\u0E01"
+  )), renderLeaderboard(false), saving && /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-400" }, "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E40\u0E02\u0E49\u0E32\u0E23\u0E30\u0E1A\u0E1A..."))));
 }
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(/* @__PURE__ */ React.createElement(BeatTheBossContent, null));
