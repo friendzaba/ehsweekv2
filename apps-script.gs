@@ -1106,22 +1106,38 @@ function doPost(e) {
       const room = String(data.room || "").trim();
       const form = data.form || {};
       if (room) {
+        const roomUpper = room.toUpperCase();
+        const empStr = String(data.emp_id || "").trim();
+        const timeSecVal = Number(form.time_sec) || 0;
+        const scoreVal = Number(data.score) || 0;
         const sheet = getOrCreateSheet_("BossArenaScores", [
           "time", "room", "empId", "fullName", "department", "score", "timeSec", "taps", "tps", "weapon", "createdAt"
         ]);
         sheet.appendRow([
           formatThaiTime_(new Date().toISOString()),
-          room,
-          String(data.emp_id || ""),
+          roomUpper,
+          empStr,
           String(data.full_name || ""),
           String(data.department || ""),
-          Number(data.score) || 0,
-          String(form.time_sec || ""),
+          scoreVal,
+          timeSecVal,
           Number(form.taps) || 0,
           Number(form.tps) || 0,
           String(form.weapon || ""),
           new Date()
         ]);
+        const pSheet = getOrCreateSheet_("BossArenaPlayers", ["time", "room", "empId", "fullName", "plant", "createdAt", "hp", "maxHp", "score", "timeSec"]);
+        const pHpCol = ensureCol_(pSheet, "hp") + 1;
+        const pScoreCol = ensureCol_(pSheet, "score") + 1;
+        const pTimeCol = ensureCol_(pSheet, "timeSec") + 1;
+        const pRows = pSheet.getDataRange().getValues();
+        for (let i = 1; i < pRows.length; i++) {
+          if (String(pRows[i][1] || "").trim().toUpperCase() === roomUpper && String(pRows[i][2] || "").trim().toUpperCase() === empStr.toUpperCase()) {
+            pSheet.getRange(i + 1, pHpCol).setValue(0);
+            pSheet.getRange(i + 1, pScoreCol).setValue(scoreVal);
+            pSheet.getRange(i + 1, pTimeCol).setValue(timeSecVal);
+          }
+        }
         return jsonOut_({ ok: true });
       }
       const sheet = getOrCreateSheet_("BossRecords", [
