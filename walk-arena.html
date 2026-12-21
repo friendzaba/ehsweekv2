@@ -311,6 +311,15 @@ function connectRealtime() {
       ch.send({ type: "broadcast", event: "state", payload: { status: roomStatus, cap } }).catch(() => {});
     }
   });
+  ch.on("broadcast", { event: "join" }, ({ payload }) => {
+    if (!payload || !payload.empId) return;
+    const key = String(payload.empId).trim().toUpperCase();
+    if (!livePlayers.has(key) || roomStatus === "WAITING") {
+      livePlayers.set(key, { ...payload, finished: false });
+      renderArena();
+      ch.send({ type: "broadcast", event: "state", payload: { status: roomStatus, cap } }).catch(() => {});
+    }
+  });
   ch.on("broadcast", { event: "progress" }, ({ payload }) => {
     if (!payload || !payload.empId) return;
     const key = String(payload.empId).trim().toUpperCase();

@@ -265,13 +265,17 @@ if(ARENA_ROOM&&window.supabase){
     sbStatus=st;updateArenaUI();
     if(st==="SUBSCRIBED"&&arenaWaiting){
       const p=arenaPlayerInfo();
-      if(p.empId)sbCh.track({...p,score:0,found:0,lv:1}).catch(()=>{});
+      if(p.empId){
+        const payload={...p,score:0,found:0,lv:1};
+        sbCh.track(payload).catch(()=>{});
+        sbCh.send({type:"broadcast",event:"join",payload}).catch(()=>{});
+      }
     }
   });
   $("arenaCancelBtn").onclick=()=>{arenaWaiting=false;$("arenaWait").hidden=true;$("start").hidden=false};
 }
 
-$("go").onclick=()=>{const ei=$("empInput"),ni=$("nameInput"),pi=$("plantInput"),ev=(ei?.value||"").trim(),nv=(ni?.value||"").trim(),pv=(pi?.value||"").trim();if(!ev){toast("กรุณากรอกรหัสพนักงานก่อนเริ่มภารกิจ");ei?.focus();return}if(!nv){toast("กรุณากรอกชื่อ - นามสกุลก่อนเริ่มภารกิจ");ni?.focus();return}if(!pv){toast("กรุณาเลือกโรงงานก่อนเริ่มภารกิจ");pi?.focus();return}try{localStorage.setItem("sh_emp",ev)}catch(e){}if(window.EHSPlayer)EHSPlayer.save(ev,pv,nv);if(ARENA_ROOM){if(sbCh&&sbStatus==="SUBSCRIBED")sbCh.track({empId:ev.toUpperCase(),name:nv,plant:pv,score:0,found:0,lv:1}).catch(()=>{});if(arenaStarted){startArenaRun()}else{arenaWaiting=true;$("start").hidden=true;$("arenaWait").hidden=false;updateArenaUI()}return}startMus();jingle([72,76,79,84]);lv=0;sc=0;tot=0;maxC=0;per=[];wrongs=fast=used=0;show("game");load()};
+$("go").onclick=()=>{const ei=$("empInput"),ni=$("nameInput"),pi=$("plantInput"),ev=(ei?.value||"").trim(),nv=(ni?.value||"").trim(),pv=(pi?.value||"").trim();if(!ev){toast("กรุณากรอกรหัสพนักงานก่อนเริ่มภารกิจ");ei?.focus();return}if(!nv){toast("กรุณากรอกชื่อ - นามสกุลก่อนเริ่มภารกิจ");ni?.focus();return}if(!pv){toast("กรุณาเลือกโรงงานก่อนเริ่มภารกิจ");pi?.focus();return}try{localStorage.setItem("sh_emp",ev)}catch(e){}if(window.EHSPlayer)EHSPlayer.save(ev,pv,nv);if(ARENA_ROOM){const jp={empId:ev.toUpperCase(),name:nv,plant:pv,score:0,found:0,lv:1};if(sbCh&&sbStatus==="SUBSCRIBED"){sbCh.track(jp).catch(()=>{});sbCh.send({type:"broadcast",event:"join",payload:jp}).catch(()=>{});}if(arenaStarted){startArenaRun()}else{arenaWaiting=true;$("start").hidden=true;$("arenaWait").hidden=false;updateArenaUI()}return}startMus();jingle([72,76,79,84]);lv=0;sc=0;tot=0;maxC=0;per=[];wrongs=fast=used=0;show("game");load()};
 function load(){mode=0;sc0=sc;lend=0;const d=L[lv];found=new Set;combo=0;hu=fu=1;run=0;clearInterval(tm);
 $("lv").textContent=(lv+1)+"/3";$("sc").textContent=sc;$("pic").src=IMG[lv];$("mkl").innerHTML="";$("res").hidden=true;
 $("stage").className="cover";$("tm").className="tm";$("sec").textContent=30;$("bar").style.width="100%";
