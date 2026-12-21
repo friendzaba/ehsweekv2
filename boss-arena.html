@@ -25,6 +25,7 @@ body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:#
 .ctrl input{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800;text-align:center}
 .ctrl input#roomIn{width:128px;text-transform:uppercase}
 .ctrl input#capIn{width:68px}
+.ctrl input#hpIn{width:82px}
 .btn{border:0;border-radius:10px;padding:7px 13px;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.2)}
 .btn:hover{background:rgba(255,255,255,.24)}
 .btn.gold{background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#451A03;border:0}
@@ -92,6 +93,11 @@ body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:#
     <button class="cap-chip on" type="button" data-cap="10">10</button>
     <button class="cap-chip" type="button" data-cap="15">15</button>
     <button class="cap-chip" type="button" data-cap="20">20</button>
+    <label>เลือดบอส <input id="hpIn" type="number" min="500" max="100000" step="500" value="3000"></label>
+    <button class="cap-chip hp-chip" type="button" data-hp="1500">1,500</button>
+    <button class="cap-chip hp-chip on" type="button" data-hp="3000">3,000</button>
+    <button class="cap-chip hp-chip" type="button" data-hp="5000">5,000</button>
+    <button class="cap-chip hp-chip" type="button" data-hp="10000">10,000</button>
     <button class="btn" id="fsBtn" type="button">⛶ เต็มจอ</button>
   </div>
 </header>
@@ -140,6 +146,7 @@ function genRoom() {
 const qp = new URLSearchParams(location.search);
 let room = (qp.get("room") || genRoom()).trim().toUpperCase();
 let cap = Math.max(1, parseInt(qp.get("cap") || "10", 10) || 10);
+let bossMaxHp = Math.max(500, parseInt(qp.get("hp") || "3000", 10) || 3000);
 let prevScoreCount = 0;
 let roomStatus = "WAITING";
 
@@ -151,10 +158,14 @@ let sbConnected = false;
 
 $("roomIn").value = room;
 $("capIn").value = cap;
+$("hpIn").value = bossMaxHp;
 
 function syncCapChips() {
-  document.querySelectorAll(".cap-chip").forEach(b => {
+  document.querySelectorAll(".cap-chip[data-cap]").forEach(b => {
     b.classList.toggle("on", Number(b.dataset.cap) === cap);
+  });
+  document.querySelectorAll(".hp-chip").forEach(b => {
+    b.classList.toggle("on", Number(b.dataset.hp) === bossMaxHp);
   });
 }
 
@@ -162,6 +173,7 @@ function updateQR() {
   const url = new URL("boss.html", location.href);
   url.searchParams.set("room", room);
   url.searchParams.set("cap", String(cap));
+  url.searchParams.set("hp", String(bossMaxHp));
   const href = url.href;
   $("roomBadge").textContent = `🏟️ ห้อง ${room} · รับสูงสุด ${cap} คน`;
   $("joinUrl").textContent = href;
@@ -174,6 +186,7 @@ function updateQR() {
   const cur = new URL(location.href);
   cur.searchParams.set("room", room);
   cur.searchParams.set("cap", String(cap));
+  cur.searchParams.set("hp", String(bossMaxHp));
   history.replaceState(null, "", cur.href);
   syncCapChips();
 }
@@ -259,7 +272,7 @@ function renderArena() {
           <small>รหัส ${esc(p.empId)}${p.plant ? ` · 🏭 ${esc(p.plant)}` : ""} · ${roomStatus === "STARTED" ? "กำลังตีบอส…" : "เข้าห้องแล้ว รอกดเริ่ม"}</small>
           <div class="hp-wrap"><div class="hp-bar"><i style="width:${pct}%"></i></div><span class="hp-txt">❤️ HP ${curHp.toLocaleString()} / ${maxHp.toLocaleString()} (${pct}%)</span></div>
         </div>
-        <div class="tm" style="color:#FBBF24;font-size:.95rem">${roomStatus === "STARTED" ? "กำลังแข่ง" : "พร้อมแข่ง"}<small>3,000 HP</small></div>
+        <div class="tm" style="color:#FBBF24;font-size:.95rem">${roomStatus === "STARTED" ? "กำลังแข่ง" : "พร้อมแข่ง"}<small>${maxHp.toLocaleString()} HP</small></div>
         <div class="sc" style="color:#94A3B8;font-size:1.05rem">—<small>${roomStatus === "STARTED" ? "รอจบ" : "รอเริ่ม"}</small></div>
       </div>
     `;
@@ -304,6 +317,19 @@ function connectRealtime() {
   };
   statusRef.on("value", onStatus);
   fbUnsubs.push(() => statusRef.off("value", onStatus));
+
+  const maxHpRef = rRef.child("maxHp");
+  const onMaxHp = (snap) => {
+    const v = Number(snap.val());
+    if (v >= 500) {
+      bossMaxHp = v;
+      $("hpIn").value = v;
+      syncCapChips();
+      updateQR();
+    }
+  };
+  maxHpRef.on("value", onMaxHp);
+  fbUnsubs.push(() => maxHpRef.off("value", onMaxHp));
 
   const playersRef = rRef.child("players");
   const onPlayers = (snap) => {
@@ -397,13 +423,35 @@ $("capIn").oninput = () => {
   updateQR();
   renderArena();
 };
-document.querySelectorAll(".cap-chip").forEach(b => {
+document.querySelectorAll(".cap-chip[data-cap]").forEach(b => {
   b.onclick = () => {
     cap = Number(b.dataset.cap) || 10;
     $("capIn").value = cap;
     updateQR();
     renderArena();
   };
+});
+function applyBossHp(v) {
+  bossMaxHp = Math.max(500, Math.min(100000, parseInt(v || "3000", 10) || 3000));
+  $("hpIn").value = bossMaxHp;
+  syncCapChips();
+  updateQR();
+  if (fbRoomRef) {
+    const upd = { maxHp: bossMaxHp };
+    if (roomStatus === "WAITING") {
+      livePlayers.forEach((p, k) => {
+        livePlayers.set(k, { ...p, hp: bossMaxHp, maxHp: bossMaxHp });
+        upd["players/" + k + "/hp"] = bossMaxHp;
+        upd["players/" + k + "/maxHp"] = bossMaxHp;
+      });
+    }
+    fbRoomRef.update(upd).catch(() => {});
+  }
+  renderArena();
+}
+$("hpIn").oninput = () => applyBossHp($("hpIn").value);
+document.querySelectorAll(".hp-chip").forEach(b => {
+  b.onclick = () => applyBossHp(b.dataset.hp);
 });
 $("newRoomBtn").onclick = () => {
   room = genRoom();
@@ -431,15 +479,15 @@ function setRoomStatus(status) {
   roomStatus = status;
   if (status === "WAITING") {
     liveScores.clear();
-    const updates = { status: "WAITING", cap, scores: null };
+    const updates = { status: "WAITING", cap, maxHp: bossMaxHp, scores: null };
     livePlayers.forEach((p, k) => {
-      const mhp = Number(p.maxHp) || 3000;
-      livePlayers.set(k, { ...p, hp: mhp });
-      updates["players/" + k + "/hp"] = mhp;
+      livePlayers.set(k, { ...p, hp: bossMaxHp, maxHp: bossMaxHp });
+      updates["players/" + k + "/hp"] = bossMaxHp;
+      updates["players/" + k + "/maxHp"] = bossMaxHp;
     });
     if (fbRoomRef) fbRoomRef.update(updates).catch(() => {});
   } else {
-    if (fbRoomRef) fbRoomRef.update({ status: "STARTED", cap }).catch(() => {});
+    if (fbRoomRef) fbRoomRef.update({ status: "STARTED", cap, maxHp: bossMaxHp }).catch(() => {});
     playDing();
   }
   renderArena();
