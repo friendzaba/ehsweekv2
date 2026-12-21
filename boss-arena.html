@@ -98,6 +98,9 @@ body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:#
     <button class="cap-chip hp-chip on" type="button" data-hp="3000">3,000</button>
     <button class="cap-chip hp-chip" type="button" data-hp="5000">5,000</button>
     <button class="cap-chip hp-chip" type="button" data-hp="10000">10,000</button>
+    <button class="cap-chip hp-chip" type="button" data-hp="50000">50,000</button>
+    <button class="cap-chip mode-chip on" type="button" data-mode="solo">⚔️ แข่งเดี่ยว</button>
+    <button class="cap-chip mode-chip" type="button" data-mode="coop">🤝 รุมบอส (Co-op)</button>
     <button class="btn" id="fsBtn" type="button">⛶ เต็มจอ</button>
   </div>
 </header>
@@ -113,7 +116,7 @@ body{margin:0;font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:#
     </div>
     <div class="players-head">
       <span>👥 ผู้เล่นที่สแกนเข้าห้อง</span>
-      <span id="capCount">0 / 10 คน</span>
+      <span style="display:flex;align-items:center;gap:8px"><span id="capCount">0 / 10 คน</span><button id="clearRoomBtn" type="button" class="btn" style="padding:3px 9px;font-size:.72rem;background:rgba(239,68,68,.22);border-color:rgba(239,68,68,.5)">🗑️ ล้างห้อง</button></span>
     </div>
     <div class="plist" id="playersList"></div>
   </section>
@@ -147,6 +150,8 @@ const qp = new URLSearchParams(location.search);
 let room = (qp.get("room") || genRoom()).trim().toUpperCase();
 let cap = Math.max(1, parseInt(qp.get("cap") || "10", 10) || 10);
 let bossMaxHp = Math.max(500, parseInt(qp.get("hp") || "3000", 10) || 3000);
+let gameMode = (qp.get("mode") || "solo") === "coop" ? "coop" : "solo";
+let coopHp = bossMaxHp;
 let prevScoreCount = 0;
 let roomStatus = "WAITING";
 
@@ -167,6 +172,9 @@ function syncCapChips() {
   document.querySelectorAll(".hp-chip").forEach(b => {
     b.classList.toggle("on", Number(b.dataset.hp) === bossMaxHp);
   });
+  document.querySelectorAll(".mode-chip").forEach(b => {
+    b.classList.toggle("on", b.dataset.mode === gameMode);
+  });
 }
 
 function updateQR() {
@@ -174,6 +182,7 @@ function updateQR() {
   url.searchParams.set("room", room);
   url.searchParams.set("cap", String(cap));
   url.searchParams.set("hp", String(bossMaxHp));
+  url.searchParams.set("mode", gameMode);
   const href = url.href;
   $("roomBadge").textContent = `🏟️ ห้อง ${room} · รับสูงสุด ${cap} คน`;
   $("joinUrl").textContent = href;
@@ -219,14 +228,59 @@ function renderArena() {
   $("playersList").innerHTML = players.length
     ? players.map((p, i) => {
         const key = String(p.empId || "").trim().toUpperCase();
-        const maxHp = Number(p.maxHp) || 3000;
+        const maxHp = Number(p.maxHp) || bossMaxHp;
         const rawHp = p.hp !== undefined ? Number(p.hp) : maxHp;
         const isPlayingLive = rawHp > 0 && (roomStatus === "STARTED" || rawHp < maxHp);
         const done = finishedSet.has(key) && !isPlayingLive;
         const curHp = done ? 0 : Math.max(0, rawHp);
-        return `<div class="pitem"><span><b>${i + 1}. ${esc(p.name || p.empId)}</b> <small style="color:#94A3B8">(${esc(p.empId)}${p.plant ? " · " + esc(p.plant) : ""})</small></span><span class="${done ? "st-ok" : "st-wait"}">${done ? "✅ KO!" : (roomStatus === "STARTED" ? `❤️ ${curHp}/${maxHp}` : "⏳ พร้อม")}</span></div>`;
+        const stTxt = gameMode === "coop"
+          ? (roomStatus === "STARTED" ? `💥 ${Number(p.dmg || 0).toLocaleString()}` : "⏳ พร้อม")
+          : (done ? "✅ KO!" : (roomStatus === "STARTED" ? `❤️ ${curHp}/${maxHp}` : "⏳ พร้อม"));
+        return `<div class="pitem"><span><b>${i + 1}. ${esc(p.name || p.empId)}</b> <small style="color:#94A3B8">(${esc(p.empId)}${p.plant ? " · " + esc(p.plant) : ""})</small></span><span style="display:flex;align-items:center;gap:6px"><span class="${done ? "st-ok" : "st-wait"}">${stTxt}</span><button type="button" onclick="kickPlayer('${esc(key)}')" title="เตะออกจากห้อง" style="border:0;background:rgba(239,68,68,.25);color:#FCA5A5;border-radius:7px;padding:2px 7px;font-size:.72rem;font-weight:800;cursor:pointer">✕</button></span></div>`;
       }).join("")
     : `<div style="color:#94A3B8;font-size:.82rem;padding:12px 0">ยังไม่มีผู้เล่นสแกนเข้าห้อง</div>`;
+
+  if (gameMode === "coop") {
+    const pct = Math.max(0, Math.min(100, Math.round((coopHp / Math.max(1, bossMaxHp)) * 100)));
+    const isKo = coopHp <= 0;
+    const coopBanner = `
+      <div class="srow ${isKo ? "r1" : "playing"}" style="grid-template-columns:64px 1fr auto;border-color:${isKo ? "#4ADE80" : "#F87171"}">
+        <div class="rk" style="font-size:2rem">${isKo ? "💥" : "👹"}</div>
+        <div class="who">
+          <b style="font-size:1.25rem;color:${isKo ? "#4ADE80" : "#FDE047"}">${isKo ? "🎉 รุมน็อกบอสสำเร็จทั้งห้อง!!" : "🤝 บอสส่วนกลาง (ช่วยกันตีทั้งห้อง!)"}</b>
+          <div class="hp-wrap" style="margin-top:8px">
+            <div class="hp-bar ${isKo ? "ko" : ""}" style="height:18px"><i style="width:${pct}%"></i></div>
+            <span class="hp-txt ${isKo ? "ko" : ""}" style="font-size:.92rem">${isKo ? "KO! 0" : `❤️ ${coopHp.toLocaleString()}`} / ${bossMaxHp.toLocaleString()} (${pct}%)</span>
+          </div>
+        </div>
+        <div class="sc">${players.length}<small>นักรบในห้อง</small></div>
+      </div>
+    `;
+    const mvpRows = [...players]
+      .sort((a, b) => (Number(b.dmg || 0)) - (Number(a.dmg || 0)) || (Number(b.taps || 0)) - (Number(a.taps || 0)))
+      .map((p, i) => {
+        const dmg = Number(p.dmg || 0);
+        const totalDmg = players.reduce((s, x) => s + Number(x.dmg || 0), 0) || 1;
+        const share = Math.round((dmg / totalDmg) * 100);
+        const rankCls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
+        const medal = ["🥇", "🥈", "🥉"][i] || `#${i + 1}`;
+        return `
+          <div class="srow ${rankCls}">
+            <div class="rk">${medal}</div>
+            <div class="who">
+              <b>${esc(p.name || p.empId)}</b>
+              <small>รหัส ${esc(p.empId)}${p.plant ? ` · 🏭 ${esc(p.plant)}` : ""} · ดาเมจ ${share}% ของทีม</small>
+            </div>
+            <div class="tm">${Number(p.taps || 0).toLocaleString()} ครั้ง<small>จำนวนกด</small></div>
+            <div class="sc">${dmg.toLocaleString()}<small>ดาเมจรวม</small></div>
+          </div>
+        `;
+      });
+    const bh = document.querySelector(".board-head h2");
+    if (bh) bh.textContent = `🤝 รุมบอสส่วนกลาง (${players.length} คน)`;
+    $("scoreBoard").innerHTML = coopBanner + (mvpRows.length ? mvpRows.join("") : `<div class="empty">รอผู้เล่นสแกน QR เข้าห้อง…</div>`);
+    return;
+  }
 
   if (rows.length > prevScoreCount && prevScoreCount > 0) playDing();
   prevScoreCount = rows.length;
@@ -331,15 +385,46 @@ function connectRealtime() {
   maxHpRef.on("value", onMaxHp);
   fbUnsubs.push(() => maxHpRef.off("value", onMaxHp));
 
+  const modeRef = rRef.child("mode");
+  const onMode = (snap) => {
+    const m = snap.val();
+    if (m === "solo" || m === "coop") {
+      gameMode = m;
+      syncCapChips();
+      updateQR();
+      renderArena();
+    }
+  };
+  modeRef.on("value", onMode);
+  fbUnsubs.push(() => modeRef.off("value", onMode));
+
+  const coopHpRef = rRef.child("coopHp");
+  const onCoopHp = (snap) => {
+    const v = snap.val();
+    if (v !== null && v !== undefined) {
+      coopHp = Math.max(0, Number(v) || 0);
+      renderArena();
+    }
+  };
+  coopHpRef.on("value", onCoopHp);
+  fbUnsubs.push(() => coopHpRef.off("value", onCoopHp));
+
   const playersRef = rRef.child("players");
   const onPlayers = (snap) => {
     const val = snap.val() || {};
+    const validKeys = new Set();
     Object.keys(val).forEach((k) => {
       const p = val[k];
       if (!p || !p.empId) return;
       const key = String(p.empId).trim().toUpperCase();
+      validKeys.add(key);
       livePlayers.set(key, p);
     });
+    if (sbConnected) {
+      Array.from(livePlayers.keys()).forEach((k) => {
+        if (!validKeys.has(k)) livePlayers.delete(k);
+      });
+    }
     renderArena();
   };
   playersRef.on("value", onPlayers);
@@ -432,15 +517,17 @@ document.querySelectorAll(".cap-chip[data-cap]").forEach(b => {
   };
 });
 function applyBossHp(v) {
-  bossMaxHp = Math.max(500, Math.min(100000, parseInt(v || "3000", 10) || 3000));
+  bossMaxHp = Math.max(500, Math.min(200000, parseInt(v || "3000", 10) || 3000));
+  if (roomStatus === "WAITING") coopHp = bossMaxHp;
   $("hpIn").value = bossMaxHp;
   syncCapChips();
   updateQR();
   if (fbRoomRef) {
     const upd = { maxHp: bossMaxHp };
     if (roomStatus === "WAITING") {
+      upd.coopHp = bossMaxHp;
       livePlayers.forEach((p, k) => {
-        livePlayers.set(k, { ...p, hp: bossMaxHp, maxHp: bossMaxHp });
+        livePlayers.set(k, { ...p, hp: bossMaxHp, maxHp: bossMaxHp, dmg: 0, taps: 0 });
         upd["players/" + k + "/hp"] = bossMaxHp;
         upd["players/" + k + "/maxHp"] = bossMaxHp;
       });
@@ -453,6 +540,34 @@ $("hpIn").oninput = () => applyBossHp($("hpIn").value);
 document.querySelectorAll(".hp-chip").forEach(b => {
   b.onclick = () => applyBossHp(b.dataset.hp);
 });
+document.querySelectorAll(".mode-chip").forEach(b => {
+  b.onclick = () => {
+    gameMode = b.dataset.mode === "coop" ? "coop" : "solo";
+    if (gameMode === "coop" && bossMaxHp < 10000) applyBossHp(50000);
+    else { syncCapChips(); updateQR(); if (fbRoomRef) fbRoomRef.update({ mode: gameMode, coopHp: bossMaxHp }).catch(() => {}); renderArena(); }
+  };
+});
+window.kickPlayer = (key) => {
+  if (!key) return;
+  livePlayers.delete(key);
+  liveScores.delete(key);
+  if (fbRoomRef) {
+    fbRoomRef.child("players/" + key).remove().catch(() => {});
+    fbRoomRef.child("scores/" + key).remove().catch(() => {});
+  }
+  renderArena();
+};
+$("clearRoomBtn").onclick = () => {
+  if (!confirm(`ล้างรายชื่อผู้เล่นและคะแนนทั้งหมดในห้อง ${room}?`)) return;
+  roomStatus = "WAITING";
+  coopHp = bossMaxHp;
+  livePlayers.clear();
+  liveScores.clear();
+  if (fbRoomRef) {
+    fbRoomRef.set({ status: "WAITING", cap, maxHp: bossMaxHp, mode: gameMode, coopHp: bossMaxHp }).catch(() => {});
+  }
+  renderArena();
+};
 $("newRoomBtn").onclick = () => {
   room = genRoom();
   $("roomIn").value = room;
@@ -479,15 +594,19 @@ function setRoomStatus(status) {
   roomStatus = status;
   if (status === "WAITING") {
     liveScores.clear();
-    const updates = { status: "WAITING", cap, maxHp: bossMaxHp, scores: null };
+    coopHp = bossMaxHp;
+    const updates = { status: "WAITING", cap, maxHp: bossMaxHp, mode: gameMode, coopHp: bossMaxHp, scores: null };
     livePlayers.forEach((p, k) => {
-      livePlayers.set(k, { ...p, hp: bossMaxHp, maxHp: bossMaxHp });
+      livePlayers.set(k, { ...p, hp: bossMaxHp, maxHp: bossMaxHp, dmg: 0, taps: 0 });
       updates["players/" + k + "/hp"] = bossMaxHp;
       updates["players/" + k + "/maxHp"] = bossMaxHp;
+      updates["players/" + k + "/dmg"] = 0;
+      updates["players/" + k + "/taps"] = 0;
     });
     if (fbRoomRef) fbRoomRef.update(updates).catch(() => {});
   } else {
-    if (fbRoomRef) fbRoomRef.update({ status: "STARTED", cap, maxHp: bossMaxHp }).catch(() => {});
+    coopHp = bossMaxHp;
+    if (fbRoomRef) fbRoomRef.update({ status: "STARTED", cap, maxHp: bossMaxHp, mode: gameMode, coopHp: bossMaxHp }).catch(() => {});
     playDing();
   }
   renderArena();
