@@ -249,7 +249,7 @@ button.mascot{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-high
 
 <footer>
   #AUTOLIVEHSWEEK2026 &nbsp; #SafetyIsEveryonesResponsibility<br>
-  Autoliv — Saving More Lives · <a href="qr.html" style="color:#FFC928;font-weight:600">📱 รวม QR Code ทุกกิจกรรม</a> · <a href="leaderboard.html" style="color:#FFC928;font-weight:600">🏆 Leaderboard</a> · <a href="lucky-draw.html" style="color:#FFC928;font-weight:600">🎁 สุ่มแจกรางวัล</a> · <a href="boss-arena.html" class="arena-btn" style="color:#FFC928;font-weight:600">🏟️ จอใหญ่ Beat The Boss</a>
+  Autoliv — Saving More Lives · <a href="qr.html" style="color:#FFC928;font-weight:600">📱 รวม QR Code ทุกกิจกรรม</a> · <a href="leaderboard.html" style="color:#FFC928;font-weight:600">🏆 Leaderboard</a> · <a href="lucky-draw.html" style="color:#FFC928;font-weight:600">🎁 สุ่มแจกรางวัล</a> · <a href="boss-arena.html" class="arena-btn" style="color:#FFC928;font-weight:600">🏟️ จอใหญ่ Beat The Boss</a> · <a href="walk-arena.html" class="arena-btn" data-target="walk-arena.html" style="color:#FFC928;font-weight:600">🔍 จอใหญ่ Safety Walk</a> · <a href="prize.html" class="arena-btn" data-target="prize.html" style="color:#FFC928;font-weight:600">📦 สต๊อก/แจกรางวัล (Staff)</a>
 </footer>
 
 <canvas id="cf" aria-hidden="true"></canvas>
@@ -629,9 +629,11 @@ function downloadCertificate({ empId, fullName, plant, totalScore }) {
 
 loadMyProgress();
 
+let passTargetUrl = "boss-arena.html";
 document.querySelectorAll(".arena-btn").forEach(btn => {
   btn.addEventListener("click", (e) => {
     e.preventDefault();
+    passTargetUrl = btn.getAttribute("data-target") || btn.getAttribute("href") || "boss-arena.html";
     const d = $("#arenaPassDlg"), inp = $("#arenaPassIn"), err = $("#arenaPassErr");
     if (!d || !inp) return;
     inp.value = "";
@@ -646,7 +648,7 @@ $("#arenaPassForm")?.addEventListener("submit", (e) => {
   const val = ($("#arenaPassIn")?.value || "").trim();
   if (val === "2627") {
     $("#arenaPassDlg")?.close();
-    location.href = "boss-arena.html";
+    location.href = passTargetUrl;
   } else {
     $("#arenaPassErr").textContent = "รหัสผ่านไม่ถูกต้อง";
     $("#arenaPassIn")?.select();
