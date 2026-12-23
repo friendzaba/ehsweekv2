@@ -54,8 +54,26 @@
     }
     .qr-wrap {
       background: #fff; padding: 14px; border-radius: 18px; display: inline-flex;
-      box-shadow: 0 12px 30px rgba(0,0,0,.35); margin: 10px auto;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35); margin: 10px auto; cursor: pointer; transition: transform .15s;
     }
+    .qr-wrap:hover { transform: scale(1.03); }
+    .qr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .qr-modal {
+      position: fixed; inset: 0; z-index: 9999; background: rgba(2, 6, 23, .88); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .qr-modal.open { display: flex; }
+    .qr-modal-card {
+      background: linear-gradient(160deg, #0D2E6E, #07193B); border: 1.5px solid rgba(255,255,255,.22);
+      border-radius: 26px; padding: 24px 28px; text-align: center; max-width: 94vw;
+      box-shadow: 0 24px 60px rgba(0,0,0,.6);
+    }
+    .qr-modal-box {
+      background: #fff; padding: 18px; border-radius: 22px; display: inline-flex; margin: 14px auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,.4);
+    }
+    .qr-modal-box img, .qr-modal-box canvas { max-width: 72vw; max-height: 62vh; width: auto !important; height: auto !important; }
+    [hidden] { display: none !important; }
     .qr-center { text-align: center; }
     .url-text {
       font-size: .72rem; color: #94A3B8; word-break: break-all; margin-top: 6px;
@@ -133,10 +151,16 @@
     <div class="panel">
       <div class="qr-center">
         <div class="cap-badge">ผู้เข้าห้อง: <span id="capCount">0 / 10 คน</span></div>
-        <div class="qr-wrap"><div id="qrBox"></div></div>
-        <div style="font-size:.82rem;color:#E2E8F0;font-weight:700">สแกน QR Code เพื่อเข้าแข่งในห้องนี้</div>
-        <div class="url-text" id="joinUrl"></div>
-        <button class="btn ghost" id="copyBtn" style="margin-top:8px;width:100%;justify-content:center">📋 คัดลอกลิงก์เข้าห้อง</button>
+        <div id="qrSection">
+          <div class="qr-wrap" id="qrWrapBtn" title="คลิกเพื่อขยาย QR Code"><div id="qrBox"></div></div>
+          <div style="font-size:.82rem;color:#E2E8F0;font-weight:700">สแกน QR Code เพื่อเข้าแข่งในห้องนี้</div>
+          <div class="url-text" id="joinUrl"></div>
+          <div class="qr-actions">
+            <button class="btn ghost" id="zoomQrBtn" style="justify-content:center">🔍 ขยาย QR</button>
+            <button class="btn ghost" id="copyBtn" style="justify-content:center">📋 คัดลอกลิงก์</button>
+          </div>
+        </div>
+        <button class="btn ghost" id="toggleQrBtn" style="margin-top:8px;width:100%;justify-content:center">🙈 ซ่อน QR Code</button>
       </div>
       <div style="margin-top:16px;font-size:.85rem;font-weight:800;color:#FDE68A">👥 รายชื่อผู้เข้าห้อง</div>
       <div class="players-list" id="playersList"></div>
@@ -149,6 +173,16 @@
       </div>
       <div class="scores-list" id="scoresList">
         <div class="empty">⏳ รอผู้เล่นสแกน QR เข้าห้องและกดเริ่มเกม…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qr-modal" id="qrModal" aria-hidden="true">
+    <div class="qr-modal-card">
+      <div style="font-size:1.15rem;font-weight:900;color:#FFC928">📱 สแกน QR Code เพื่อเข้าห้อง <span id="qrModalRoom"></span></div>
+      <div class="qr-modal-box"><div id="qrModalBox"></div></div>
+      <div style="margin-top:8px">
+        <button class="btn warn" id="closeQrModalBtn" type="button" style="justify-content:center;padding:10px 24px">✕ ปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
@@ -203,7 +237,12 @@ function updateQR() {
   $("qrBox").innerHTML = "";
   if (window.QRCode) {
     new QRCode($("qrBox"), { text: url, width: 200, height: 200, colorDark: "#07193B", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    if ($("qrModalBox")) {
+      $("qrModalBox").innerHTML = "";
+      new QRCode($("qrModalBox"), { text: url, width: 380, height: 380, colorDark: "#07193B", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    }
   }
+  if ($("qrModalRoom")) $("qrModalRoom").textContent = room;
   history.replaceState(null, "", `?room=${encodeURIComponent(room)}&cap=${cap}`);
 }
 
@@ -372,6 +411,26 @@ $("newRoomBtn").onclick = () => {
 };
 $("copyBtn").onclick = () => {
   navigator.clipboard?.writeText($("joinUrl").textContent).then(() => alert("คัดลอกลิงก์ห้องแข่งแล้ว"));
+};
+function openQrModal() {
+  $("qrModal").classList.add("open");
+  $("qrModal").setAttribute("aria-hidden", "false");
+}
+function closeQrModal() {
+  $("qrModal").classList.remove("open");
+  $("qrModal").setAttribute("aria-hidden", "true");
+}
+$("zoomQrBtn").onclick = openQrModal;
+$("qrWrapBtn").onclick = openQrModal;
+$("closeQrModalBtn").onclick = closeQrModal;
+$("qrModal").onclick = (e) => { if (e.target === $("qrModal")) closeQrModal(); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeQrModal(); });
+
+let qrHidden = false;
+$("toggleQrBtn").onclick = () => {
+  qrHidden = !qrHidden;
+  $("qrSection").hidden = qrHidden;
+  $("toggleQrBtn").textContent = qrHidden ? "👁️ แสดง QR Code" : "🙈 ซ่อน QR Code";
 };
 $("fsBtn").onclick = () => {
   try {

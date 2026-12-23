@@ -330,7 +330,12 @@ document.addEventListener("click",e=>{if(e.target.closest("button")&&!e.target.c
 function cnt(el,to,d){const s=performance.now();(function f(n){const p=Math.min(1,(n-s)/d);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(s)}
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 function fin(){show("end");window.scrollTo(0,0);mode=0;
-if($("again")&&$("eh")){$("again").disabled=$("eh").disabled=true;setTimeout(()=>{if($("again"))$("again").disabled=false;if($("eh"))$("eh").disabled=false},10000)}
+if($("again")&&$("eh")){
+if(ARENA_ROOM){$("again").hidden=true;$("again").disabled=true;}
+else{$("again").hidden=false;$("again").disabled=true;}
+$("eh").disabled=true;
+setTimeout(()=>{if(!ARENA_ROOM&&$("again"))$("again").disabled=false;if($("eh"))$("eh").disabled=false},10000)
+}
 if(ARENA_ROOM&&fbRoomRef){const p=arenaPlayerInfo();const fp={empId:p.empId,name:p.name||p.empId,plant:p.plant,score:sc,found:tot,maxCombo:maxC,wrongs,updatedAt:Date.now()};fbRoomRef.child("scores/"+p.empId).set(fp).catch(()=>{});fbRoomRef.child("players/"+p.empId).update({score:sc,found:tot,lv:3,finished:true,updatedAt:Date.now()}).catch(()=>{})}
 try{fetch("https://script.google.com/macros/s/AKfycbwd7D2pf1AxgqGCMSNSukap59N23CFLOEAG0M-0aM_KTNh4KIRxjMP52fmil0K3CnE2/exec",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"submit",type:"walk",emp:getEmp(),fullName:(($("nameInput")?.value||localStorage.getItem("ehs_name")||"").trim()),plant:getPlant(),score:sc,found:tot,maxCombo:maxC,wrongs})})}catch(e){}
 const hero=tot>=27,off=tot>=20,wk=tot>=12,st=hero?3:off?2:wk?1:0;
@@ -348,5 +353,5 @@ $("rv").hidden=true;
 if(off){cf();setTimeout(()=>jingle(hero?[72,72,76,79,84,88,91]:[72,76,79,84]),400)}else jingle([67,64,60,64],"triangle");if(hero){setTimeout(cf,800);setTimeout(cf,1600)}
 }
 $("rb").onclick=()=>{const e=$("rb");e.classList.remove("jump");void e.offsetWidth;e.classList.add("jump");S(440,.1,"square");setTimeout(()=>S(660,.15,"square"),100)};
-$("again").onclick=()=>$("go").onclick();$("eh").onclick=home;sync();
+$("again").onclick=()=>{if(ARENA_ROOM)return;$("go").onclick();};$("eh").onclick=home;sync();
 </script></body></html>
